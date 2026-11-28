@@ -24,6 +24,8 @@ faq:
 
 <section class="alt"><div class="wrap pad"><h2>What we will not do</h2><p>We will not give legal advice, draft a settlement, or tell you what a judge will do. We will not pressure one person to sign. If both decision-makers are not ready, we wait or we say we are not the fit.</p><p>The house still has to be in a state we buy in. That list is on our <a href="/service-areas/">service areas</a> page.</p><p class="fine">We are not attorneys. A sale does not decide ownership, how proceeds are divided, or what a court will order. Talk with your own attorney about those questions.</p><p style="display:flex;flex-wrap:wrap;gap:12px;align-items:center"><a class="btn btn-o" href="#offer">Get a no-obligation offer</a> <a class="btn btn-call" href="tel:+19106366669">Call or text (910) 636-6669</a></p></div></section>
 
+{{yt:selling-a-house-in-divorce}}
+
 <section class="wrap pad">{{qualifier}}</section>
 
 <section class="alt"><div class="wrap pad"><h2 class="c">Questions about selling during a divorce</h2>{{faq}}<p class="c"><a href="/faq/">More answers are on the FAQ page.</a></p></div></section>

@@ -219,17 +219,12 @@
       "description": "A storm-damaged house in Winamac, Indiana, with roof damage and a failing bedroom wall, sold as-is with no repairs."
     },
     "as-is-1": {
-      "id": "",
+      "id": "KVgXB9_VoE8",
       "kind": "short",
       "youtube_title": "What Does Selling a House As-Is Actually Mean? #Shorts",
       "duration_s": 46,
       "upload_date": "2026-11-13",
-      "proposed_id": "KVgXB9_VoE8",
-      "alternatives": [
-        "KjcM5jxBpK8",
-        "ZDakBf2HnIo"
-      ],
-      "confirmed": false,
+      "confirmed": true,
       "schema_page": "/sell-your-house-as-is/",
       "name": "What Does Selling a House As-Is Actually Mean?",
       "display_title": "What does selling as-is actually mean?",
@@ -238,35 +233,26 @@
       "description": "What selling a house as-is means: the buyer takes the house in its current condition, with no repairs or fees, and you close on your timeline."
     },
     "as-is-2": {
-      "id": "",
+      "id": "KjcM5jxBpK8",
       "kind": "short",
-      "youtube_title": "Selling Your House As-Is? Here's What It Really Means #Shorts",
-      "duration_s": 45,
-      "upload_date": "2026-11-12",
-      "proposed_id": "tg7bSB94urI",
-      "alternatives": [
-        "KjcM5jxBpK8",
-        "ZDakBf2HnIo"
-      ],
-      "confirmed": false,
+      "youtube_title": "Selling a House As-Is? Here's How It Works",
+      "duration_s": 39,
+      "upload_date": "2026-11-27",
+      "confirmed": true,
       "schema_page": "/sell-your-house-as-is/",
-      "name": "Selling Your House As-Is? Here's What It Really Means",
-      "display_title": "Selling your house as-is?",
-      "alt": "Video thumbnail: selling your house as-is, here's what it really means",
-      "caption": "A quick look at selling a house as-is, with no repairs or fees.",
-      "description": "A quick look at selling a house as-is: no repairs or fees, and a closing on your timeline."
+      "name": "Selling a House As-Is? Here's How It Works",
+      "display_title": "Selling as-is: how it works",
+      "alt": "Video thumbnail: selling a house as-is, here's how it works",
+      "caption": "A quick look at how selling a house as-is works, with no repairs or fees.",
+      "description": "A short look at how selling a house as-is works: you sell the house in its current condition, with no repairs or fees, and you close on your timeline."
     },
     "pre-foreclosure": {
-      "id": "",
+      "id": "hw7VmL-YNlM",
       "kind": "short",
       "youtube_title": "Behind on Mortgage Payments? Your Options, Including a Cash Sale",
       "duration_s": 35,
       "upload_date": "2026-11-23",
-      "proposed_id": "hw7VmL-YNlM",
-      "alternatives": [
-        "SCqXC5Xqvpc"
-      ],
-      "confirmed": false,
+      "confirmed": true,
       "schema_page": "/selling-a-house-in-pre-foreclosure/",
       "name": "Behind on Mortgage Payments? Your Options, Including a Cash Sale",
       "display_title": "Behind on mortgage payments? Your options",
@@ -275,16 +261,12 @@
       "description": "If you're behind on mortgage payments, it helps to know your options early: talk to your lender, list the house, or sell as-is for cash, with a fair cash offer in 24 hours."
     },
     "stop-foreclosure": {
-      "id": "",
+      "id": "SCqXC5Xqvpc",
       "kind": "short",
       "youtube_title": "Behind on Mortgage Payments? Here's How We Could Help #Shorts",
       "duration_s": 51,
       "upload_date": "2026-11-15",
-      "proposed_id": "SCqXC5Xqvpc",
-      "alternatives": [
-        "hw7VmL-YNlM"
-      ],
-      "confirmed": false,
+      "confirmed": true,
       "schema_page": "/stop-foreclosure/",
       "name": "Behind on Mortgage Payments? Here's How We Could Help",
       "display_title": "Behind on mortgage payments? How we could help",
@@ -293,24 +275,46 @@
       "description": "An example scenario showing how Fair and Simple Home Offer could help a homeowner who is behind on mortgage payments, as one option alongside talking with the lender."
     },
     "sell-fast": {
-      "id": "",
+      "id": "oIN3zBL5uUc",
       "kind": "short",
-      "youtube_title": "Can't Afford Home Repairs? Here's How We Could Help You Sell #Shorts",
-      "duration_s": 50,
-      "upload_date": "2026-11-14",
-      "proposed_id": "rjmlQX08KYQ",
-      "alternatives": [
-        "oIN3zBL5uUc",
-        "wY0SenywqVA",
-        "y-Rw1Wpq-x0"
-      ],
-      "confirmed": false,
+      "youtube_title": "Cash Offer vs. Listing With an Agent: Which Is Right for You?",
+      "duration_s": 36,
+      "upload_date": "2026-11-24",
+      "confirmed": true,
       "schema_page": "/sell-your-house-fast/",
-      "name": "Can't Afford Home Repairs? Here's How We Could Help You Sell",
-      "display_title": "Can't afford home repairs?",
-      "alt": "Video thumbnail: can't afford home repairs? Here's how we could help you sell",
-      "caption": "An example of how we could help when a house needs repairs you can't afford.",
-      "description": "An example scenario showing how Fair and Simple Home Offer could help when a house needs major repairs: sell as-is with no repairs or fees, and close on your timeline."
+      "name": "Cash Offer vs. Listing With an Agent: Which Is Right for You?",
+      "display_title": "Cash offer or listing with an agent?",
+      "alt": "Video thumbnail: cash offer versus listing with an agent, which is right for you?",
+      "caption": "A short look at a cash offer compared with listing with an agent.",
+      "description": "A short comparison of a cash offer and listing with an agent, to help you decide which fits. With a cash offer from Fair and Simple Home Offer, you get a fair cash offer in 24 hours, sell as-is with no repairs or fees, and close on your timeline."
+    },
+    "divorce": {
+      "id": "w0ZeKI2wJuk",
+      "kind": "short",
+      "youtube_title": "Selling a House During a Divorce? Your Options, Explained Simply",
+      "duration_s": 40,
+      "upload_date": "2026-11-28",
+      "confirmed": true,
+      "schema_page": "/selling-a-house-in-divorce/",
+      "name": "Selling a House During a Divorce? Your Options, Explained Simply",
+      "display_title": "Selling during a divorce: your options",
+      "alt": "Video thumbnail: selling a house during a divorce, your options explained simply",
+      "caption": "A short, plain look at the options for a house during a divorce.",
+      "description": "A short, plain-language look at the options for a house during a divorce. Fair and Simple Home Offer does not take sides and is not an attorney. If a cash sale fits, you get a fair cash offer in 24 hours, sell as-is with no repairs or fees, and close on your timeline."
+    },
+    "tenants": {
+      "id": "vhbSy2Myp98",
+      "kind": "short",
+      "youtube_title": "Tired Landlord? How to Sell a Rental Property As-Is for Cash",
+      "duration_s": 37,
+      "upload_date": "2026-11-26",
+      "confirmed": true,
+      "schema_page": "/selling-a-house-with-tenants/",
+      "name": "Tired Landlord? How to Sell a Rental Property As-Is for Cash",
+      "display_title": "Tired landlord? Sell a rental as-is",
+      "alt": "Video thumbnail: tired landlord? How to sell a rental property as-is for cash",
+      "caption": "A short look at selling a rental property as-is for cash.",
+      "description": "A short look at selling a rental property as-is for cash. Fair and Simple Home Offer makes a fair cash offer in 24 hours, buys as-is with no repairs or fees, and lets you close on your timeline."
     }
   },
   "pages": {
@@ -389,7 +393,7 @@
     },
     "sell-your-house-fast": {
       "path": "/sell-your-house-fast/",
-      "heading": "Selling a house that needs repairs",
+      "heading": "Cash offer or an agent?",
       "videos": [
         "sell-fast"
       ]
@@ -399,6 +403,20 @@
       "heading": "A real Indiana sale",
       "videos": [
         "winamac"
+      ]
+    },
+    "selling-a-house-in-divorce": {
+      "path": "/selling-a-house-in-divorce/",
+      "heading": "Your options, explained simply",
+      "videos": [
+        "divorce"
+      ]
+    },
+    "selling-a-house-with-tenants": {
+      "path": "/selling-a-house-with-tenants/",
+      "heading": "Selling a rental as-is",
+      "videos": [
+        "tenants"
       ]
     }
   },

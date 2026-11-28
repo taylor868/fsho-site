@@ -84,10 +84,22 @@ class VideoTests(unittest.TestCase):
             hero_end = doc.index('</section>', doc.index('id="offer"'))
             self.assertLess(hero_end, doc.index('data-ytkey='), rel)
 
-    def test_unconfirmed_slots_render_nothing(self):
+    def test_confirmed_shorts_on_their_pages(self):
+        # Andrew, Nov 28: these Shorts, on these pages. Relocating has no page; the old as-is/sell-fast guesses are off.
         self.build()
-        for rel in ('sell-your-house-as-is/index.html', 'stop-foreclosure/index.html', 'sell-your-house-fast/index.html', 'selling-a-house-in-pre-foreclosure/index.html'):
-            self.assertNotIn('data-ytkey=', self.page(rel), rel)
+        want = {'sell-your-house-as-is': ['KVgXB9_VoE8', 'KjcM5jxBpK8'], 'selling-a-house-in-pre-foreclosure': ['hw7VmL-YNlM'],
+                'stop-foreclosure': ['SCqXC5Xqvpc'], 'sell-your-house-fast': ['oIN3zBL5uUc'],
+                'selling-a-house-in-divorce': ['w0ZeKI2wJuk'], 'selling-a-house-with-tenants': ['vhbSy2Myp98']}
+        for slug, ids in want.items():
+            doc = self.page(slug + '/index.html')
+            self.assertEqual(re.findall(r'data-ytkey="([^"]+)"', doc), ids, slug)
+            self.assertLess(doc.index('id="offer"'), doc.index('data-ytkey='), slug)
+            self.assertNotIn('<iframe', doc.split('<main>', 1)[1].split('</main>', 1)[0], slug)
+        allhtml = ''.join(p.read_text(encoding='utf-8') for p in Path(gen.OUT).rglob('index.html'))
+        for gone in ('tg7bSB94urI', 'rjmlQX08KYQ', '3rGPNxNxPg8', 'ZDakBf2HnIo'):
+            self.assertNotIn(gone, allhtml, gone)
+        for slug in ('sell-your-house-for-cash', 'companies-that-buy-houses'):
+            self.assertEqual(self.page(slug + '/index.html').count('data-ytkey='), 1, slug)
 
     def test_transcript_placeholder_only_on_previews(self):
         self.build(live=True)

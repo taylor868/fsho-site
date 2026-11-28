@@ -1749,11 +1749,15 @@ faq:
             self.assertNotIn('__fshoLate', gtm, slug)
             # Video: lite facade below the form, no iframe and no YouTube/ytimg URL as a resource.
             self.assertNotIn('<iframe', main, slug)
-            self.assertIn('class="vid" data-yt="k3iyV-hwVSs"', main, slug)
+            # Cash page: the cash-offers long video (content/videos.json) is its video; the Veteran facade is not on it.
+            # Companies page: the Veteran facade from the earlier lander stays, plus the cash-offers video.
+            first = 'rc5rfDZgO2A' if slug == 'sell-your-house-for-cash' else 'k3iyV-hwVSs'
+            self.assertIn(f'class="vid" data-yt="{first}"', main, slug)
+            if slug == 'sell-your-house-for-cash': self.assertNotIn('k3iyV-hwVSs', main, slug)
             self.assertIn('aria-label="Play video:', main, slug)
             self.assertNotIn('ytimg.com', main, slug)
             self.assertNotIn('youtube.com/watch', hero, slug)
-            self.assertLess(doc.index('id="ts-form"'), doc.index('data-yt="k3iyV-hwVSs"'), slug)
+            self.assertLess(doc.index('id="ts-form"'), doc.index(f'data-yt="{first}"'), slug)
         for slug in ('sell-your-house-for-cash', 'companies-that-buy-houses'):
             page = (out / slug / 'index.html').read_text(encoding='utf-8')
             hero = page.split('<section class="hero', 1)[1].split('</section>', 1)[0]

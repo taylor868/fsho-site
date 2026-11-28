@@ -24,6 +24,8 @@ faq:
 
 <section class="alt"><div class="wrap pad"><h2>What a sale does not do</h2><p>Selling does not evict anyone. It does not promise the tenants will cooperate, move, or pay back rent. If you need legal help with a lease, a deposit, or notice to tenants, talk with a lawyer. We are not attorneys, and we are not a property manager.</p><p>If the house is empty, say that too. A vacant rental is a different fact from an occupied one, and we would rather hear the truth than a cleaned-up version.</p><p style="display:flex;flex-wrap:wrap;gap:12px;align-items:center"><a class="btn btn-o" href="#offer">Get a no-obligation offer</a> <a class="btn btn-call" href="tel:+19106366669">Call or text (910) 636-6669</a></p></div></section>
 
+{{yt:selling-a-house-with-tenants}}
+
 <section class="wrap pad">{{qualifier}}</section>
 
 <section class="alt"><div class="wrap pad"><h2 class="c">Questions about selling with tenants</h2>{{faq}}<p class="c"><a href="/faq/">More answers are on the FAQ page.</a></p></div></section>
