@@ -108,8 +108,8 @@ AD_LANDINGS = (
         'h1': 'Sell Your House For Cash, Fair Offer In 24 Hours',
         'title': 'Sell Your House For Cash, Fair Offer In 24 Hours',
         'meta': 'Sell your house for cash and get a fair offer in 24 hours. We buy as-is with no repairs or fees, and you close on your timeline. Call (910) 636-6669.',
-        'only': 'What if I want more than a cash offer?',
-        'max_faq': 5,
+        'only': "We'll beat any cash offer by $2k",
+        'max_faq': 6,
     },
 )
 
@@ -1761,15 +1761,29 @@ faq:
             self.assertIn('As-is, no repairs or fees, close on your timeline.', hero, slug)
             self.assertIn(gen.esc(pf['review']['quote']), hero, slug)
             self.assertLess(hero.index('id="ts-form"'), hero.index('class="hq"'), slug)
-            self.assertNotIn("We'll beat any cash offer by $2k", page, slug)
-            self.assertNotIn('$2k', page, slug)
-            self.assertNotIn('$2,000', page, slug)
+            self.assertNotIn("We'll beat any cash offer by $2k", hero, slug)
+            self.assertNotIn('$2k', hero, slug)
+            self.assertNotIn('$2,000', hero, slug)
             self.assertNotIn('7–14 days', page, slug)
             self.assertNotIn('7-14 days', page, slug)
         cash = (out / 'sell-your-house-for-cash' / 'index.html').read_text(encoding='utf-8')
         hero = cash.split('<section class="hero', 1)[1].split('</section>', 1)[0]
         lede = cash.split('<p class="lede">', 1)[1].split('</p>', 1)[0].lower()
         self.assertIn('sell your house for cash', lede)
+        # Andrew, Nov 28: restore the $2k claim in Why Sell + FAQ (and FAQPage schema) so the page matches the ads.
+        # Keep it out of H1, title, meta, and the form trust line.
+        self.assertIn("<li>We'll beat any cash offer by $2k</li>", cash)
+        self.assertIn('What if I already have another cash offer?', cash)
+        self.assertIn("We'll beat any cash offer by $2k.", cash)
+        title = re.search(r'<title>(.*?)</title>', cash).group(1)
+        meta = re.search(r'name="description" content="([^"]*)"', cash).group(1)
+        self.assertNotIn('$2k', title)
+        self.assertNotIn('$2k', meta)
+        self.assertNotIn('$2,000', title)
+        self.assertNotIn('$2,000', meta)
+        faq_ld = next(b for b in ld_blocks(cash) if b.get('@type') == 'FAQPage')
+        qa = {e['name']: e['acceptedAnswer']['text'] for e in faq_ld['mainEntity']}
+        self.assertEqual(qa['What if I already have another cash offer?'], "We'll beat any cash offer by $2k.")
         # Other pages keep the original synchronous loaders and the clickcease preconnect.
         home = (out / 'index.html').read_text(encoding='utf-8').split('</head>', 1)[0]
         self.assertNotIn('__fshoLate', home)
@@ -1777,6 +1791,9 @@ faq:
         # Companies page: the "Watch a seller's story" link left the hero.
         comp = (out / 'companies-that-buy-houses' / 'index.html').read_text(encoding='utf-8')
         self.assertNotIn("Watch a seller", comp)
+        self.assertNotIn("We'll beat any cash offer by $2k", comp)
+        self.assertNotIn('$2k', comp)
+        self.assertNotIn('$2,000', comp)
         as_is = (out / 'sell-your-house-as-is' / 'index.html').read_text(encoding='utf-8')
         self.assertIn("Watch a seller", as_is)
 
