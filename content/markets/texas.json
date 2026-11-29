@@ -9,5 +9,35 @@
   "cities": [],
   "local_note": "",
   "testimonials": [],
-  "noindex": false
+  "noindex": false,
+  "local": {
+    "market": [
+      "Texas sellers are spread across Houston, Dallas-Fort Worth, San Antonio, Austin, El Paso, and many fast-growing suburbs and small towns. Texas has no state income tax, but property taxes are relatively high.",
+      "Expansive clay soils across much of the state cause foundation movement, Houston and the Gulf Coast face hurricanes and flooding, and hail is common in North Texas."
+    ],
+    "situations": [
+      [
+        "Foundation problems.",
+        "You can sell with foundation movement or cracks. We buy as-is."
+      ],
+      [
+        "Flood or storm damage.",
+        "You can sell with damage that hasn't been repaired."
+      ],
+      [
+        "High property taxes.",
+        "Rising tax bills push some owners to sell."
+      ]
+    ],
+    "faq": [
+      {
+        "q": "How does foreclosure work in Texas?",
+        "a": "Most Texas foreclosures are non-judicial. The lender must give a notice of default with time to catch up, then post the notice of sale at least 21 days before the sale. Sales are held on the first Tuesday of the month at the county courthouse. If you're behind, reach out early. A Texas attorney or housing counselor can explain your options."
+      },
+      {
+        "q": "Can I sell a Texas house with foundation problems?",
+        "a": "Yes. We buy as-is, with no repairs or fees, so you don't need to pay for foundation repair first. Share any engineer's report you have and we'll make a fair cash offer in 24 hours."
+      }
+    ]
+  }
 }

@@ -9,5 +9,35 @@
   "cities": [],
   "local_note": "",
   "testimonials": [],
-  "noindex": false
+  "noindex": false,
+  "local": {
+    "market": [
+      "Most Arizona sellers are in the Phoenix metro (Phoenix, Mesa, Chandler, Glendale, and the West Valley) or around Tucson, with smaller markets in Flagstaff, Yuma, and Prescott. A lot of homes are owned by retirees and seasonal residents who split the year between Arizona and somewhere cooler.",
+      "The desert climate is hard on houses. Air conditioning units, tile roof underlayment, pools, and sun-damaged exteriors are common repair items, and they add up quickly when you're trying to get a house ready to list."
+    ],
+    "situations": [
+      [
+        "A winter home you no longer use.",
+        "Snowbirds who've stopped making the trip often want to sell without flying back to manage repairs and showings."
+      ],
+      [
+        "Aging AC, roof, or pool.",
+        "Big-ticket desert repairs can stall a listing. We buy as-is, with no repairs or fees."
+      ],
+      [
+        "Divorce.",
+        "Arizona is a community property state, so both spouses usually need to sign off on selling a home bought during the marriage."
+      ]
+    ],
+    "faq": [
+      {
+        "q": "How does foreclosure work in Arizona?",
+        "a": "Most Arizona homes are financed with a deed of trust, so foreclosure is usually a non-judicial trustee's sale. The trustee records and sends a notice of sale, and Arizona law requires that notice at least 90 days before the sale date. Selling before the trustee's sale can let you pay off the loan on your terms. A local attorney or housing counselor can walk you through your options."
+      },
+      {
+        "q": "Does my spouse need to sign to sell our Arizona house?",
+        "a": "In most cases, yes. Arizona is a community property state, so a home bought during the marriage generally needs both spouses to sign. The title company will confirm exactly who needs to sign before closing."
+      }
+    ]
+  }
 }

@@ -9,5 +9,35 @@
   "cities": [],
   "local_note": "",
   "testimonials": [],
-  "noindex": false
+  "noindex": false,
+  "local": {
+    "market": [
+      "Rhode Island sellers are mostly in Providence, Warwick, Cranston, Pawtucket, East Providence, Woonsocket, and Newport. Much of the housing is older, including many two- and three-family homes.",
+      "Coastal homes face flooding and storm risk, and older homes often need heating, lead paint, or electrical work."
+    ],
+    "situations": [
+      [
+        "A multi-family with tenants.",
+        "You can sell with tenants in place. We buy as-is."
+      ],
+      [
+        "An inherited house.",
+        "Heirs often want one simple sale."
+      ],
+      [
+        "A coastal home with storm damage.",
+        "You can sell with damage that hasn't been repaired."
+      ]
+    ],
+    "faq": [
+      {
+        "q": "How does foreclosure work in Rhode Island?",
+        "a": "Most Rhode Island foreclosures are non-judicial power-of-sale foreclosures. Owner-occupants are generally offered mediation before the lender can move ahead. If you're behind, selling before the sale may let you keep your equity. A Rhode Island attorney or housing counselor can explain your options."
+      },
+      {
+        "q": "Can I sell a Rhode Island multi-family with tenants?",
+        "a": "Yes. Leases transfer with the property, so you don't have to empty the building first. We buy as-is, make a fair cash offer in 24 hours, and you close on your timeline."
+      }
+    ]
+  }
 }

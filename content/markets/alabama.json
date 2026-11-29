@@ -9,5 +9,35 @@
   "cities": [],
   "local_note": "",
   "testimonials": [],
-  "noindex": false
+  "noindex": false,
+  "local": {
+    "market": [
+      "Alabama's housing ranges from Birmingham's older neighborhoods and Huntsville's fast-growing suburbs to Montgomery, Mobile, and small towns across the Black Belt. Huntsville's growth has been driven by aerospace and defense work around Redstone Arsenal, while many rural homes have been in the same family for generations.",
+      "On the Gulf Coast around Mobile and Baldwin County, hurricane exposure and insurance costs weigh on a lot of owners. Further north, spring storms and tornadoes can leave roofs and siding that need work before a traditional buyer will take them on."
+    ],
+    "situations": [
+      [
+        "Family land with several heirs.",
+        "Rural Alabama property often passes down without an updated deed, so several relatives can end up as co-owners who all need to agree on a sale."
+      ],
+      [
+        "Storm or wind damage.",
+        "A roof, siding, or water problem after a storm can make a house hard to list. We buy as-is, so you don't have to fix it first."
+      ],
+      [
+        "Behind on payments.",
+        "Alabama foreclosures usually move outside of court, so the timeline can be shorter than owners expect."
+      ]
+    ],
+    "faq": [
+      {
+        "q": "How does foreclosure work in Alabama?",
+        "a": "Most Alabama foreclosures are non-judicial. The lender follows the power of sale in the mortgage and publishes notice of the sale in a local newspaper for several weeks before the auction, without a lawsuit. Alabama also gives former owners a right to redeem after some foreclosure sales. If you're behind, selling before the sale date may let you pay off the loan and keep any equity. A local attorney or HUD-approved housing counselor can explain your options."
+      },
+      {
+        "q": "Can I sell an Alabama house that several relatives inherited?",
+        "a": "Usually all of the owners need to agree and sign, or the estate needs a court-appointed representative who can sign for it. Once it's clear who can sign, we can make a fair cash offer in 24 hours and work around everyone's schedule for closing."
+      }
+    ]
+  }
 }

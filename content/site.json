@@ -37,7 +37,7 @@
       "streetAddress": "1971 E Beltline Ave NE Ste 106",
       "addressLocality": "Grand Rapids",
       "addressRegion": "MI",
-      "postalCode": "49505",
+      "postalCode": "49525",
       "addressCountry": "US"
     }
   },
@@ -93,7 +93,16 @@
   ],
   "footer": {
     "about": "We are a real estate solutions and investment firm that helps homeowners sell burdensome houses. Fair &amp; Simple Home Offer is operated by Andrew Collier LLC.",
-    "company_extra": [],
+    "company_extra": [
+      {
+        "label": "Sell Your House for Cash",
+        "href": "/sell-your-house-for-cash/"
+      },
+      {
+        "label": "Companies That Buy Houses",
+        "href": "/companies-that-buy-houses/"
+      }
+    ],
     "legal": [
       {
         "label": "Privacy Policy",
@@ -217,10 +226,21 @@
     "pwZIyFiirKQ",
     "vSytu6IDw6s"
   ],
+  "team": {
+    "_note": "About page team grid ({{team}} on our-company.md). Names are from Andrew Collier (2026-11-28). role, bio and photo are EMPTY on purpose: never fill them with guesses. show = master switch (false hides the whole section everywhere, previews included; Taylor, 2026-11-29, until Andrew sends the answers). When show is true, production shows a person only once role AND bio are filled; deploy previews show every slot with a dashed 'needed from Andrew' box. photo = a file in content/media (e.g. /team-koa-400.webp), optional; without it the card shows initials.",
+    "show": false,
+    "members": [
+      {"name": "Taylor", "role": "", "bio": "", "photo": ""},
+      {"name": "Koa", "role": "", "bio": "", "photo": ""},
+      {"name": "Jordan", "role": "", "bio": "", "photo": ""},
+      {"name": "Connor", "role": "", "bio": "", "photo": ""},
+      {"name": "Kalyn", "role": "", "bio": "", "photo": ""}
+    ]
+  },
   "proof": {
-    "_note": "Proof block for pages with hero_proof: true (and the Google rating pill on hero_rating pages). Real figures only. google_rating and google_count come from the live Google Business Profile (checked on Google Maps 2026-11-24: 5.0, 74 reviews). Update them only from the live listing. review is copied word for word from Google; never edit or paraphrase it. bbb_rating comes from the BBB profile (checked 2026-11-24: A+, accredited since 2/8/2025).",
+    "_note": "Proof block for pages with hero_proof: true (and the Google rating pill on hero_rating pages). Real figures only. google_rating and google_count come from the live Google Business Profile (checked on Google Maps 2026-11-24: 5.0, 74 reviews; updated to 75 on 2026-11-28 per Andrew Collier). Update them only from the live listing. review is copied word for word from Google; never edit or paraphrase it. bbb_rating comes from the BBB profile (checked 2026-11-24: A+, accredited since 2/8/2025).",
     "google_rating": "5.0",
-    "google_count": 74,
+    "google_count": 75,
     "google_url": "https://share.google/xhED38I3oGqYAQE21",
     "bbb_rating": "A+",
     "bbb_url": "https://www.bbb.org/us/mi/grand-rapids/profile/real-estate-investing/fair-and-simple-home-offer-0372-38321834",

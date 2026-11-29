@@ -9,5 +9,35 @@
   "cities": [],
   "local_note": "",
   "testimonials": [],
-  "noindex": false
+  "noindex": false,
+  "local": {
+    "market": [
+      "Minnesota sellers are mostly in the Twin Cities of Minneapolis and St. Paul and their suburbs, Rochester, Duluth, St. Cloud, and Mankato, plus lake country and farm towns. Many homes in the Twin Cities were built before 1950.",
+      "Harsh winters cause ice dams, frozen pipes, and worn roofs, and older homes often have aging boilers, foundations, or sewer lines."
+    ],
+    "situations": [
+      [
+        "Winter damage.",
+        "Ice dams or burst pipes can leave damage you'd rather not repair. We buy as-is."
+      ],
+      [
+        "An inherited older home.",
+        "Heirs often want one simple sale."
+      ],
+      [
+        "Relocating.",
+        "If you're moving for work or family, you close on your timeline."
+      ]
+    ],
+    "faq": [
+      {
+        "q": "How does foreclosure work in Minnesota?",
+        "a": "Most Minnesota foreclosures are by advertisement, outside of court, followed by a sheriff's sale. Owners usually have a redemption period after the sale, often six months, and can stay in the home during it. Selling before the sale or during redemption may let you keep your equity. A Minnesota attorney or housing counselor can explain your options."
+      },
+      {
+        "q": "Can I sell my Minnesota house in the winter?",
+        "a": "Yes. Our offer doesn't depend on spring showings or curb appeal. We buy as-is, make a fair cash offer in 24 hours, and you close on your timeline."
+      }
+    ]
+  }
 }

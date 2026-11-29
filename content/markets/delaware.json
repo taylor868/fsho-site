@@ -9,5 +9,35 @@
   "cities": [],
   "local_note": "",
   "testimonials": [],
-  "noindex": false
+  "noindex": false,
+  "local": {
+    "market": [
+      "Delaware is small, but its housing is varied: Wilmington's rowhomes and older suburbs in New Castle County, Newark's college-town rentals, Dover in Kent County, and the beach towns of Sussex County like Rehoboth and Lewes, where many homes are second homes or retirement homes.",
+      "Delaware's property taxes are low compared with most states, but its realty transfer tax is one of the higher ones in the country, and the purchase contract decides who pays it."
+    ],
+    "situations": [
+      [
+        "A beach house you no longer use.",
+        "Owners of second homes in Sussex County often want to sell without managing repairs and rental turnover."
+      ],
+      [
+        "Downsizing.",
+        "Retirees moving to something smaller often don't want to prepare a long-time family home for showings."
+      ],
+      [
+        "An inherited house in Wilmington.",
+        "Older rowhomes and twins can need updates that slow down a regular sale. We buy as-is."
+      ]
+    ],
+    "faq": [
+      {
+        "q": "How does foreclosure work in Delaware?",
+        "a": "Delaware foreclosures are judicial. The lender files a lawsuit in Superior Court before a sheriff's sale can be scheduled. Owner-occupants can take part in Delaware's foreclosure mediation program. The court process takes time, which can leave room to sell before the sheriff's sale. A Delaware attorney or housing counselor can explain your options."
+      },
+      {
+        "q": "Who pays the transfer tax when I sell a house in Delaware?",
+        "a": "It's set in the purchase contract. In many Delaware sales it's split between buyer and seller. Our offer spells out exactly what you'll pay and what you'll walk away with before you sign anything."
+      }
+    ]
+  }
 }

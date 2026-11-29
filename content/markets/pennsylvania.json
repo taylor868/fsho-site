@@ -9,5 +9,35 @@
   "cities": [],
   "local_note": "",
   "testimonials": [],
-  "noindex": false
+  "noindex": false,
+  "local": {
+    "market": [
+      "Pennsylvania sellers are mostly in Philadelphia and its suburbs, Pittsburgh, the Lehigh Valley, Harrisburg, Lancaster, Scranton and Wilkes-Barre, and Erie. The state has one of the oldest housing stocks in the country, including rowhomes in Philadelphia and older frame homes in Pittsburgh.",
+      "Older homes often need roof, masonry, electrical, or plumbing work. Pennsylvania also has a state inheritance tax, which can affect families who inherit a house."
+    ],
+    "situations": [
+      [
+        "An inherited house.",
+        "Heirs often sell to settle the estate and pay inheritance tax. We buy as-is."
+      ],
+      [
+        "A rowhome that needs work.",
+        "You can sell with roof, plumbing, or masonry problems as-is."
+      ],
+      [
+        "Tired landlord.",
+        "You can sell a rental with tenants in place."
+      ]
+    ],
+    "faq": [
+      {
+        "q": "How does foreclosure work in Pennsylvania?",
+        "a": "Pennsylvania foreclosures are judicial. Most lenders must first send an Act 91 notice explaining the homeowner's options, then file a lawsuit before a sheriff's sale. The process takes months, which can leave time to sell and keep your equity. A Pennsylvania attorney or housing counselor can explain your options."
+      },
+      {
+        "q": "Is there inheritance tax on a house in Pennsylvania?",
+        "a": "Yes, Pennsylvania taxes inherited property, and the rate depends on your relationship to the person who passed. Spouses usually pay nothing, while children and other heirs pay different rates. An estate attorney or accountant can tell you what applies. We can make a fair cash offer in 24 hours when you're ready to sell."
+      }
+    ]
+  }
 }

@@ -9,5 +9,35 @@
   "cities": [],
   "local_note": "",
   "testimonials": [],
-  "noindex": false
+  "noindex": false,
+  "local": {
+    "market": [
+      "Tennessee sellers are mostly in Nashville and its suburbs, Memphis, Knoxville, Chattanooga, Clarksville, and the Tri-Cities. Nashville has grown quickly, while Memphis has many older homes and single-family rentals.",
+      "Tennessee has no state income tax on wages, which draws new residents. Older homes can need foundation, roof, or HVAC work, and storms and tornadoes cause damage across the state."
+    ],
+    "situations": [
+      [
+        "A rental that needs work.",
+        "You can sell with tenants or deferred maintenance. We buy as-is."
+      ],
+      [
+        "An inherited house.",
+        "Heirs often want one simple sale."
+      ],
+      [
+        "Military move.",
+        "Families at Fort Campbell near Clarksville often move on short timelines."
+      ]
+    ],
+    "faq": [
+      {
+        "q": "How does foreclosure work in Tennessee?",
+        "a": "Most Tennessee foreclosures are non-judicial trustee's sales. The notice of sale has to be published three times, with the first at least 20 days before the sale, so it can move quickly. If you're behind, reach out early. A Tennessee attorney or housing counselor can explain your options."
+      },
+      {
+        "q": "Can I sell my Memphis rental if it needs work?",
+        "a": "Yes. We buy as-is, with no repairs or fees, so you can sell with tenant wear or deferred maintenance. We'll make a fair cash offer in 24 hours."
+      }
+    ]
+  }
 }

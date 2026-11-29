@@ -9,5 +9,35 @@
   "cities": [],
   "local_note": "",
   "testimonials": [],
-  "noindex": false
+  "noindex": false,
+  "local": {
+    "market": [
+      "Idaho's largest market is the Treasure Valley around Boise, Meridian, Nampa, and Caldwell, which grew quickly in recent years. Other sellers are in Coeur d'Alene and the Panhandle, Idaho Falls, Pocatello, and Twin Falls.",
+      "Outside the cities, many homes sit on acreage with private wells and septic systems, and long winters are hard on roofs, decks, and outbuildings."
+    ],
+    "situations": [
+      [
+        "Relocating.",
+        "If you're moving for work or family, you can close on your timeline instead of waiting on the market."
+      ],
+      [
+        "A rural home with a well and septic.",
+        "Older systems can scare off financed buyers. We buy as-is."
+      ],
+      [
+        "Divorce.",
+        "Idaho is a community property state, so both spouses usually need to sign to sell a home bought during the marriage."
+      ]
+    ],
+    "faq": [
+      {
+        "q": "How does foreclosure work in Idaho?",
+        "a": "Most Idaho homes are financed with a deed of trust, so foreclosure is usually a non-judicial trustee's sale with recorded and mailed notices. Selling before the sale date can let you pay off the loan and keep any equity. An Idaho attorney or HUD-approved housing counselor can explain the timeline."
+      },
+      {
+        "q": "Can I sell an Idaho home with well or septic problems?",
+        "a": "Yes. We buy houses as-is, with no repairs or fees, so you don't need to replace a well pump or septic system first. Tell us what you know about the property and we'll make a fair cash offer in 24 hours."
+      }
+    ]
+  }
 }

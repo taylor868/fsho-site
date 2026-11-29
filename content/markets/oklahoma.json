@@ -9,5 +9,35 @@
   "cities": [],
   "local_note": "",
   "testimonials": [],
-  "noindex": false
+  "noindex": false,
+  "local": {
+    "market": [
+      "Oklahoma sellers are mostly in Oklahoma City and its suburbs, Tulsa and Broken Arrow, Norman, Lawton, and Edmond, with many small towns across the state.",
+      "Tornadoes and hail regularly damage roofs and siding. Military families at Fort Sill and Tinker Air Force Base also tend to move on short timelines."
+    ],
+    "situations": [
+      [
+        "Storm damage.",
+        "You can sell with hail or wind damage. We buy as-is."
+      ],
+      [
+        "Military move.",
+        "If orders are moving you, you close on your timeline."
+      ],
+      [
+        "An inherited house.",
+        "Heirs often want one simple sale."
+      ]
+    ],
+    "faq": [
+      {
+        "q": "How does foreclosure work in Oklahoma?",
+        "a": "Oklahoma allows both judicial and non-judicial foreclosure, but most go through the courts, and owners can often insist on the judicial route. The court process takes time, which can leave room to sell first and keep your equity. An Oklahoma attorney or housing counselor can explain your options."
+      },
+      {
+        "q": "I'm moving from Fort Sill or Tinker. Can I sell my Oklahoma house quickly?",
+        "a": "Yes. We make a fair cash offer in 24 hours and buy as-is, so there's no repair list or showings to manage before you report. You close on your timeline."
+      }
+    ]
+  }
 }

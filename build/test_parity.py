@@ -1020,7 +1020,66 @@ cta_label: "Page specific heading"
         ohio = (out / 'sell-your-house-fast-in-ohio' / 'index.html').read_text(encoding='utf-8')
         self.assertIn('Questions about selling? Read the FAQ.', ohio)
         self.assertNotIn('Brett C.', ohio)
-        self.assertFalse(any(b.get('@type') == 'FAQPage' for b in ld_blocks(ohio)))
+        # State pages carry only their own state FAQ (content/markets "local"), never the shared site FAQ.
+        faq_blocks = [b for b in ld_blocks(ohio) if b.get('@type') == 'FAQPage']
+        self.assertEqual(len(faq_blocks), 1)
+        qs = [q['name'] for q in faq_blocks[0]['mainEntity']]
+        self.assertEqual(qs, ['How does foreclosure work in Ohio?', 'What is a point-of-sale inspection in Ohio?'])
+        for q in qs:
+            self.assertIn(f'<summary>{q}</summary>', ohio)
+        self.assertNotIn('What types of properties do you buy?', ohio)
+
+    def test_seo_pass_zip_reviews_links_states_and_team_slots(self):
+        os.environ.pop('CONTEXT', None)
+        self.build(live=True)
+        out = Path(gen.OUT)
+        home = (out / 'index.html').read_text(encoding='utf-8')
+        biz = next(b for b in ld_blocks(home) if b.get('@type') == 'LocalBusiness')
+        self.assertEqual(biz['address']['postalCode'], '49525')
+        for rel in ('index.html', 'our-company/index.html', 'sell-your-house-fast-in-ohio/index.html', 'faq/index.html'):
+            html = (out / rel).read_text(encoding='utf-8')
+            self.assertNotIn('49505', html, rel)
+            foot = html.split('<footer', 1)[1]
+            self.assertIn('href="/sell-your-house-for-cash/"', foot, rel)
+            self.assertIn('href="/companies-that-buy-houses/"', foot, rel)
+        main = home.split('<main>', 1)[1].split('</main>', 1)[0]
+        self.assertIn('href="/sell-your-house-for-cash/"', main)
+        self.assertIn('href="/companies-that-buy-houses/"', main)
+        areas = (out / 'service-areas' / 'index.html').read_text(encoding='utf-8').split('<main>', 1)[1].split('</main>', 1)[0]
+        self.assertIn('href="/sell-your-house-for-cash/"', areas)
+        self.assertIn('href="/companies-that-buy-houses/"', areas)
+        # Every state page has its own notes section with a state FAQ.
+        for d in sorted(out.glob('sell-your-house-fast-in-*')):
+            html = (d / 'index.html').read_text(encoding='utf-8')
+            if 'http-equiv="refresh"' in html or '</main>' not in html:
+                continue
+            self.assertIn('id="state-notes"', html, d.name)
+        # Team: production shows nobody without a real role and bio, and never a placeholder.
+        # The hidden internal "Step trace" heading is gone from every built page.
+        for f in out.rglob('*.html'):
+            self.assertNotIn('Step trace', f.read_text(encoding='utf-8'), str(f))
+        about = (out / 'our-company' / 'index.html').read_text(encoding='utf-8')
+        self.assertNotIn('id="team"', about)
+        self.assertNotIn('Needed from Andrew', about)
+        os.environ['CONTEXT'] = 'deploy-preview'
+        try:
+            # team.show is false: hidden on previews too.
+            self.build(live=False)
+            about = (out / 'our-company' / 'index.html').read_text(encoding='utf-8')
+            self.assertNotIn('id="team"', about)
+            self.assertNotIn('Needed from Andrew', about)
+            # Flip the one flag and the preview slots come back.
+            site = json.loads((self.root / 'content' / 'site.json').read_text(encoding='utf-8'))
+            site['team']['show'] = True
+            self.write('content/site.json', json.dumps(site))
+            self.build(live=False)
+            about = (out / 'our-company' / 'index.html').read_text(encoding='utf-8')
+            self.assertIn('id="team"', about)
+            for n in ('Taylor', 'Koa', 'Jordan', 'Connor', 'Kalyn'):
+                self.assertIn(f'<h3>{n}</h3>', about)
+            self.assertEqual(about.count('Needed from Andrew'), 5)
+        finally:
+            os.environ.pop('CONTEXT', None)
 
     def test_andrew_fixes_faq_meta_email_and_idle_gtm(self):
         self.build(live=False)
@@ -1506,11 +1565,11 @@ faq:
         self.build(live=False)
         out = Path(gen.OUT)
         agent = next(b for b in ld_blocks((out / 'index.html').read_text(encoding='utf-8')) if b['@type'] == 'LocalBusiness')
-        self.assertEqual(agent['address']['postalCode'], '49505')
+        self.assertEqual(agent['address']['postalCode'], '49525')
         self.assertEqual(len(agent['sameAs']), 4)
         self.assertEqual(agent['sameAs'][3], 'https://www.youtube.com/@FairandSimpleHomeOffer')
         self.assertEqual(agent['sameAs'][2], 'https://share.google/xhED38I3oGqYAQE21')
-        line = '1971 E Beltline Ave NE Ste 106, Grand Rapids, MI 49505'
+        line = '1971 E Beltline Ave NE Ste 106, Grand Rapids, MI 49525'
         for rel in ('index.html', 'contact-us/index.html', 'reviews/index.html'):
             self.assertIn(line, (out / rel).read_text(encoding='utf-8'), rel)
         self.assertIn('Our office', (out / 'contact-us/index.html').read_text(encoding='utf-8'))
@@ -1658,7 +1717,7 @@ faq:
             doc = (out / slug / 'index.html').read_text(encoding='utf-8')
             hero = doc.split('<section class="hero', 1)[1].split('</section>', 1)[0]
             self.assertIn('hasproof', hero, slug)
-            self.assertIn(f'<b>{pf["google_rating"]}</b> rating from {pf["google_count"]} Google reviews', hero, slug)
+            self.assertIn(f'<b>{pf["google_rating"]}</b> from {pf["google_count"]} Google reviews', hero, slug)
             self.assertIn(pf['bbb_url'], hero, slug)
             self.assertIn('alt="BBB Accredited Business, A+ rating"', hero, slug)
             # The review is quoted word for word (only HTML-escaped).
@@ -1669,7 +1728,7 @@ faq:
         for f in out.rglob('*.html'):
             self.assertNotIn('RealEstateAgent', f.read_text(encoding='utf-8'), str(f))
         probate = (out / 'selling-a-house-in-probate' / 'index.html').read_text(encoding='utf-8')
-        self.assertIn(f'rating from {pf["google_count"]} Google reviews', probate)
+        self.assertIn(f'from {pf["google_count"]} Google reviews', probate)
 
 
     def test_inherited_landing_matches_the_ad_group(self):
@@ -1701,11 +1760,11 @@ faq:
         self.assertIn('we are not attorneys', low)
         self.assertNotIn('7 days', low)
         # Trust: verified Google figures, BBB seal, review word for word, phone, office address.
-        self.assertIn(f'<b>{pf["google_rating"]}</b> rating from {pf["google_count"]} Google reviews', below)
+        self.assertIn(f'<b>{pf["google_rating"]}</b> from {pf["google_count"]} Google reviews', below)
         self.assertIn(pf['bbb_url'], below)
         self.assertIn(gen.esc(pf['review']['quote']), below)
         self.assertIn('href="tel:+19106366669"', below)
-        self.assertIn('1971 E Beltline Ave NE Ste 106, Grand Rapids, MI 49505', below)
+        self.assertIn('1971 E Beltline Ave NE Ste 106, Grand Rapids, MI 49525', below)
         self.assertNotIn('<iframe', main)
         for img in re.findall(r'<img\b[^>]*>', below):
             self.assertIn('loading="lazy"', img)
@@ -1761,7 +1820,7 @@ faq:
         for slug in ('sell-your-house-for-cash', 'companies-that-buy-houses'):
             page = (out / slug / 'index.html').read_text(encoding='utf-8')
             hero = page.split('<section class="hero', 1)[1].split('</section>', 1)[0]
-            self.assertIn(f'<b>{pf["google_rating"]}</b> rating from {pf["google_count"]} Google reviews', hero, slug)
+            self.assertIn(f'<b>{pf["google_rating"]}</b> from {pf["google_count"]} Google reviews', hero, slug)
             self.assertIn('alt="BBB Accredited Business, A+ rating"', hero, slug)
             self.assertIn('As-is, no repairs or fees, close on your timeline.', hero, slug)
             self.assertIn(gen.esc(pf['review']['quote']), hero, slug)

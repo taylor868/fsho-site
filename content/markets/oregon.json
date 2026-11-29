@@ -9,5 +9,35 @@
   "cities": [],
   "local_note": "",
   "testimonials": [],
-  "noindex": false
+  "noindex": false,
+  "local": {
+    "market": [
+      "Oregon sellers are mostly in the Portland metro, Salem, Eugene, Bend, Medford, and Corvallis, with smaller markets along the coast and in eastern Oregon.",
+      "Western Oregon's rain is hard on roofs, gutters, and crawl spaces. Wildfires, including the 2020 Labor Day fires, have affected many communities. Oregon also has statewide rent stabilization, and Portland requires a Home Energy Score before a house is listed."
+    ],
+    "situations": [
+      [
+        "Moisture or roof damage.",
+        "You can sell with water damage or a worn roof. We buy as-is."
+      ],
+      [
+        "A rental with tenants.",
+        "Oregon's tenant rules are strict, but you can sell with tenants in place."
+      ],
+      [
+        "An inherited house.",
+        "Heirs often want one simple sale."
+      ]
+    ],
+    "faq": [
+      {
+        "q": "How does foreclosure work in Oregon?",
+        "a": "Most Oregon homes are financed with a trust deed, so foreclosure is usually a non-judicial trustee's sale, with notice given at least 120 days before the sale. Selling before the sale date can let you pay off the loan and keep your equity. An Oregon attorney or housing counselor can explain your options."
+      },
+      {
+        "q": "Do I need a Home Energy Score to sell in Portland?",
+        "a": "Portland requires one before a single-family home is listed or publicly marketed for sale. If you're selling directly, check with the city about whether it applies to you. We buy as-is, and we'll make a fair cash offer in 24 hours."
+      }
+    ]
+  }
 }

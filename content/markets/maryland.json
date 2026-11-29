@@ -9,5 +9,35 @@
   "cities": [],
   "local_note": "",
   "testimonials": [],
-  "noindex": false
+  "noindex": false,
+  "local": {
+    "market": [
+      "Maryland sellers are mostly in Baltimore City and Baltimore County, the Washington suburbs in Montgomery and Prince George's counties, Anne Arundel County and Annapolis, Frederick, and Hagerstown, plus the Eastern Shore.",
+      "Baltimore is known for its rowhomes, many of them a century old, and older homes across the state can need roof, plumbing, or masonry work before a traditional buyer's lender will approve them."
+    ],
+    "situations": [
+      [
+        "A rowhome that needs major work.",
+        "You can sell an older rowhome without fixing it up first. We buy as-is."
+      ],
+      [
+        "An inherited house.",
+        "Heirs often want one simple sale while the estate is settled."
+      ],
+      [
+        "Behind on payments.",
+        "Maryland requires notices and offers mediation, which can leave time to sell."
+      ]
+    ],
+    "faq": [
+      {
+        "q": "How does foreclosure work in Maryland?",
+        "a": "Maryland foreclosures are filed in circuit court, even when the mortgage has a power of sale. The lender must send a notice of intent to foreclose at least 45 days before filing, and owner-occupants can ask for foreclosure mediation. If you're behind, a sale before the foreclosure auction may let you keep your equity. A Maryland attorney or housing counselor can explain your options."
+      },
+      {
+        "q": "Can I sell a Baltimore rowhome that needs a lot of work?",
+        "a": "Yes. We buy as-is, with no repairs or fees, so you can sell with the roof, plumbing, or interior as it is. We'll make a fair cash offer in 24 hours, and you close on your timeline."
+      }
+    ]
+  }
 }

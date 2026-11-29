@@ -9,5 +9,35 @@
   "cities": [],
   "local_note": "",
   "testimonials": [],
-  "noindex": false
+  "noindex": false,
+  "local": {
+    "market": [
+      "Michigan sellers are spread across Metro Detroit, Grand Rapids and West Michigan, Lansing, Ann Arbor, Flint, Kalamazoo, Saginaw, and up north. Our office is in Grand Rapids. Many Michigan homes are older, with basements that take on water, original electrical, or roofs worn down by snow and ice.",
+      "When a Michigan home changes hands, its taxable value usually uncaps, so a buyer's tax bill can be higher than the seller's. Counties also foreclose on homes with unpaid property taxes."
+    ],
+    "situations": [
+      [
+        "Behind on property taxes.",
+        "Michigan counties foreclose on homes after taxes go unpaid for a few years, so selling first can protect your equity."
+      ],
+      [
+        "An inherited house.",
+        "Estate homes often need work. We buy as-is."
+      ],
+      [
+        "Water in the basement.",
+        "You can sell with a wet basement or foundation problem as-is."
+      ]
+    ],
+    "faq": [
+      {
+        "q": "How does foreclosure work in Michigan?",
+        "a": "Most Michigan mortgage foreclosures are done by advertisement, which means outside of court. After the sheriff's sale, there's usually a redemption period, often six months for a typical home. If you're behind, selling before the sale or during that period may let you keep your equity. A Michigan attorney or HUD-approved housing counselor can explain your options."
+      },
+      {
+        "q": "Can I still sell during Michigan's redemption period?",
+        "a": "In many cases, yes, as long as the sale pays the full redemption amount before the period ends. The timeline is tight, so call early. We can make a fair cash offer in 24 hours and close on your timeline."
+      }
+    ]
+  }
 }

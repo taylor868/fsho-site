@@ -9,5 +9,35 @@
   "cities": [],
   "local_note": "",
   "testimonials": [],
-  "noindex": false
+  "noindex": false,
+  "local": {
+    "market": [
+      "Colorado's sellers are mostly along the Front Range: Denver and its suburbs, Colorado Springs, Fort Collins, Boulder, Greeley, and Pueblo. There are also Western Slope markets like Grand Junction and mountain towns where many homes are second homes.",
+      "The Front Range is one of the most hail-prone parts of the country, so roof and siding claims are common. Radon is also widespread in Colorado, and older homes can have aging foundations, sewer lines, or boilers."
+    ],
+    "situations": [
+      [
+        "Hail-damaged roof.",
+        "Selling with an unresolved roof claim is common here. We buy as-is, so you don't have to replace it first."
+      ],
+      [
+        "Mountain or second home.",
+        "Owners who no longer use a cabin or condo often want to sell without coordinating repairs from far away."
+      ],
+      [
+        "Relocating.",
+        "If you're moving for work or family, you can close on your timeline."
+      ]
+    ],
+    "faq": [
+      {
+        "q": "How does foreclosure work in Colorado?",
+        "a": "Colorado foreclosures usually run through the county public trustee instead of a full lawsuit, with a short court hearing step (a Rule 120 hearing) before the sale. Owners also receive notices with deadlines along the way. Selling before the sale date may let you pay off the loan and keep your equity. A Colorado attorney or housing counselor can explain the timeline for your county."
+      },
+      {
+        "q": "Do I need to fix hail damage before selling my Colorado house?",
+        "a": "No. We buy as-is, with no repairs or fees, including homes with hail damage to the roof, gutters, or siding. Let us know what the insurance adjuster found, if anything, and we'll make a fair cash offer in 24 hours."
+      }
+    ]
+  }
 }

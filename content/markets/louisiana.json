@@ -9,5 +9,35 @@
   "cities": [],
   "local_note": "",
   "testimonials": [],
-  "noindex": false
+  "noindex": false,
+  "local": {
+    "market": [
+      "Louisiana's sellers are mostly in New Orleans and its suburbs, Baton Rouge, Lafayette, Shreveport-Bossier, Lake Charles, and Monroe. Many homes are older, raised, or in flood zones.",
+      "Hurricanes, flooding, and the cost of flood and wind insurance shape a lot of decisions. Louisiana law is also different from other states: it follows a civil-law system, and estates go through a process called a succession instead of probate."
+    ],
+    "situations": [
+      [
+        "Settling a succession.",
+        "Heirs often sell after the court issues a judgment of possession."
+      ],
+      [
+        "Storm or flood damage.",
+        "You can sell with hurricane or water damage that hasn't been repaired. We buy as-is."
+      ],
+      [
+        "Insurance costs.",
+        "Rising premiums push some owners to sell rather than renew."
+      ]
+    ],
+    "faq": [
+      {
+        "q": "How does foreclosure work in Louisiana?",
+        "a": "Louisiana foreclosures go through the courts. Many mortgages allow a fast route called executory process, so a sheriff's sale can come sooner than owners expect. If you're behind, reach out early, since a sale before the sheriff's sale may let you keep your equity. A Louisiana attorney or housing counselor can explain your options."
+      },
+      {
+        "q": "What is a succession in Louisiana?",
+        "a": "It's Louisiana's process for settling a person's estate, similar to probate in other states. A court judgment of possession puts the property in the heirs' names, and then they can sell. We can make a fair cash offer in 24 hours and time the closing around the succession."
+      }
+    ]
+  }
 }

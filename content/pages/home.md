@@ -20,7 +20,7 @@ faq: []
 
 <section class="wrap pad"><h2 class="c">Two ways to sell. You pick.</h2><div class="grid2"><div class="card big"><h3>💵 The Fast Cash Option</h3><p>Guaranteed offer with no hidden fees or commissions. The price stays the same once we are under contract, unless an inspection finds problems that were not disclosed.</p><ul class="ck"><li>Fast</li><li>As-is</li><li>Easy</li></ul></div><div class="card big"><h3>📈 The More-Money Option</h3><p>Our network of on- and off-market buyers and trained local partners work to get you more than a lowball cash offer.</p><ul class="ck"><li>Takes 45–90 days</li><li>Fewer headaches than a traditional sale</li><li>More money in your pocket</li></ul></div></div></section>
 
-<section class="alt"><div class="wrap pad"><h2 class="c">Cash offer vs. listing with an agent</h2>{{comparison}}</div></section>
+<section class="alt"><div class="wrap pad"><h2 class="c">Cash offer vs. listing with an agent</h2>{{comparison}}<p class="c">Want the details on a cash sale? See how to <a href="/sell-your-house-for-cash/">sell your house for cash</a>, or read what to look for in <a href="/companies-that-buy-houses/">companies that buy houses</a>.</p></div></section>
 
 <section class="wrap pad"><h2 class="c">Hear from homeowners we've helped</h2>{{videos}}{{testimonials}}<p class="c"><a href="/reviews/">See all reviews &rarr;</a></p></section>
 

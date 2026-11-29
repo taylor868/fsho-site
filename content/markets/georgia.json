@@ -9,5 +9,35 @@
   "cities": [],
   "local_note": "",
   "testimonials": [],
-  "noindex": false
+  "noindex": false,
+  "local": {
+    "market": [
+      "Most Georgia sellers are in metro Atlanta, which stretches across many counties, with other markets in Savannah, Augusta, Columbus, Macon, and Athens. There are also many small towns and rural areas where homes have been in families for decades.",
+      "Georgia's foreclosure process is one of the faster ones in the country, so owners who fall behind have less time to sort things out than they might expect."
+    ],
+    "situations": [
+      [
+        "A foreclosure date coming up.",
+        "Because Georgia sales happen quickly, the time to look at a sale is as soon as you fall behind."
+      ],
+      [
+        "Inherited property with no will.",
+        "When a relative passes without a will, the heirs may need the probate court to appoint an administrator before anyone can sell."
+      ],
+      [
+        "A rental you're done with.",
+        "Selling as-is means no make-ready repairs between tenants."
+      ]
+    ],
+    "faq": [
+      {
+        "q": "How fast can foreclosure happen in Georgia?",
+        "a": "Georgia foreclosures are mostly non-judicial. The lender has to send notice at least 30 days before the sale and advertise it once a week for four weeks, and sales are held on the first Tuesday of the month at the county courthouse. Because it can move in a couple of months, act early. A Georgia attorney or HUD-approved housing counselor can explain your options."
+      },
+      {
+        "q": "Can I sell inherited Georgia property if there's no will?",
+        "a": "Usually, but someone has to have legal authority to sign. That often means the probate court appoints an administrator, or the heirs follow one of Georgia's other probate procedures. Once that's settled, we can make a fair cash offer in 24 hours and close on your timeline."
+      }
+    ]
+  }
 }

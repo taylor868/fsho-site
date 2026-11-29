@@ -9,5 +9,35 @@
   "cities": [],
   "local_note": "",
   "testimonials": [],
-  "noindex": false
+  "noindex": false,
+  "local": {
+    "market": [
+      "Most Illinois sellers are in Chicago and the suburbs of Cook, DuPage, Lake, Will, and Kane counties. Rockford, Peoria, Springfield, Champaign, and the Metro East near St. Louis are other markets. Chicago has a lot of bungalows and two-flats that are 80 to 100 years old.",
+      "Illinois property taxes are among the highest in the country, which is a big reason owners on fixed incomes decide to sell."
+    ],
+    "situations": [
+      [
+        "Rising tax bills.",
+        "Selling can make sense when the tax bill outgrows your budget."
+      ],
+      [
+        "An inherited bungalow or two-flat.",
+        "Older Chicago-area homes often need electrical, plumbing, or basement work. We buy as-is."
+      ],
+      [
+        "Tenant headaches.",
+        "You can sell a two-flat or rental with tenants in place."
+      ]
+    ],
+    "faq": [
+      {
+        "q": "How does foreclosure work in Illinois?",
+        "a": "Illinois foreclosures are judicial. The lender files a lawsuit, and the process usually takes many months before a judicial sale, with a redemption period built in. That time can let you sell, pay off the loan, and keep your equity. An Illinois attorney or HUD-approved housing counselor can explain your options."
+      },
+      {
+        "q": "Can I sell an Illinois house that's behind on property taxes?",
+        "a": "Generally, yes. Past-due property taxes are usually paid out of the sale at closing, along with any mortgage. If the taxes were already sold at a county tax sale, the redemption amount has to be paid, so tell us early and we'll factor it into the offer."
+      }
+    ]
+  }
 }

@@ -9,5 +9,35 @@
   "cities": [],
   "local_note": "",
   "testimonials": [],
-  "noindex": false
+  "noindex": false,
+  "local": {
+    "market": [
+      "Montana sellers are spread across Billings, Missoula, Bozeman, Great Falls, Helena, Kalispell, and Butte, plus small towns and rural acreage. Prices in Bozeman, Missoula, and the Flathead Valley have climbed sharply in recent years.",
+      "Many homes sit on rural land with private wells, septic systems, and outbuildings, and wildfire risk and long winters affect upkeep and insurance."
+    ],
+    "situations": [
+      [
+        "An inherited ranch house.",
+        "Heirs often want one simple sale. We buy as-is."
+      ],
+      [
+        "A rural property with a well and septic.",
+        "Aging systems can make financed buyers hesitate."
+      ],
+      [
+        "Relocating.",
+        "If you're moving, you close on your timeline."
+      ]
+    ],
+    "faq": [
+      {
+        "q": "How does foreclosure work in Montana?",
+        "a": "Most Montana homes are financed with a trust indenture, so foreclosure is usually a non-judicial trustee's sale with recorded, mailed, and published notices. Selling before the sale date can let you pay off the loan and keep your equity. A Montana attorney or housing counselor can explain your options."
+      },
+      {
+        "q": "Can I sell a rural Montana home with a well and septic?",
+        "a": "Yes. We buy as-is, with no repairs or fees, so you don't need to fix a well, septic system, or outbuilding first. Tell us about the property and we'll make a fair cash offer in 24 hours."
+      }
+    ]
+  }
 }
