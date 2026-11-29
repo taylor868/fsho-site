@@ -9,5 +9,35 @@
   "cities": [],
   "local_note": "",
   "testimonials": [],
-  "noindex": false
+  "noindex": false,
+  "local": {
+    "market": [
+      "Kansas sellers are mostly in Wichita, the Kansas City suburbs of Johnson and Wyandotte counties, Topeka, Lawrence, Manhattan, and Salina, with many small towns across the western half of the state.",
+      "Hail and tornadoes are common, so roofs and siding take a beating. Military families at Fort Riley and McConnell Air Force Base also tend to move on short timelines."
+    ],
+    "situations": [
+      [
+        "Hail-damaged roof.",
+        "You can sell with storm damage. We buy as-is."
+      ],
+      [
+        "Military or job transfer.",
+        "If orders or a new job are moving you, you close on your timeline."
+      ],
+      [
+        "An inherited farmhouse.",
+        "Older rural homes often need more work than heirs want to take on."
+      ]
+    ],
+    "faq": [
+      {
+        "q": "How does foreclosure work in Kansas?",
+        "a": "Kansas foreclosures are judicial. The lender files a lawsuit before a sheriff's sale, and Kansas law can give owners a redemption period after the sale. The court process takes time, which can leave room to sell first and keep your equity. A Kansas attorney or housing counselor can explain your options."
+      },
+      {
+        "q": "I'm being transferred. Can I sell my Kansas house quickly?",
+        "a": "Yes. We make a fair cash offer in 24 hours and buy as-is, so there's no repair list or showings to manage while you pack. You close on your timeline, whether that's before you leave or after."
+      }
+    ]
+  }
 }

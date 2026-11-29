@@ -9,5 +9,35 @@
   "cities": [],
   "local_note": "",
   "testimonials": [],
-  "noindex": false
+  "noindex": false,
+  "local": {
+    "market": [
+      "Massachusetts sellers are mostly in Greater Boston, Worcester, Springfield, Lowell, the South Shore, and Cape Cod. A lot of the housing is old, including triple-deckers, colonials, and Victorians, and prices around Boston are among the highest in the country.",
+      "Many older homes contain lead paint, and Massachusetts has its own lead law. Older heating systems, knob-and-tube wiring, and aging septic systems (which must pass a Title 5 inspection in many sales) are also common."
+    ],
+    "situations": [
+      [
+        "A triple-decker with tenants.",
+        "You can sell a multi-family with tenants in place."
+      ],
+      [
+        "An inherited older home.",
+        "Estate homes often need lead, heating, or septic work. We buy as-is."
+      ],
+      [
+        "Lead paint concerns.",
+        "Selling as-is means you don't have to delead before you sell."
+      ]
+    ],
+    "faq": [
+      {
+        "q": "How does foreclosure work in Massachusetts?",
+        "a": "Most Massachusetts foreclosures are non-judicial power-of-sale foreclosures. Lenders usually also file a short case to confirm the owner isn't in active military service, and owners receive a right-to-cure notice before the process starts. If you're behind, a sale before the auction may let you keep your equity. A Massachusetts attorney or housing counselor can explain your options."
+      },
+      {
+        "q": "Do I have to remove lead paint before selling a Massachusetts house?",
+        "a": "Generally, no. Sellers must give buyers the state's lead paint notification and share any lead reports they have, but they aren't required to delead before selling. We buy as-is and will make a fair cash offer in 24 hours."
+      }
+    ]
+  }
 }

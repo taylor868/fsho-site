@@ -9,5 +9,35 @@
   "cities": [],
   "local_note": "",
   "testimonials": [],
-  "noindex": false
+  "noindex": false,
+  "local": {
+    "market": [
+      "Arkansas has a few distinct markets: Little Rock and North Little Rock in the center of the state, the fast-growing Northwest Arkansas corridor of Fayetteville, Springdale, Rogers, and Bentonville, plus Fort Smith, Jonesboro, and many small towns and rural areas.",
+      "Many Arkansas homes are older, sit on larger rural lots, or have been rented out for years. Spring hail and severe storms are a regular source of roof and siding damage across the state."
+    ],
+    "situations": [
+      [
+        "An inherited house in a small town.",
+        "Heirs who live out of state often don't want to manage repairs and showings from far away."
+      ],
+      [
+        "Tired landlord.",
+        "Rental houses with tenant wear and deferred maintenance are common. We buy as-is, so you don't have to fix up the house first."
+      ],
+      [
+        "Hail or storm damage.",
+        "If the insurance claim didn't cover everything, you can still sell without making the repairs."
+      ]
+    ],
+    "faq": [
+      {
+        "q": "How does foreclosure work in Arkansas?",
+        "a": "Arkansas allows both judicial foreclosure through the courts and a non-judicial process under the state's Statutory Foreclosure Act, which lenders often use. The non-judicial route can move faster. If you're behind, a sale before the foreclosure date may let you pay off the loan and keep your equity. Talk to a local attorney or HUD-approved housing counselor about your options."
+      },
+      {
+        "q": "Can I sell my Arkansas house with storm damage?",
+        "a": "Yes. We buy as-is, with no repairs or fees, so you can sell with the roof, siding, or water damage as it is. Tell us what happened and we'll make a fair cash offer in 24 hours."
+      }
+    ]
+  }
 }

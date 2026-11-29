@@ -9,5 +9,35 @@
   "cities": [],
   "local_note": "",
   "testimonials": [],
-  "noindex": false
+  "noindex": false,
+  "local": {
+    "market": [
+      "Missouri sellers are mostly in the St. Louis and Kansas City metros, Springfield, Columbia, Joplin, and St. Joseph. St. Louis is known for its older brick homes, and both big metros have a lot of single-family rentals.",
+      "Older brick homes can need tuckpointing, foundation, and sewer line work, and storms and hail regularly damage roofs across the state."
+    ],
+    "situations": [
+      [
+        "Tired landlord.",
+        "You can sell a rental with tenants in place."
+      ],
+      [
+        "An older brick home.",
+        "Foundation, masonry, or sewer problems are common. We buy as-is."
+      ],
+      [
+        "A foreclosure notice.",
+        "Missouri sales can happen quickly, so act early."
+      ]
+    ],
+    "faq": [
+      {
+        "q": "How does foreclosure work in Missouri?",
+        "a": "Most Missouri foreclosures are non-judicial trustee's sales under a deed of trust, and they can move faster than in many states. Notice is mailed and published before the sale. If you're behind, a sale before the trustee's sale may let you keep your equity. A Missouri attorney or housing counselor can explain your options."
+      },
+      {
+        "q": "Can I sell my St. Louis or Kansas City rental with tenants in it?",
+        "a": "Yes. Existing leases transfer with the property, so you don't have to wait for a vacancy. We buy as-is, make a fair cash offer in 24 hours, and you close on your timeline."
+      }
+    ]
+  }
 }

@@ -9,5 +9,35 @@
   "cities": [],
   "local_note": "",
   "testimonials": [],
-  "noindex": false
+  "noindex": false,
+  "local": {
+    "market": [
+      "Mississippi sellers are mostly in the Jackson metro, the Gulf Coast around Gulfport and Biloxi, Hattiesburg, Tupelo, and DeSoto County near Memphis. Many homes are older, and a lot of rural property has passed down through families.",
+      "Along the Gulf Coast, hurricane exposure and insurance costs are big factors. Across the state, humidity and heavy rain are hard on roofs and crawl spaces."
+    ],
+    "situations": [
+      [
+        "The deed is still in a late relative's name.",
+        "This is common with family property and needs to be sorted out before a sale."
+      ],
+      [
+        "Storm damage.",
+        "You can sell with roof or water damage. We buy as-is."
+      ],
+      [
+        "Behind on payments.",
+        "Mississippi foreclosures move outside of court, so the timeline can be short."
+      ]
+    ],
+    "faq": [
+      {
+        "q": "How does foreclosure work in Mississippi?",
+        "a": "Most Mississippi foreclosures are non-judicial under a deed of trust. The trustee publishes notice of the sale in a local newspaper for three consecutive weeks and holds the sale at the county courthouse. Because it can move quickly, reach out early. A Mississippi attorney or housing counselor can explain your options."
+      },
+      {
+        "q": "What if the deed is still in a late relative's name in Mississippi?",
+        "a": "The heirs usually need to go through the chancery court, by opening an estate or another court step, so someone has the legal right to sell. A local attorney can tell you which applies. Once title is clear, we can make a fair cash offer in 24 hours."
+      }
+    ]
+  }
 }

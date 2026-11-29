@@ -9,5 +9,35 @@
   "cities": [],
   "local_note": "",
   "testimonials": [],
-  "noindex": false
+  "noindex": false,
+  "local": {
+    "market": [
+      "Washington sellers are mostly in Seattle and the rest of the Puget Sound area (Tacoma, Bellevue, Everett), Spokane, Vancouver, Olympia, and the Tri-Cities.",
+      "Western Washington's rain is hard on roofs and crawl spaces. Washington is also a community property state, and Seattle and several other cities have strong tenant protections."
+    ],
+    "situations": [
+      [
+        "Divorce.",
+        "Both spouses usually need to sign to sell a home bought during the marriage."
+      ],
+      [
+        "A rental with tenants.",
+        "You can sell with tenants in place. We buy as-is."
+      ],
+      [
+        "Moisture damage.",
+        "You can sell with a worn roof or crawl space problems."
+      ]
+    ],
+    "faq": [
+      {
+        "q": "How does foreclosure work in Washington?",
+        "a": "Most Washington foreclosures are non-judicial trustee's sales under a deed of trust. Owner-occupants can usually be referred to the state's foreclosure mediation program. If you're behind, selling before the sale may let you keep your equity. A Washington attorney or housing counselor can explain your options."
+      },
+      {
+        "q": "Do both spouses have to sign to sell a Washington home?",
+        "a": "Usually, yes. Washington is a community property state, so a home bought during the marriage generally needs both spouses to sign, even during a divorce. The title company will confirm. We can make a fair cash offer in 24 hours."
+      }
+    ]
+  }
 }

@@ -9,5 +9,35 @@
   "cities": [],
   "local_note": "",
   "testimonials": [],
-  "noindex": false
+  "noindex": false,
+  "local": {
+    "market": [
+      "Most Utah sellers live along the Wasatch Front, in Salt Lake City, Provo and Orem, Ogden, and Lehi, or in St. George in southern Utah. Utah has grown quickly, and many homes have finished basements.",
+      "Radon is common in Utah, and basement apartments and finishes added without permits come up often in sales."
+    ],
+    "situations": [
+      [
+        "Unpermitted basement finish.",
+        "You can sell as-is. Just tell us what you know."
+      ],
+      [
+        "Relocating.",
+        "If you're moving, you close on your timeline."
+      ],
+      [
+        "An inherited house.",
+        "Heirs often want one simple sale."
+      ]
+    ],
+    "faq": [
+      {
+        "q": "How does foreclosure work in Utah?",
+        "a": "Most Utah homes are financed with a trust deed, so foreclosure is usually a non-judicial trustee's sale with a recorded notice of default followed by a notice of sale. Selling before the sale date can let you pay off the loan and keep your equity. A Utah attorney or housing counselor can explain your options."
+      },
+      {
+        "q": "Can I sell my Utah home if the basement was finished without a permit?",
+        "a": "Yes. We buy as-is, so you don't need to permit or remove the work first. Disclose what you know about it, and we'll make a fair cash offer in 24 hours."
+      }
+    ]
+  }
 }

@@ -9,5 +9,35 @@
   "cities": [],
   "local_note": "",
   "testimonials": [],
-  "noindex": false
+  "noindex": false,
+  "local": {
+    "market": [
+      "Indiana's main markets are Indianapolis and its suburbs, Fort Wayne, Evansville, South Bend, Bloomington, Lafayette, and Gary and the rest of Northwest Indiana near Chicago. Many neighborhoods have older frame houses and a lot of single-family rentals.",
+      "Indiana's constitution caps homestead property taxes at 1% of assessed value, but rentals and second homes are capped higher, which matters for landlords."
+    ],
+    "situations": [
+      [
+        "Tired landlord.",
+        "Single-family rentals are common in Indiana. Selling as-is skips the make-ready repairs."
+      ],
+      [
+        "An inherited older house.",
+        "Original wiring, old furnaces, and wet basements are common in estate homes."
+      ],
+      [
+        "A sheriff's sale scheduled.",
+        "There's often still time to sell before the sale date."
+      ]
+    ],
+    "faq": [
+      {
+        "q": "How does foreclosure work in Indiana?",
+        "a": "Indiana foreclosures are judicial. The lender files a lawsuit, gets a judgment, and the property goes to a sheriff's sale. Owner-occupants can usually ask for a settlement conference. If you're behind, a sale before the sheriff's sale may let you keep your equity. An Indiana attorney or housing counselor can explain your options."
+      },
+      {
+        "q": "Can I sell my Indiana house before the sheriff's sale?",
+        "a": "In most cases, yes, if the sale closes before the sheriff's sale and the loan is paid off at closing. Timing matters, so reach out early. We can make a fair cash offer in 24 hours and close on your timeline."
+      }
+    ]
+  }
 }

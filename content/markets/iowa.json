@@ -9,5 +9,35 @@
   "cities": [],
   "local_note": "",
   "testimonials": [],
-  "noindex": false
+  "noindex": false,
+  "local": {
+    "market": [
+      "Iowa's sellers are mostly in Des Moines and its suburbs, Cedar Rapids, the Quad Cities around Davenport, Iowa City, Waterloo, Sioux City, and Ames, plus many small towns surrounded by farmland.",
+      "Severe weather is a recurring theme: the 2008 floods hit Cedar Rapids hard, and the August 2020 derecho damaged a huge number of roofs and trees across eastern Iowa. Older homes in small towns often need foundation, roof, or heating work."
+    ],
+    "situations": [
+      [
+        "Storm or flood damage.",
+        "You can sell with roof, tree, or water damage that hasn't been repaired. We buy as-is."
+      ],
+      [
+        "A parent's house in a small town.",
+        "Heirs who live elsewhere often want one simple sale."
+      ],
+      [
+        "Moving on.",
+        "If you're relocating, you close on your timeline."
+      ]
+    ],
+    "faq": [
+      {
+        "q": "How does foreclosure work in Iowa?",
+        "a": "Most Iowa foreclosures are judicial, so the lender files a lawsuit before a sheriff's sale, and redemption rights may apply depending on the case. Iowa also allows some non-judicial and voluntary options. If you're behind, selling before the sale can let you keep your equity. An Iowa attorney or housing counselor can explain your options."
+      },
+      {
+        "q": "Can I sell an Iowa house with water or storm damage?",
+        "a": "Yes. We buy houses as-is, with no repairs or fees, so you don't need to dry out a basement or replace a roof first. Tell us what happened and we'll make a fair cash offer in 24 hours."
+      }
+    ]
+  }
 }

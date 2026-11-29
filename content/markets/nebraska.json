@@ -9,5 +9,35 @@
   "cities": [],
   "local_note": "",
   "testimonials": [],
-  "noindex": false
+  "noindex": false,
+  "local": {
+    "market": [
+      "Nebraska sellers are mostly in Omaha and its suburbs, Lincoln, Grand Island, Kearney, Bellevue, and North Platte, with many small farm towns in between.",
+      "Hail and severe storms regularly damage roofs and siding, and older homes in Omaha and Lincoln can have basement water, foundation, or electrical issues."
+    ],
+    "situations": [
+      [
+        "Hail damage.",
+        "You can sell with roof or siding damage. We buy as-is."
+      ],
+      [
+        "A parent's house.",
+        "Heirs often want one simple sale."
+      ],
+      [
+        "A job change.",
+        "If you're moving, you close on your timeline."
+      ]
+    ],
+    "faq": [
+      {
+        "q": "How does foreclosure work in Nebraska?",
+        "a": "Nebraska allows both judicial foreclosure and non-judicial trustee's sales. Homes financed with a deed of trust often go through the non-judicial process, which can be faster. If you're behind, a sale before the foreclosure date may let you keep your equity. A Nebraska attorney or housing counselor can explain your options."
+      },
+      {
+        "q": "Do I have to repair hail damage before selling my Nebraska house?",
+        "a": "No. We buy as-is, with no repairs or fees, so you can sell with a damaged roof, gutters, or siding. We'll make a fair cash offer in 24 hours, and you close on your timeline."
+      }
+    ]
+  }
 }

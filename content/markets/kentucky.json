@@ -9,5 +9,35 @@
   "cities": [],
   "local_note": "",
   "testimonials": [],
-  "noindex": false
+  "noindex": false,
+  "local": {
+    "market": [
+      "Most Kentucky sellers are in Louisville, Lexington, Northern Kentucky near Cincinnati, Bowling Green, Owensboro, and smaller towns throughout the state. Louisville and Lexington have many older brick homes, and rural areas have a lot of family-owned property.",
+      "Flooding is a real risk in parts of the state, especially eastern Kentucky after the 2022 floods, and older homes often have basement water problems."
+    ],
+    "situations": [
+      [
+        "An inherited house.",
+        "Kentucky estate homes often need updates that heirs don't want to handle. We buy as-is."
+      ],
+      [
+        "Flood or water damage.",
+        "You can sell a house with water damage that hasn't been repaired."
+      ],
+      [
+        "Tired landlord.",
+        "Sell a rental with tenants in place, with no repairs or fees."
+      ]
+    ],
+    "faq": [
+      {
+        "q": "How does foreclosure work in Kentucky?",
+        "a": "Kentucky foreclosures are judicial. The lender files a lawsuit, and if it gets a judgment, the property is usually sold by the court's master commissioner. That process takes time, which can leave room to sell first and keep your equity. A Kentucky attorney or housing counselor can explain your options."
+      },
+      {
+        "q": "What is a master commissioner sale in Kentucky?",
+        "a": "It's the court-ordered auction at the end of a Kentucky foreclosure, run by an official the court appoints. If you'd rather sell on your own terms before it happens, we can make a fair cash offer in 24 hours and close on your timeline."
+      }
+    ]
+  }
 }

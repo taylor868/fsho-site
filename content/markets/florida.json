@@ -9,5 +9,35 @@
   "cities": [],
   "local_note": "",
   "testimonials": [],
-  "noindex": false
+  "noindex": false,
+  "local": {
+    "market": [
+      "Florida sellers are spread across South Florida (Miami, Fort Lauderdale, West Palm Beach), Tampa Bay, Orlando, Jacksonville, Southwest Florida, and the Panhandle. A large share of homes are owned by retirees or by families who inherited a parent's winter home.",
+      "Insurance is the big story. Insurers look hard at roof age and hurricane readiness, premiums have risen sharply, and condo owners face new structural inspection and reserve rules passed after the 2021 Surfside collapse, which have led to large special assessments in some buildings."
+    ],
+    "situations": [
+      [
+        "Insurance trouble.",
+        "An old roof or a non-renewal notice can make a house hard to sell to a buyer who needs a mortgage. We buy as-is."
+      ],
+      [
+        "Hurricane or water damage.",
+        "You can sell with storm damage that hasn't been fully repaired."
+      ],
+      [
+        "A parent's house out of state.",
+        "Many heirs live elsewhere and want one simple sale, with no repairs or fees."
+      ]
+    ],
+    "faq": [
+      {
+        "q": "How does foreclosure work in Florida?",
+        "a": "Florida foreclosures are judicial. The lender has to file a lawsuit and get a judgment before a clerk's sale, and that process often takes many months. That time can let you sell, pay off the loan, and keep your equity before the sale date. A Florida attorney or HUD-approved housing counselor can explain your options."
+      },
+      {
+        "q": "Can I sell a Florida house with an old roof or storm damage?",
+        "a": "Yes. We buy houses as-is, so you don't need to replace the roof or finish storm repairs first. Send us the details and we'll make a fair cash offer in 24 hours, and you close on your timeline."
+      }
+    ]
+  }
 }

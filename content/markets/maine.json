@@ -9,5 +9,35 @@
   "cities": [],
   "local_note": "",
   "testimonials": [],
-  "noindex": false
+  "noindex": false,
+  "local": {
+    "market": [
+      "Maine's sellers are mostly in Greater Portland, Lewiston-Auburn, Bangor, and Augusta, with many homes along the coast and in small inland towns. Maine has one of the oldest housing stocks in the country, so many houses are farmhouses, capes, and multi-family buildings that are a century old or more.",
+      "Long winters mean heating costs matter, and many homes still use oil heat. Seasonal camps and cottages are also common, and many of them have older septic systems or private wells."
+    ],
+    "situations": [
+      [
+        "An old family farmhouse.",
+        "Estate homes often need heating, roof, and septic work. We buy as-is."
+      ],
+      [
+        "A camp or cottage you no longer use.",
+        "You can sell a seasonal place without fixing it up first."
+      ],
+      [
+        "High heating costs.",
+        "Some owners would rather sell than face another winter in a hard-to-heat house."
+      ]
+    ],
+    "faq": [
+      {
+        "q": "How does foreclosure work in Maine?",
+        "a": "Maine foreclosures are judicial. The lender files in court, and owner-occupants can usually take part in the state's foreclosure mediation program before a public sale. Because the court process takes time, there's often room to sell first and keep your equity. A Maine attorney or housing counselor can explain your options."
+      },
+      {
+        "q": "Can I sell a Maine house that needs heating or septic work?",
+        "a": "Yes. We buy houses as-is, with no repairs or fees, so you don't need to replace a furnace, oil tank, or septic system first. Tell us what you know and we'll make a fair cash offer in 24 hours."
+      }
+    ]
+  }
 }

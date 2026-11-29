@@ -9,5 +9,35 @@
   "cities": [],
   "local_note": "",
   "testimonials": [],
-  "noindex": false
+  "noindex": false,
+  "local": {
+    "market": [
+      "Connecticut's sellers are spread across Hartford and its suburbs, New Haven, Bridgeport, Stamford and the rest of Fairfield County, and smaller towns in the eastern and northwestern parts of the state. Much of the housing is older, with colonials, capes, and multi-family homes that often still heat with oil.",
+      "In parts of northeastern Connecticut, crumbling concrete foundations caused by the mineral pyrrhotite have affected many homes. Property taxes are also relatively high in many towns."
+    ],
+    "situations": [
+      [
+        "Crumbling foundation.",
+        "Homes with pyrrhotite-related foundation damage can be very hard to sell to a buyer with a mortgage. We buy as-is."
+      ],
+      [
+        "An inherited older house.",
+        "Old heating systems, oil tanks, and dated kitchens and baths are common in estate homes."
+      ],
+      [
+        "Behind on payments.",
+        "Connecticut foreclosures go through court and can take a while, which leaves time to sell."
+      ]
+    ],
+    "faq": [
+      {
+        "q": "How does foreclosure work in Connecticut?",
+        "a": "Connecticut foreclosures are judicial. The lender files in Superior Court, and many cases end in a strict foreclosure, where the court sets law days and title can pass to the lender without an auction. Owner-occupants can usually ask for the state's foreclosure mediation program. Selling before the law day may let you keep your equity, so talk to a Connecticut attorney or housing counselor early."
+      },
+      {
+        "q": "Can I sell a Connecticut house with a crumbling foundation?",
+        "a": "Yes. We buy houses as-is, including homes with foundation problems, so you don't have to fix it first. You'll still need to disclose what you know about the foundation. Tell us what you've been told and we'll make a fair cash offer in 24 hours."
+      }
+    ]
+  }
 }

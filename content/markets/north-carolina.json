@@ -9,5 +9,35 @@
   "cities": [],
   "local_note": "",
   "testimonials": [],
-  "noindex": false
+  "noindex": false,
+  "local": {
+    "market": [
+      "North Carolina sellers are mostly in Charlotte, the Raleigh-Durham Triangle, the Triad (Greensboro, Winston-Salem, High Point), Fayetteville, Wilmington, and Asheville, along with many small towns.",
+      "Hurricanes and flooding affect the coast, and Hurricane Helene in 2024 caused heavy flood damage across western North Carolina. Military families around Fort Bragg and Camp Lejeune also tend to move on short timelines."
+    ],
+    "situations": [
+      [
+        "Storm or flood damage.",
+        "You can sell with hurricane or flood damage. We buy as-is."
+      ],
+      [
+        "Military move.",
+        "If orders are moving you, you close on your timeline."
+      ],
+      [
+        "An inherited house.",
+        "Heirs often want one simple sale."
+      ]
+    ],
+    "faq": [
+      {
+        "q": "How does foreclosure work in North Carolina?",
+        "a": "Most North Carolina foreclosures use a power of sale, with a hearing before the county clerk of superior court before the sale can go ahead. After the sale there's a 10-day upset bid period. If you're behind, selling before the sale may let you keep your equity. A North Carolina attorney or housing counselor can explain your options."
+      },
+      {
+        "q": "What is the upset bid period in North Carolina?",
+        "a": "After a North Carolina foreclosure sale, anyone can raise the winning bid within 10 days, and each new bid restarts the clock. It's one reason these sales can drag on. If you'd rather sell on your own terms first, we can make a fair cash offer in 24 hours."
+      }
+    ]
+  }
 }

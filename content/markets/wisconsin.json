@@ -9,5 +9,35 @@
   "cities": [],
   "local_note": "",
   "testimonials": [],
-  "noindex": false
+  "noindex": false,
+  "local": {
+    "market": [
+      "Wisconsin sellers are mostly in Milwaukee and its suburbs, Madison, Green Bay, Kenosha, Racine, and the Fox Valley around Appleton and Oshkosh. Milwaukee has many older upper-and-lower duplexes.",
+      "Cold winters cause ice dams and frozen pipes, and older homes often need roof, basement, or heating work."
+    ],
+    "situations": [
+      [
+        "A duplex with tenants.",
+        "You can sell with tenants in place. We buy as-is."
+      ],
+      [
+        "Winter damage.",
+        "You can sell with damage from ice dams or burst pipes."
+      ],
+      [
+        "An inherited house.",
+        "Heirs often want one simple sale."
+      ]
+    ],
+    "faq": [
+      {
+        "q": "How does foreclosure work in Wisconsin?",
+        "a": "Wisconsin foreclosures are judicial. The lender files a lawsuit, and after a judgment there's usually a redemption period before a sheriff's sale. That time can let you sell and keep your equity. A Wisconsin attorney or housing counselor can explain your options."
+      },
+      {
+        "q": "Can I sell a Milwaukee duplex with tenants upstairs?",
+        "a": "Yes. Leases transfer with the property, so you don't need to wait for a vacancy. We buy as-is, make a fair cash offer in 24 hours, and you close on your timeline."
+      }
+    ]
+  }
 }

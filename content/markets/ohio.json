@@ -9,5 +9,35 @@
   "cities": [],
   "local_note": "",
   "testimonials": [],
-  "noindex": false
+  "noindex": false,
+  "local": {
+    "market": [
+      "Ohio sellers are spread across Columbus, Cleveland, Cincinnati, Toledo, Akron, Dayton, Youngstown, and Canton. Much of the housing in the older cities and inner suburbs was built before 1960, and there are many single-family and duplex rentals.",
+      "Older Ohio homes often need roof, basement, sewer line, or electrical work. Some Ohio cities, including many Cleveland-area suburbs, also require a point-of-sale inspection before a house can change hands."
+    ],
+    "situations": [
+      [
+        "Point-of-sale violations.",
+        "Repairs flagged by a city inspection can stall a regular sale. We buy as-is."
+      ],
+      [
+        "An inherited older house.",
+        "Heirs often want one simple sale."
+      ],
+      [
+        "Tired landlord.",
+        "You can sell a rental or duplex with tenants in place."
+      ]
+    ],
+    "faq": [
+      {
+        "q": "How does foreclosure work in Ohio?",
+        "a": "Ohio foreclosures are judicial. The lender files a lawsuit, and if it gets a judgment the home is sold at a sheriff's sale, often online. The court process takes months, which can leave time to sell first and keep your equity. An Ohio attorney or HUD-approved housing counselor can explain your options."
+      },
+      {
+        "q": "What is a point-of-sale inspection in Ohio?",
+        "a": "Some Ohio cities require a city inspection before a house is sold. Violations may need to be fixed, escrowed, or taken on by the buyer, depending on the city. We buy as-is and can work with the city's requirements, and we'll make a fair cash offer in 24 hours."
+      }
+    ]
+  }
 }

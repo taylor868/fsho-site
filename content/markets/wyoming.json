@@ -9,5 +9,35 @@
   "cities": [],
   "local_note": "",
   "testimonials": [],
-  "noindex": false
+  "noindex": false,
+  "local": {
+    "market": [
+      "Wyoming sellers are mostly in Cheyenne, Casper, Laramie, Gillette, Rock Springs, and Sheridan, plus resort areas like Jackson and many rural ranch properties. Wyoming has no state income tax.",
+      "Energy jobs in oil, gas, and coal drive many local economies, so moves for work are common. Long winters and wind are hard on roofs and siding."
+    ],
+    "situations": [
+      [
+        "Moving for work.",
+        "If a job is moving you, you close on your timeline."
+      ],
+      [
+        "An inherited ranch home.",
+        "Heirs often want one simple sale. We buy as-is."
+      ],
+      [
+        "A remote property.",
+        "You can sell a rural home with a well or septic as-is."
+      ]
+    ],
+    "faq": [
+      {
+        "q": "How does foreclosure work in Wyoming?",
+        "a": "Most Wyoming foreclosures are non-judicial power-of-sale foreclosures, with published notice before the sale. Wyoming law can give owners a redemption period afterward. If you're behind, selling before the sale may let you keep your equity. A Wyoming attorney or housing counselor can explain your options."
+      },
+      {
+        "q": "Can I sell my Wyoming house if I'm moving for work?",
+        "a": "Yes. We make a fair cash offer in 24 hours and buy as-is, so you don't have to manage repairs or showings after you leave. You close on your timeline."
+      }
+    ]
+  }
 }

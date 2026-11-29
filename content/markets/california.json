@@ -9,5 +9,35 @@
   "cities": [],
   "local_note": "",
   "testimonials": [],
-  "noindex": false
+  "noindex": false,
+  "local": {
+    "market": [
+      "California's market spans Los Angeles and Orange County, San Diego, the San Francisco Bay Area, Sacramento, the Inland Empire, and the Central Valley around Fresno and Bakersfield. Prices are high almost everywhere, and many homes are decades old with original systems.",
+      "In wildfire-prone areas, getting and keeping homeowners insurance has become harder, and some owners have been moved to the state's FAIR Plan. Older homes may also need seismic, electrical, or plumbing updates that buyers' lenders flag."
+    ],
+    "situations": [
+      [
+        "Inherited homes and property tax.",
+        "Since Proposition 19 took effect in 2021, many inherited homes are reassessed for property tax unless a child moves in as their primary residence, so a lot of heirs decide to sell."
+      ],
+      [
+        "Tenant-occupied property.",
+        "California has statewide rent caps and just-cause eviction rules, and many cities add their own. You can sell with tenants in place."
+      ],
+      [
+        "Insurance or fire-risk worries.",
+        "If your insurer dropped you or your premium jumped, selling as-is is one way out."
+      ]
+    ],
+    "faq": [
+      {
+        "q": "How does foreclosure work in California?",
+        "a": "Most California foreclosures are non-judicial trustee's sales under a deed of trust. The lender records a notice of default, waits at least three months, then records a notice of trustee's sale before the auction. That gives you time to sell before the sale date and keep your equity. A California attorney or HUD-approved housing counselor can explain your options."
+      },
+      {
+        "q": "Can I sell a California house with tenants living in it?",
+        "a": "Yes. The tenants' lease and the local rent rules transfer with the property, so you don't have to empty the house first. Statewide tenant protections and city rules may apply, and we'll work around your tenants when we look at the house."
+      }
+    ]
+  }
 }

@@ -9,5 +9,35 @@
   "cities": [],
   "local_note": "",
   "testimonials": [],
-  "noindex": false
+  "noindex": false,
+  "local": {
+    "market": [
+      "Virginia sellers are mostly in Northern Virginia, Richmond, Hampton Roads (Virginia Beach, Norfolk, Chesapeake, Newport News), Roanoke, Lynchburg, and Charlottesville. Hampton Roads has one of the largest concentrations of military families in the country.",
+      "Parts of Hampton Roads, especially Norfolk, deal with recurring tidal flooding, and older homes across the state can need roof, crawl space, or HVAC work."
+    ],
+    "situations": [
+      [
+        "A home that floods.",
+        "You can sell a flood-prone home as-is."
+      ],
+      [
+        "Military move.",
+        "If orders are moving you, you close on your timeline."
+      ],
+      [
+        "An inherited house.",
+        "Heirs often want one simple sale."
+      ]
+    ],
+    "faq": [
+      {
+        "q": "How does foreclosure work in Virginia?",
+        "a": "Most Virginia foreclosures are non-judicial trustee's sales under a deed of trust, and they can move quickly once the sale is advertised. If you're behind, a sale before the trustee's sale may let you keep your equity. A Virginia attorney or housing counselor can explain your options."
+      },
+      {
+        "q": "Can I sell a Hampton Roads home that floods?",
+        "a": "Yes. Virginia sellers should disclose any flooding they know about, and we buy as-is, so you don't have to raise or repair the house first. We'll make a fair cash offer in 24 hours."
+      }
+    ]
+  }
 }
