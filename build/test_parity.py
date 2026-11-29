@@ -1063,6 +1063,15 @@ cta_label: "Page specific heading"
         self.assertNotIn('Needed from Andrew', about)
         os.environ['CONTEXT'] = 'deploy-preview'
         try:
+            # team.show is false: hidden on previews too.
+            self.build(live=False)
+            about = (out / 'our-company' / 'index.html').read_text(encoding='utf-8')
+            self.assertNotIn('id="team"', about)
+            self.assertNotIn('Needed from Andrew', about)
+            # Flip the one flag and the preview slots come back.
+            site = json.loads((self.root / 'content' / 'site.json').read_text(encoding='utf-8'))
+            site['team']['show'] = True
+            self.write('content/site.json', json.dumps(site))
             self.build(live=False)
             about = (out / 'our-company' / 'index.html').read_text(encoding='utf-8')
             self.assertIn('id="team"', about)

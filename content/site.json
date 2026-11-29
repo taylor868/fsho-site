@@ -227,7 +227,8 @@
     "vSytu6IDw6s"
   ],
   "team": {
-    "_note": "About page team grid ({{team}} on our-company.md). Names are from Andrew Collier (2026-11-28). role, bio and photo are EMPTY on purpose: never fill them with guesses. Production shows a person only once role AND bio are filled; deploy previews show every slot with a dashed 'needed from Andrew' box. photo = a file in content/media (e.g. /team-koa-400.webp), optional; without it the card shows initials.",
+    "_note": "About page team grid ({{team}} on our-company.md). Names are from Andrew Collier (2026-11-28). role, bio and photo are EMPTY on purpose: never fill them with guesses. show = master switch (false hides the whole section everywhere, previews included; Taylor, 2026-11-29, until Andrew sends the answers). When show is true, production shows a person only once role AND bio are filled; deploy previews show every slot with a dashed 'needed from Andrew' box. photo = a file in content/media (e.g. /team-koa-400.webp), optional; without it the card shows initials.",
+    "show": false,
     "members": [
       {"name": "Taylor", "role": "", "bio": "", "photo": ""},
       {"name": "Koa", "role": "", "bio": "", "photo": ""},

@@ -1631,6 +1631,7 @@ def build(site, pages, markets, redirects, live):
         # About page team. Nothing is guessed: production shows only people with a real role and bio;
         # deploy previews also show the empty slots so Andrew can see what is still needed.
         out = []
+        if not (S.get('team') or {}).get('show'): return ''  # master switch, off until Andrew sends roles, bios, headshots
         for t in (S.get('team') or {}).get('members') or []:
             name, role, bio, photo = (t.get('name') or '').strip(), (t.get('role') or '').strip(), (t.get('bio') or '').strip(), (t.get('photo') or '').strip()
             if not name: continue
