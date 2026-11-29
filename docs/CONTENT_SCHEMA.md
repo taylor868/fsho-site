@@ -100,7 +100,7 @@ Templates:
 
 Body: blocks separated by blank lines. A block starting with `<` or `{{` is passed through as HTML. Otherwise it's minimal markdown: `#`/`##` headings, `- ` bullet lists, `**bold**`, `[link](/url/)`, and paragraphs.
 
-Shortcodes: `{{qualifier}}` `{{situations}}` `{{steps}}` `{{comparison}}` `{{videos}}` `{{testimonials}}` `{{reviews}}` `{{trust}}` `{{faq}}` `{{faq:5}}` (first N) `{{cta}}` `{{cta:Custom heading}}` `{{states}}` (links to every market that this build includes) `{{step2_form}}` `{{qualifier_form}}` `{{phone}}` `{{tel}}` (tel: link value, e.g. `href="tel:{{tel}}"`). A `meta_description` may also use `{{phone}}`. Unknown shortcodes fail the build.
+Shortcodes: `{{qualifier}}` `{{situations}}` `{{steps}}` `{{comparison}}` `{{videos}}` `{{testimonials}}` `{{reviews}}` `{{trust}}` `{{faq}}` `{{faq:5}}` (first N) `{{cta}}` `{{cta:Custom heading}}` `{{states}}` (links to every market that this build includes) `{{team}}` (About page team grid from site.json `team.members`; production shows a person only once `role` and `bio` are filled, deploy previews also show the empty slots) `{{step2_form}}` `{{qualifier_form}}` `{{phone}}` `{{tel}}` (tel: link value, e.g. `href="tel:{{tel}}"`). A `meta_description` may also use `{{phone}}`. Unknown shortcodes fail the build.
 
 `{{cta}}` uses this page's `cta_label` when set, otherwise `site.json` `cta.heading`. `{{cta:Custom heading}}` still wins. Market pages pass `cta_label` the same way. The button label stays `cta.button`. The button and the sticky "Get Offer" control use `#offer` when that page renders the hero form (home, situation, and every market page) and `/#offer` on every other page, including legal pages, `/thank-you/`, `/step-2/`, and the 404. That opens the homepage form. The generator does not add a form to those pages.
 
@@ -173,6 +173,8 @@ FAQPage JSON-LD is emitted next to the sitewide LocalBusiness block when the pag
 ```
 
 Required: `state, slug, title, meta_description, headline, hero_sub`. `cities` (strings) renders a "Cities we buy in" line when non-empty. `local_note` (HTML) replaces the placeholder box. `testimonials` (`{quote,name}`) replaces the site default when non-empty. Market order on /service-areas/ = filename order. Optional `draft: true` follows the same rule as pages (omit the key when the state page is published; never write `draft: false`). Optional `canonical` (absolute https URL), `og_title`, and `og_image` work the same as page frontmatter.
+
+`local` (object) is the state's own section, rendered after "How it works": `market` (list of paragraph strings: verifiable, general market notes; no invented stats, prices, or claims about local deals), `situations` (list of `[bold lead, text]` pairs), and `faq` (1-2 `{q, a}`; these become the page's FAQPage JSON-LD and are the only FAQ schema a state page carries). Keep every state's text its own; don't copy one state's section into another.
 
 ## content/redirects.json
 
