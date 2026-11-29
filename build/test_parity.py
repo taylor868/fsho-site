@@ -1055,6 +1055,9 @@ cta_label: "Page specific heading"
                 continue
             self.assertIn('id="state-notes"', html, d.name)
         # Team: production shows nobody without a real role and bio, and never a placeholder.
+        # The hidden internal "Step trace" heading is gone from every built page.
+        for f in out.rglob('*.html'):
+            self.assertNotIn('Step trace', f.read_text(encoding='utf-8'), str(f))
         about = (out / 'our-company' / 'index.html').read_text(encoding='utf-8')
         self.assertNotIn('id="team"', about)
         self.assertNotIn('Needed from Andrew', about)
