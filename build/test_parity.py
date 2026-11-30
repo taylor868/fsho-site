@@ -283,8 +283,8 @@ class ParityTests(unittest.TestCase):
         company = (Path(gen.OUT) / 'our-company' / 'index.html').read_text(encoding='utf-8')
         self.assertIn('Meet Andrew', company)
         self.assertIn('Andrew Collier, Owner &amp; Founder', company)
-        self.assertIn('/andrew-family-768.webp', company)
-        self.assertIn('/andrew-family-400.webp', company)
+        self.assertIn('/andrew-family-beach-768.webp', company)
+        self.assertIn('/andrew-family-beach-400.webp', company)
         self.assertNotIn('PHOTO PLACEHOLDER', company)
         self.assertNotIn('name="robots" content="noindex,nofollow"', company)
 
@@ -457,8 +457,8 @@ draft: false
         manifest = [m for m in json.loads((self.root / 'content' / 'media' / 'media.json').read_text(encoding='utf-8')) if not m['file'].startswith('yt-')]  # yt-*: video thumbnails (test_videos.py)
         self.assertEqual(manifest, [
             {'file': 'logo.webp', 'alt': 'Fair & Simple Home Offer', 'width': width, 'height': height},
-            {'file': 'andrew-family-768.webp', 'alt': 'Andrew Collier with his wife and baby', 'width': 768, 'height': 720},
-            {'file': 'andrew-family-400.webp', 'alt': 'Andrew Collier with his wife and baby', 'width': 400, 'height': 375},
+            {'file': 'andrew-family-beach-768.webp', 'alt': 'Andrew Collier with his wife and two children on a beach bluff at sunset', 'width': 768, 'height': 960},
+            {'file': 'andrew-family-beach-400.webp', 'alt': 'Andrew Collier with his wife and two children on a beach bluff at sunset', 'width': 400, 'height': 500},
             {'file': 'google-ratings.webp', 'alt': '5-star rated on Google', 'width': 195, 'height': 91},
             {'file': 'bbb-white.webp', 'alt': 'A+ BBB rating', 'width': 160, 'height': 112},
             {'file': 'fb-white.webp', 'alt': '5-star rated on Facebook', 'width': 100, 'height': 46},
