@@ -460,6 +460,8 @@ draft: false
             {'file': 'logo.webp', 'alt': 'Fair & Simple Home Offer', 'width': width, 'height': height},
             {'file': 'andrew-family-beach-768.webp', 'alt': 'Andrew Collier with his wife and two children on a beach bluff at sunset', 'width': 768, 'height': 960},
             {'file': 'andrew-family-beach-400.webp', 'alt': 'Andrew Collier with his wife and two children on a beach bluff at sunset', 'width': 400, 'height': 500},
+            {'file': 'koa-family-768.webp', 'alt': 'Koa with his wife and their three children', 'width': 768, 'height': 960},
+            {'file': 'koa-family-400.webp', 'alt': 'Koa with his wife and their three children', 'width': 400, 'height': 500},
             {'file': 'google-ratings.webp', 'alt': '5-star rated on Google', 'width': 195, 'height': 91},
             {'file': 'bbb-white.webp', 'alt': 'A+ BBB rating', 'width': 160, 'height': 112},
             {'file': 'fb-white.webp', 'alt': '5-star rated on Facebook', 'width': 100, 'height': 46},
@@ -1055,30 +1057,53 @@ cta_label: "Page specific heading"
             if 'http-equiv="refresh"' in html or '</main>' not in html:
                 continue
             self.assertIn('id="state-notes"', html, d.name)
-        # Team: production shows nobody without a real role and bio, and never a placeholder.
+        # Team: only real people with a full bio and photo, never a placeholder. Today that is Koa only.
         # The hidden internal "Step trace" heading is gone from every built page.
         for f in out.rglob('*.html'):
             self.assertNotIn('Step trace', f.read_text(encoding='utf-8'), str(f))
+        koa = [
+            'I’m Koa, Head of Acquisitions at Fair and Simple Home Offer. I lead the team that works directly with homeowners, and we have one goal: to help people sell without stress, hidden fees, or a runaround.',
+            'Many sellers who reach out to us are dealing with something big, like an inherited home, a move, or a house that needs more work than they can take on. We listen first. Then we lay out every option plainly, whether that’s a fast cash offer or our RetailMax program, which aims for top dollar. You’ll know your numbers up front, and if another path is better for you, we’ll tell you.',
+            'Outside of work, my faith and my family come first. I’m a husband and a dad of three, and I bring the same values to every conversation with a seller: honesty, respect, and treating people the way I’d want my own family treated.',
+        ]
+        def team_only_koa(about):
+            self.assertEqual(about.count('id="team"'), 1)
+            team = about.split('<div id="team">', 1)[1].split('</figure></section></div>', 1)[0]
+            self.assertEqual(team.count('<section '), 1)
+            self.assertIn('<h2>Meet Koa</h2><p class="tm-role">Head of Acquisitions</p>', team)
+            for para in koa:
+                self.assertIn(f'<p>{para}</p>', team)
+            self.assertIn('<img src="/koa-family-768.webp" srcset="/koa-family-400.webp 400w, /koa-family-768.webp 768w"', team)
+            self.assertIn('width="768" height="960" alt="Koa with his wife and their three children" loading="lazy" decoding="async"', team)
+            for n in ('Taylor', 'Jordan', 'Connor', 'Kalyn'):
+                self.assertNotIn(n, team)
+            self.assertNotIn('Needed from Andrew', about)
+            self.assertNotIn('tm-ini', about)
+            # Koa sits right under Meet Andrew, and Andrew's section is untouched.
+            self.assertLess(about.index('Meet Andrew'), about.index('Meet Koa'))
+            self.assertIn('/andrew-family-beach-768.webp', about.split('id="team"', 1)[0])
         about = (out / 'our-company' / 'index.html').read_text(encoding='utf-8')
-        self.assertNotIn('id="team"', about)
-        self.assertNotIn('Needed from Andrew', about)
+        team_only_koa(about)
+        self.assertTrue((out / 'koa-family-400.webp').is_file())
+        self.assertTrue((out / 'koa-family-768.webp').is_file())
         os.environ['CONTEXT'] = 'deploy-preview'
         try:
-            # team.show is false: hidden on previews too.
+            # Previews show exactly what production shows: no empty slots.
             self.build(live=False)
-            about = (out / 'our-company' / 'index.html').read_text(encoding='utf-8')
-            self.assertNotIn('id="team"', about)
-            self.assertNotIn('Needed from Andrew', about)
-            # Flip the one flag and the preview slots come back.
+            team_only_koa((out / 'our-company' / 'index.html').read_text(encoding='utf-8'))
             site = json.loads((self.root / 'content' / 'site.json').read_text(encoding='utf-8'))
-            site['team']['show'] = True
+            # A member missing any field (here: the photo) is never shown, not even as a placeholder.
+            site['team']['members'].append({'name': 'Jordan', 'heading': 'Meet Jordan', 'role': 'Role', 'bio': ['Bio.'], 'photo': '', 'photo_alt': 'x'})
+            self.write('content/site.json', json.dumps(site))
+            self.build(live=False)
+            team_only_koa((out / 'our-company' / 'index.html').read_text(encoding='utf-8'))
+            # The master switch hides the whole section.
+            site['team']['show'] = False
             self.write('content/site.json', json.dumps(site))
             self.build(live=False)
             about = (out / 'our-company' / 'index.html').read_text(encoding='utf-8')
-            self.assertIn('id="team"', about)
-            for n in ('Taylor', 'Koa', 'Jordan', 'Connor', 'Kalyn'):
-                self.assertIn(f'<h3>{n}</h3>', about)
-            self.assertEqual(about.count('Needed from Andrew'), 5)
+            self.assertNotIn('id="team"', about)
+            self.assertNotIn('Meet Koa', about)
         finally:
             os.environ.pop('CONTEXT', None)
 

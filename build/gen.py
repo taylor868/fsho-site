@@ -1635,25 +1635,28 @@ def build(site, pages, markets, redirects, live):
             out.append(ld_script(o))
         return ''.join(out)
     def team_grid():
-        # About page team. Nothing is guessed: production shows only people with a real role and bio;
-        # deploy previews also show the empty slots so Andrew can see what is still needed.
+        # About page team (content/site.json "team"). Nothing is guessed and there are no placeholder people:
+        # a member is shown, on previews and production alike, only once heading, role, bio paragraphs and a
+        # photo in content/media are all filled. Each one renders like the "Meet Andrew" section above it:
+        # text on the left, a 4:5 family photo (400w + 768w WebP) on the right, stacked on phones.
+        T = S.get('team') or {}
+        if not T.get('show'): return ''  # master switch
         out = []
-        if not (S.get('team') or {}).get('show'): return ''  # master switch, off until Andrew sends roles, bios, headshots
-        for t in (S.get('team') or {}).get('members') or []:
-            name, role, bio, photo = (t.get('name') or '').strip(), (t.get('role') or '').strip(), (t.get('bio') or '').strip(), (t.get('photo') or '').strip()
-            if not name: continue
-            ready = bool(role and bio)
-            if not ready and not include_drafts: continue
-            pic = (f'<img src="{esc(photo)}" alt="{esc(name)}" width="160" height="160" loading="lazy" decoding="async">' if photo
-                   else f'<span class="tm-ini" aria-hidden="true">{esc(name[:1])}</span>')
-            need = [x for x, v in (('role', role), ('short bio', bio), ('headshot', photo)) if not v]
-            ph = (f'<p class="ph">Preview only. Needed from Andrew: {", ".join(need)}.</p>' if need and include_drafts else '')
-            out.append(f'<div class="card tm">{pic}<h3>{esc(name)}</h3>' + (f'<p class="tm-role">{role}</p>' if role else '') + (f'<p>{bio}</p>' if bio else '') + ph + '</div>')
+        for t in T.get('members') or []:
+            name, role = (t.get('name') or '').strip(), (t.get('role') or '').strip()
+            head = (t.get('heading') or '').strip()
+            bio = [x.strip() for x in (t.get('bio') or []) if isinstance(x, str) and x.strip()] if isinstance(t.get('bio'), list) else []
+            photo, alt = (t.get('photo') or '').strip(), (t.get('photo_alt') or '').strip()
+            big, small = media_idx.get(f'{photo}-768.webp'), media_idx.get(f'{photo}-400.webp')
+            if not (name and head and role and bio and alt and big and small): continue
+            pic = (f'<figure class="portrait"><img src="/{photo}-768.webp" srcset="/{photo}-400.webp 400w, /{photo}-768.webp 768w" '
+                   'sizes="(max-width: 860px) calc(100vw - 40px), calc((min(100vw, 1160px) - 68px) / 2)" '
+                   f'width="{big["width"]}" height="{big["height"]}" alt="{esc(alt)}" loading="lazy" decoding="async"></figure>')
+            out.append(f'<section class="wrap pad grid2 tm" id="team-{esc(name.lower())}"><div><h2>{esc(head)}</h2><p class="tm-role">{esc(role)}</p>'
+                       + ''.join(f'<p>{esc(x)}</p>' for x in bio) + f'</div>{pic}</section>')
         if not out: return ''
-        return ('<style data-head>.tm-grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(200px,1fr));gap:20px}.tm{text-align:center}'
-                '.tm img,.tm-ini{width:120px;height:120px;border-radius:50%;object-fit:cover;display:block;margin:0 auto 10px}'
-                '.tm-ini{background:#1F3C56;color:#fff;font-size:44px;font-weight:800;line-height:120px}.tm h3{margin:0 0 4px}.tm-role{font-weight:700;color:var(--n);margin:0 0 8px}</style>'
-                '<section class="wrap pad" id="team"><h2 class="c">Meet the team</h2><div class="tm-grid">' + ''.join(out) + '</div></section>')
+        return ('<style data-head>.tm{padding-top:0}.tm-role{font-weight:700;color:var(--n);margin:-6px 0 12px}</style>'
+                '<div id="team">' + ''.join(out) + '</div>')
     shown_markets = [m for m in markets if include_drafts or not m.get('draft')]
     states = '<div class="states">' + ''.join(f'<a href="/{m["slug"]}/">{m["state"]}</a>' for m in shown_markets) + '</div>'
 
