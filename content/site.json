@@ -227,14 +227,21 @@
     "vSytu6IDw6s"
   ],
   "team": {
-    "_note": "About page team grid ({{team}} on our-company.md). Names are from Andrew Collier (2026-11-28). role, bio and photo are EMPTY on purpose: never fill them with guesses. show = master switch (false hides the whole section everywhere, previews included; Taylor, 2026-11-29, until Andrew sends the answers). When show is true, production shows a person only once role AND bio are filled; deploy previews show every slot with a dashed 'needed from Andrew' box. photo = a file in content/media (e.g. /team-koa-400.webp), optional; without it the card shows initials.",
-    "show": false,
+    "_note": "About page team ({{team}} on our-company.md, right under Meet Andrew). Real people only, words exactly as sent: never fill a field with a guess and never add placeholder people. A member shows (previews and production alike) only when heading, role, bio (list of paragraphs), photo and photo_alt are all set. photo = a stem in content/media with both <stem>-400.webp and <stem>-768.webp listed in media.json (4:5, like Andrew's). Koa's bio and family photo: from Taylor, 2026-12-01. Names Andrew gave on 2026-11-28 that still need a role, bio and photo before they get a section: Taylor, Jordan, Connor, Kalyn. show = master switch.",
+    "show": true,
     "members": [
-      {"name": "Taylor", "role": "", "bio": "", "photo": ""},
-      {"name": "Koa", "role": "", "bio": "", "photo": ""},
-      {"name": "Jordan", "role": "", "bio": "", "photo": ""},
-      {"name": "Connor", "role": "", "bio": "", "photo": ""},
-      {"name": "Kalyn", "role": "", "bio": "", "photo": ""}
+      {
+        "name": "Koa",
+        "heading": "Meet Koa",
+        "role": "Head of Acquisitions",
+        "bio": [
+          "I’m Koa, Head of Acquisitions at Fair and Simple Home Offer. I lead the team that works directly with homeowners, and we have one goal: to help people sell without stress, hidden fees, or a runaround.",
+          "Many sellers who reach out to us are dealing with something big, like an inherited home, a move, or a house that needs more work than they can take on. We listen first. Then we lay out every option plainly, whether that’s a fast cash offer or our RetailMax program, which aims for top dollar. You’ll know your numbers up front, and if another path is better for you, we’ll tell you.",
+          "Outside of work, my faith and my family come first. I’m a husband and a dad of three, and I bring the same values to every conversation with a seller: honesty, respect, and treating people the way I’d want my own family treated."
+        ],
+        "photo": "koa-family",
+        "photo_alt": "Koa with his wife and their three children"
+      }
     ]
   },
   "proof": {
