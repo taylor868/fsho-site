@@ -103,10 +103,11 @@ AD_LANDINGS = (
         'only': 'We do not evict tenants',
     },
     {
-        # Cash Offer ad group. Headline and title are the approved keyword copy (Andrew, Nov 28).
+        # Cash Offer ad group. Headline is the approved keyword copy (Andrew, Nov 28). Title carries
+        # "sell my house for cash" once in plain words (Andrew, Dec 1).
         'slug': 'sell-your-house-for-cash',
         'h1': 'Sell Your House For Cash, Fair Offer In 24 Hours',
-        'title': 'Sell Your House For Cash, Fair Offer In 24 Hours',
+        'title': 'Sell My House For Cash? Fair Offer In 24 Hours',
         'meta': 'Sell your house for cash and get a fair offer in 24 hours. We buy as-is with no repairs or fees, and you close on your timeline. Call (910) 636-6669.',
         'only': "We'll beat any cash offer by $2k",
         'max_faq': 6,
@@ -1824,7 +1825,17 @@ faq:
             self.assertIn('alt="BBB Accredited Business, A+ rating"', hero, slug)
             self.assertIn('As-is, no repairs or fees, close on your timeline.', hero, slug)
             self.assertIn(gen.esc(pf['review']['quote']), hero, slug)
-            self.assertLess(hero.index('id="ts-form"'), hero.index('class="hq"'), slug)
+            # Cash page (Andrew, Dec 1): the rating line and the same review sit right under the headline,
+            # before the form. Companies page keeps the review below the form. One rating and one review each.
+            if slug == 'sell-your-house-for-cash':
+                self.assertLess(hero.index('class="hq hq-top"'), hero.index('id="ts-form"'), slug)
+                self.assertLess(hero.index('Google reviews'), hero.index('class="hq hq-top"'), slug)
+            else:
+                self.assertLess(hero.index('id="ts-form"'), hero.index('class="hq"'), slug)
+                self.assertNotIn('hq-top', page, slug)
+            main_only = page.split('<main>', 1)[1].split('</main>', 1)[0]
+            self.assertEqual(main_only.count(f'from {pf["google_count"]} Google reviews'), 1, slug)
+            self.assertEqual(main_only.count(gen.esc(pf['review']['quote'])), 1, slug)
             self.assertNotIn("We'll beat any cash offer by $2k", hero, slug)
             self.assertNotIn('$2k', hero, slug)
             self.assertNotIn('$2,000', hero, slug)
@@ -1833,7 +1844,22 @@ faq:
         cash = (out / 'sell-your-house-for-cash' / 'index.html').read_text(encoding='utf-8')
         hero = cash.split('<section class="hero', 1)[1].split('</section>', 1)[0]
         lede = cash.split('<p class="lede">', 1)[1].split('</p>', 1)[0].lower()
-        self.assertIn('sell your house for cash', lede)
+        # Andrew, Dec 1: exact first sentence, and "sell my house for cash" once each in title and first body H2.
+        self.assertEqual(re.sub(r'<[^>]+>', '', lede), 'want to sell my house for cash? get a fair cash offer in 24 hours, as-is, with no repairs and no fees.')
+        self.assertEqual(re.search(r'<title>(.*?)</title>', cash).group(1).lower().count('sell my house for cash'), 1)
+        body_h2 = re.search(r'<h2[^>]*>(.*?)</h2>', cash.split('<main>', 1)[1].split('</section>', 1)[1]).group(1)
+        self.assertEqual(body_h2.lower().count('sell my house for cash'), 1)
+        self.assertNotIn('sell my house for cash', hero.split('<p class="lede">', 1)[0].lower())
+        fast = (out / 'sell-your-house-fast' / 'index.html').read_text(encoding='utf-8')
+        fast_lede = re.sub(r'<[^>]+>', '', fast.split('<p class="lede">', 1)[1].split('</p>', 1)[0])
+        self.assertTrue(fast_lede.startswith('Want to sell my house fast? Get a fair cash offer in 24 hours and close on your timeline.'), fast_lede)
+        fast_main = fast.split('<main>', 1)[1].split('</main>', 1)[0]
+        self.assertEqual(fast_main.count('I want to sell my house'), 1)
+        fast_ld = next(b for b in ld_blocks(fast) if b.get('@type') == 'FAQPage')
+        self.assertIn('I want to sell my house fast. What do I have to do to start?', [e['name'] for e in fast_ld['mainEntity']])
+        for doc in (cash, fast):
+            self.assertNotIn('7–14 days', doc)
+            self.assertNotIn('7-14 days', doc)
         # Andrew, Nov 28: restore the $2k claim in Why Sell + FAQ (and FAQPage schema) so the page matches the ads.
         # Keep it out of H1, title, meta, and the form trust line.
         self.assertIn("<li>We'll beat any cash offer by $2k</li>", cash)

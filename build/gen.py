@@ -1126,11 +1126,12 @@ def check(site, pages, markets, redirects, errs):
         if not isinstance(p.get('noindex', False), bool): E.append(f'{p["_src"]}: noindex must be true/false')
         for hk in ('hero_compact', 'hero_rating', 'hero_proof'):
             if not isinstance(p.get(hk, False), bool): E.append(f'{p["_src"]}: {hk} must be true/false')
-        for hk in ('hero_proof_lite', 'late_third_party'):
+        for hk in ('hero_proof_lite', 'late_third_party', 'hero_review_top'):
             if not isinstance(p.get(hk, False), bool): E.append(f'{p["_src"]}: {hk} must be true/false')
         if p.get('hero_video') is not None and not isinstance(p.get('hero_video'), bool): E.append(f'{p["_src"]}: hero_video must be true/false')
         if p.get('hero_trust_line') is not None and (not isinstance(p.get('hero_trust_line'), str) or not p['hero_trust_line'].strip()):
             E.append(f'{p["_src"]}: hero_trust_line must be a non-empty string when set')
+        if p.get('hero_review_top') and not p.get('hero_proof_lite'): E.append(f'{p["_src"]}: hero_review_top needs hero_proof_lite: true')
         if p.get('hero_eyebrow') is not None and (not isinstance(p.get('hero_eyebrow'), str) or not p['hero_eyebrow'].strip()):
             E.append(f'{p["_src"]}: hero_eyebrow must be a non-empty string when set')
         check_draft(p['_src'], p, E)
@@ -1494,9 +1495,13 @@ def build(site, pages, markets, redirects, live):
                 f'<a class="gpill" href="{esc(PF["google_url"])}" target="_blank" rel="noopener noreferrer"><span class="stars" aria-hidden="true">&#9733;&#9733;&#9733;&#9733;&#9733;</span> {g_rating_text()}<span class="sr-only"> (opens in a new tab)</span></a>'
                 f'<a class="bbb" href="{esc(PF["bbb_url"])}" target="_blank" rel="noopener noreferrer"><img src="{PF["bbb_img"]}" alt="BBB Accredited Business, {PF["bbb_rating"]} rating" width="160" height="112"><span class="sr-only"> (opens in a new tab)</span></a>'
                 '</div>' + (f'<p class="hline">{line}</p>' if line else '') + '</div>')
-    def review_below():
+    def review_below(top=False):
+        # top=True (hero_review_top pages): the same review renders in the headline column, right under
+        # the rating pill, instead of below the form. It is still the one site.json proof.review, word for word.
         r = PF['review']
-        return (f'<div class="hq"><blockquote>&ldquo;{esc(r["quote"])}&rdquo;<cite>&mdash; {esc(r["name"])}, <a href="{esc(r["url"])}" target="_blank" rel="noopener noreferrer">{r["source"]}<span class="sr-only"> (opens in a new tab)</span></a></cite></blockquote></div>')
+        css = ('<style data-head>.hq.hq-top{margin:12px 0 0;max-width:none}'
+               '@media(max-width:860px){.hq.hq-top{margin:8px 0 0}.hq.hq-top blockquote{font-size:14px;line-height:1.4}}</style>') if top else ''
+        return (css + f'<div class="hq{" hq-top" if top else ""}"><blockquote>&ldquo;{esc(r["quote"])}&rdquo;<cite>&mdash; {esc(r["name"])}, <a href="{esc(r["url"])}" target="_blank" rel="noopener noreferrer">{r["source"]}<span class="sr-only"> (opens in a new tab)</span></a></cite></blockquote></div>')
     def video_lite():
         # Click-to-load YouTube facade: local WebP thumbnail + play button, no iframe and no YouTube
         # request until the visitor clicks. The shared click handler in app.js swaps in the
@@ -1535,7 +1540,7 @@ def build(site, pages, markets, redirects, live):
                 '<button type="button" class="btn btn-o ts-resume-go">Continue</button>'
                 '<button type="button" class="ts-resume-over">Start over</button></div>'
                 + inline_js('hero-pre.js', '__FSHO_P__', data))
-    def hero(h, sub, intake=False, bias='', compact=False, rating=False, proof=False, personalize=False, eyebrow=None, lite=False, trust_line='', pvideo=True):
+    def hero(h, sub, intake=False, bias='', compact=False, rating=False, proof=False, personalize=False, eyebrow=None, lite=False, trust_line='', pvideo=True, review_top=False):
         panel = public_intake(bias) if intake else form()
         if rating:
             panel = (f'<div class="hrate"><a href="{esc(PF["google_url"])}" target="_blank" rel="noopener noreferrer">'
@@ -1546,6 +1551,8 @@ def build(site, pages, markets, redirects, live):
         if lite: cls += ' hlite'
         badges = (PROOF_CSS + proof_lite(trust_line)) if lite else (proof_block(pvideo) if proof else trust)
         below = review_below() if lite else ''
+        if lite and review_top:
+            badges, below = badges + review_below(top=True), ''
         return f'<section class="{cls}" id="offer"><div class="wrap hg"><div><p class="eyebrow">{eyebrow or S["hero_eyebrow"]}</p><h1>{h}</h1><p class="lede">{sub}</p>{hero_slots(personalize) if intake else ""}{badges}</div>{panel}{below}</div></section>'
     sits = '<div class="grid3">' + ''.join(f'<div class="card"><div class="ic">{x["icon"]}</div><h3>{x["title"]}</h3><p>{x["text"]}</p></div>' for x in S['situations']) + '</div>'
     steps = '<div class="grid3 steps">' + ''.join(f'<div class="card"><b>{x["n"]}</b><h3>{x["title"]}</h3><p>{x["text"]}</p></div>' for x in S['steps']) + '</div>'
@@ -1789,7 +1796,7 @@ def build(site, pages, markets, redirects, live):
         faq_items = p.get('faq') or S['faq']
         body = md(shortcodes(p['body'], faq_items, p.get('cta_label'), offer))
         if p['template'] in ('home', 'situation'):
-            body = hero(p['hero_headline'], p['hero_sub'], intake=True, compact=bool(p.get('hero_compact')), rating=bool(p.get('hero_rating')), proof=bool(p.get('hero_proof')), personalize=bool(p.get('personalize')), eyebrow=p.get('hero_eyebrow') or None, lite=bool(p.get('hero_proof_lite')), trust_line=p.get('hero_trust_line') or '', pvideo=p.get('hero_video', True) is not False) + body
+            body = hero(p['hero_headline'], p['hero_sub'], intake=True, compact=bool(p.get('hero_compact')), rating=bool(p.get('hero_rating')), proof=bool(p.get('hero_proof')), personalize=bool(p.get('personalize')), eyebrow=p.get('hero_eyebrow') or None, lite=bool(p.get('hero_proof_lite')), trust_line=p.get('hero_trust_line') or '', pvideo=p.get('hero_video', True) is not False, review_top=bool(p.get('hero_review_top'))) + body
         page(path, p['title'], (p.get('meta_description') or '').replace('{{phone}}', PH), body, bool(p.get('noindex', False) or p.get('draft')),
              canonical=p.get('canonical') or None, og_title=p.get('og_title') or None, og_image=p.get('og_image') or None,
              faq_ld=faq_ld_items(body, p.get('faq'), p.get('body'), p['slug']), file_rel=file_rel, offer_href=offer, late=bool(p.get('late_third_party')),
