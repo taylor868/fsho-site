@@ -3,7 +3,7 @@ title: "Sell Your House Fast | Fair & Simple Home Offer"
 meta_description: "Selling your house fast can be a simple process, on a date you choose. No obligation to accept an offer. Call (910) 636-6669."
 template: situation
 hero_headline: "Sell your house fast, on your timeline"
-hero_sub: "Get a fair cash offer in 24 hours. Sell as-is with no repairs, no cleaning, and no agent commission, then pick the closing date that works for you."
+hero_sub: "Want to sell my house fast? Get a fair cash offer in 24 hours and close on your timeline. Sell <span style=\"white-space:nowrap\">as-is,</span> with no repairs or fees."
 personalize: true
 cta_label: "Want to see a simple path to sell?"
 noindex: false
@@ -12,7 +12,7 @@ faq:
     a: "You pick the closing date that works for you. If you need more time, say so."
   - q: "Does a faster sale mean I have to take a low number?"
     a: "Speed and price trade off. A cash offer is typically below full retail. If you have time, a market-sale option may net more, and it usually takes longer. We show you both, and you pick."
-  - q: "What do I have to do to start?"
+  - q: "I want to sell my house fast. What do I have to do to start?"
     a: "Tell us about the house on the form, or call or text <a href=\"tel:+19106366669\">(910) 636-6669</a>. There is no cost to ask and no obligation to sell. The longer version of the steps is on <a href=\"/how-it-works/\">how it works</a>."
 ---
 <section class="wrap pad"><h2>A faster sale is a simpler process, not a countdown</h2><p>People look for a way to sell a house fast when they are done with showings, done waiting, or ready to move on a date they can plan. This page is for that. It is not a copy of the homepage, and it is not a timer.</p><p>You tell us about the house. We walk you through a no-obligation cash offer, or a market-sale option if that may net you more. You pick. If we are not the right fit, we say so.</p></section>
