@@ -19,6 +19,10 @@ faq:
     a: "No. Fees, timing, and how they treat you differ. We will not speak for other companies, and we will not run them down. We will tell you how we work and leave the comparison to you."
   - q: "Who is Fair and Simple?"
     a: "Fair and Simple Home Offer is operated by Andrew Collier LLC. You talk with us, not a call center. Call or text <a href=\"tel:+19106366669\">(910) 636-6669</a>, or use the form on this page. Asking does not obligate you to sell."
+  - q: "How fast does Fair and Simple make an offer and close?"
+    a: "We send a fair cash offer within 24 hours of hearing about the house, and you pick the closing date."
+  - q: "Do you charge fees, and do I have to make repairs?"
+    a: "No fees or commissions, and we cover the closing costs. We buy as-is, so you don't have to repair or clean first."
 ---
 {{video_lite}}
 
@@ -34,6 +38,6 @@ faq:
 
 <section class="wrap pad">{{qualifier}}</section>
 
-<section class="alt"><div class="wrap pad"><h2 class="c">Questions people ask while they compare</h2>{{faq}}<p class="c"><a href="/faq/">More answers are on the FAQ page.</a></p></div></section>
+<section class="alt"><div class="wrap pad"><h2 class="c">Questions people ask while they compare</h2>{{faq}}<p class="c"><a href="/faq/">More answers are on the FAQ page.</a> Ready to see how a cash sale works? Read how to <a href="/sell-your-house-for-cash/">sell your house for cash</a>.</p></div></section>
 
 {{cta}}

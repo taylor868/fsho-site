@@ -37,6 +37,14 @@
       {
         "q": "What is a point-of-sale inspection in Ohio?",
         "a": "Some Ohio cities require a city inspection before a house is sold. Violations may need to be fixed, escrowed, or taken on by the buyer, depending on the city. We buy as-is and can work with the city's requirements, and we'll make a fair cash offer in 24 hours."
+      },
+      {
+        "q": "Do Ohio sellers have to fill out a disclosure form?",
+        "a": "For most sales of 1–4 unit homes, yes. Ohio sellers complete the Residential Property Disclosure Form about known problems like water leaks, the roof, and the sewer system. Some transfers are exempt, including many sales by an estate's executor."
+      },
+      {
+        "q": "How does probate work for an Ohio house?",
+        "a": "Ohio has a probate court in each county. The court appoints an executor or administrator, who can then sell the house, sometimes with the court's approval. Ohio also allows a transfer-on-death designation affidavit, which passes a house without probate."
       }
     ]
   }

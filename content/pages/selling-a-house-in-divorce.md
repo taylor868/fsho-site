@@ -28,6 +28,6 @@ faq:
 
 <section class="wrap pad">{{qualifier}}</section>
 
-<section class="alt"><div class="wrap pad"><h2 class="c">Questions about selling during a divorce</h2>{{faq}}<p class="c"><a href="/faq/">More answers are on the FAQ page.</a></p></div></section>
+<section class="alt"><div class="wrap pad"><h2 class="c">Questions about selling during a divorce</h2>{{faq}}<p class="c"><a href="/faq/">More answers are on the FAQ page.</a> Considering a cash sale? See how to <a href="/sell-your-house-for-cash/">sell your house for cash</a>.</p></div></section>
 
 {{cta}}

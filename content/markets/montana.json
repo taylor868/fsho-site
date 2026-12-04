@@ -37,6 +37,14 @@
       {
         "q": "Can I sell a rural Montana home with a well and septic?",
         "a": "Yes. We buy as-is, with no repairs or fees, so you don't need to fix a well, septic system, or outbuilding first. Tell us about the property and we'll make a fair cash offer in 24 hours."
+      },
+      {
+        "q": "Why can't I find sale prices for Montana homes?",
+        "a": "Montana is a non-disclosure state, so home sale prices aren't part of the public record. That makes it hard to price a house from online estimates alone. We base our number on your house and the local market, and our offer comes in writing."
+      },
+      {
+        "q": "How does probate work in Montana?",
+        "a": "Montana follows the Uniform Probate Code. Estates go through the district court in the county, and many use informal probate. Once a personal representative is appointed, they can usually sell the house without another court hearing."
       }
     ]
   }
