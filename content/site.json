@@ -60,7 +60,7 @@
     "enabled": true,
     "path": "/next-steps/",
     "booking_url": "https://calendly.com/d/d2tm-z29-hvg/fsho-offer-consultation",
-    "booking_minutes": 15,
+    "booking_minutes": 30,
     "booking_phone_param": "a2",
     "booking_utm": {
       "utm_source": "fsho.co",
