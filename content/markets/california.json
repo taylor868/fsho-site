@@ -37,6 +37,14 @@
       {
         "q": "Can I sell a California house with tenants living in it?",
         "a": "Yes. The tenants' lease and the local rent rules transfer with the property, so you don't have to empty the house first. Statewide tenant protections and city rules may apply, and we'll work around your tenants when we look at the house."
+      },
+      {
+        "q": "What disclosures do California home sellers have to give?",
+        "a": "Most California home sellers give the buyer a Transfer Disclosure Statement (TDS) and a Natural Hazard Disclosure that covers zones like flood, fire, and earthquake. Some transfers, like certain probate and trust sales, are exempt from the TDS. Either way, we buy as-is, so a known problem doesn't have to be fixed first."
+      },
+      {
+        "q": "How does a probate sale work in California?",
+        "a": "California probate goes through the superior court. Depending on the authority the court gives the executor, a sale may need court confirmation, where other buyers can overbid at the hearing. With full authority under the Independent Administration of Estates Act, the executor can often sell without that hearing. A probate attorney can explain which applies."
       }
     ]
   }

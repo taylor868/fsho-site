@@ -10,6 +10,8 @@ noindex: false
 
 {{team}}
 
+<section class="alt" id="our-story"><div class="wrap pad"><div style="max-width:860px;margin:0 auto"><h2>Our story</h2><p>Andrew founded Fair &amp; Simple Home Offer in 2017, after years in the automotive industry building a career in customer relationships. It is a family-owned business, operated by Andrew Collier LLC, with an office at 1971 E Beltline Ave NE, Suite 106, in Grand Rapids, Michigan.</p><p>The company was built on one idea: every homeowner deserves honest guidance and real options, even if that means we're not the right fit. That's why we lay out a no-obligation cash offer and a market-sale option side by side, and you pick. We buy houses as principals; we are not a licensed real estate brokerage.</p><h3>What we stand for</h3><ul class="vals"><li><b>Integrity First</b>We do what's right, even when no one is watching.</li><li><b>Transparency Always</b>No hidden fees. No surprises.</li><li><b>Solutions, Not Pressure</b>We educate and empower. We never push.</li><li><b>Win-Win Thinking</b>The best deals work for everyone.</li></ul><p>Want to see how it works? Read <a href="/how-it-works/">how we buy houses</a>, how to <a href="/sell-your-house-for-cash/">sell your house for cash</a>, or what to look for in <a href="/companies-that-buy-houses/">companies that buy houses</a>.</p></div></div></section>
+
 <section class="alt"><div class="wrap pad"><h2 class="c">Who we help</h2>{{situations}}</div></section>
 
 {{yt:our-company}}

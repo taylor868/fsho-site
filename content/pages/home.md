@@ -8,7 +8,19 @@ hero_sub: "Get a no-obligation cash offer, or let us show you how to net more wi
 personalize: true
 cta_label: "Ready to see your options?"
 noindex: false
-faq: []
+faq:
+  - q: "How fast can you close?"
+    a: "You pick the closing date. We send a fair cash offer within 24 hours of hearing about the house, and we close on your timeline. If you need more time, just say so."
+  - q: "How does your cash offer work?"
+    a: "Tell us about the house on the form, or call or text <a href=\"tel:+19106366669\">(910) 636-6669</a>. Someone from our acquisition team usually calls within 1–3 minutes. Your offer comes in writing within 24 hours, shows what is paid from your proceeds, and stays open for 3 days."
+  - q: "Are there any fees or commissions?"
+    a: "No. We don't charge commissions or fees, and we cover the closing costs. Anything already owed on the house, like a mortgage, property taxes, or liens, is paid from your proceeds at closing."
+  - q: "Do you buy houses in any condition?"
+    a: "Yes. We buy as-is, with no repairs and no cleaning. Leave what you don't want, whether that's a bad roof, fire damage, or a house full of stuff. We buy single-family houses and 2–4 unit properties."
+  - q: "Do I have to accept the offer?"
+    a: "No. Asking costs nothing, and there is no obligation to accept an offer."
+  - q: "What if I want more than a cash offer?"
+    a: "Ask about our market-sale option. It usually takes 45–90 days and can net more, and we still charge no commission and cover the closing costs."
 ---
 <section class="wrap pad">{{qualifier}}</section>
 
@@ -25,5 +37,7 @@ faq: []
 <section class="wrap pad"><h2 class="c">Hear from homeowners we've helped</h2>{{videos}}{{testimonials}}<p class="c"><a href="/reviews/">See all reviews &rarr;</a></p></section>
 
 <section class="alt"><div class="wrap pad grid2"><div><h2>People over profits. Always.</h2><p>Andrew founded Fair &amp; Simple Home Offer in 2017 after years in the automotive industry. It's a family-owned business built on one idea: every homeowner deserves honest guidance and real options, even if that means we're not the right fit.</p><p><a href="/our-company/">Meet Andrew &rarr;</a></p></div><ul class="vals"><li><b>Integrity First</b>We do what's right, even when no one is watching.</li><li><b>Transparency Always</b>No hidden fees. No surprises.</li><li><b>Solutions, Not Pressure</b>We educate and empower. We never push.</li><li><b>Win-Win Thinking</b>The best deals work for everyone.</li></ul></div></section>
+
+<section class="wrap pad"><h2 class="c">Quick answers</h2>{{faq}}<p class="c"><a href="/faq/">More answers are on the FAQ page.</a> Want the details? See how to <a href="/sell-your-house-for-cash/">sell your house for cash</a>.</p></section>
 
 {{cta}}

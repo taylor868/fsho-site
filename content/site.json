@@ -25,7 +25,9 @@
   "clickcease_id": "",
   "tracking": false,
   "entity": {
-    "_note": "Optional facts for the site's schema.org entity. All EMPTY on purpose: anything left empty is omitted from the page markup, so nothing is guessed. same_as = list of https profile URLs the business owns (Google Business Profile, Facebook, BBB). area_served = list of place names, e.g. cities or counties. address = {streetAddress, addressLocality, addressRegion, postalCode}; leave {} for a service-area business that does not publish an address. Fill these only with details the owner has confirmed.",
+    "_note": "Optional facts for the site's schema.org entity. All EMPTY on purpose: anything left empty is omitted from the page markup, so nothing is guessed. same_as = list of https profile URLs the business owns (Google Business Profile, Facebook, BBB). area_served = list of place names, e.g. cities or counties. address = {streetAddress, addressLocality, addressRegion, postalCode}; leave {} for a service-area business that does not publish an address. Fill these only with details the owner has confirmed. founder and founding_date come from the site copy (Our Company, homepage: Andrew founded the company in 2017) and are added to the LocalBusiness schema.",
+    "founder": "Andrew Collier",
+    "founding_date": "2017",
     "same_as": [
       "https://www.bbb.org/us/mi/grand-rapids/profile/real-estate-investing/fair-and-simple-home-offer-0372-38321834",
       "https://www.facebook.com/profile.php?id=61581144807978",
@@ -245,9 +247,9 @@
     ]
   },
   "proof": {
-    "_note": "Proof block for pages with hero_proof: true (and the Google rating pill on hero_rating pages). Real figures only. google_rating and google_count come from the live Google Business Profile (checked on Google Maps 2026-11-24: 5.0, 74 reviews; updated to 75 on 2026-11-28 per Andrew Collier). Update them only from the live listing. review is copied word for word from Google; never edit or paraphrase it. bbb_rating comes from the BBB profile (checked 2026-11-24: A+, accredited since 2/8/2025).",
+    "_note": "Proof block for pages with hero_proof: true (and the Google rating pill on hero_rating pages). Real figures only. google_rating and google_count come from the live Google Business Profile (checked on Google Maps 2026-11-24: 5.0, 74 reviews; updated to 75 on 2026-11-28 per Andrew Collier). 2026-12-03: count set to null because the current count could not be re-verified from the live listing (a third-party mirror showed 83), so the pill shows the rating only. Put a whole number back only after reading it on the live Google listing. review is copied word for word from Google; never edit or paraphrase it. bbb_rating comes from the BBB profile (checked 2026-11-24: A+, accredited since 2/8/2025).",
     "google_rating": "5.0",
-    "google_count": 75,
+    "google_count": null,
     "google_url": "https://share.google/xhED38I3oGqYAQE21",
     "bbb_rating": "A+",
     "bbb_url": "https://www.bbb.org/us/mi/grand-rapids/profile/real-estate-investing/fair-and-simple-home-offer-0372-38321834",

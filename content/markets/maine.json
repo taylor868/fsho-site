@@ -37,6 +37,14 @@
       {
         "q": "Can I sell a Maine house that needs heating or septic work?",
         "a": "Yes. We buy houses as-is, with no repairs or fees, so you don't need to replace a furnace, oil tank, or septic system first. Tell us what you know and we'll make a fair cash offer in 24 hours."
+      },
+      {
+        "q": "What do Maine home sellers have to disclose?",
+        "a": "Maine sellers working with an agent disclose details about the water supply, the septic or sewer system, the heating system, and known hazardous materials like lead paint, asbestos, or radon. Even in a direct sale, tell us what you know. We buy as-is, so it doesn't need to be fixed."
+      },
+      {
+        "q": "Which court handles probate in Maine?",
+        "a": "Maine has a probate court in each county, and it follows a version of the Uniform Probate Code. Many estates use informal probate through the register of probate. Once a personal representative is appointed, they can usually sign to sell the house."
       }
     ]
   }
