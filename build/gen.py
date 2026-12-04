@@ -15,7 +15,7 @@ plus Netlify deploy-preview, branch-deploy, and netlify dev (CONTEXT). Live/prod
 (except those Netlify preview contexts, which still include drafts). Omit `draft` when
 published. Never write `draft: false`. The home page (empty slug) cannot be draft.
 """
-import os, re, sys, json, glob, shutil, html, subprocess
+import os, re, sys, json, glob, shutil, html, subprocess, urllib.parse
 
 def _scalar(v):
     v = v.strip()
@@ -56,7 +56,10 @@ IMG_SRC = re.compile(r'<img\b[^>]*?\bsrc\s*=\s*(["\'])([^"\']+)\1', re.I)
 FORM1_NAMES = {'address': 1, 'first': 2, 'phone': 2, 'email': 2}  # names the hero form and step-2 handoff require
 # Stay out of sitemap.xml even if noindex or sitemap frontmatter changes.
 # Absolute URLs use site.json "domain" (the canonical origin). Never a deploy or preview hostname.
-SITEMAP_SKIP = {'test-intake', 'step-2', 'thank-you'}
+SITEMAP_SKIP = {'test-intake', 'step-2', 'thank-you', 'next-steps'}
+# Self-hosted video for the post-submit /next-steps/ page: content/video/ -> dist/video/.
+VIDEO_EXT = {'.mp4', '.webm', '.vtt'}
+MAX_VIDEO = 6 * 1024 * 1024
 
 def esc(s):
     return str(s).replace('&', '&amp;').replace('"', '&quot;').replace('<', '&lt;').replace('>', '&gt;')
@@ -1087,12 +1090,43 @@ def check_videos(site, pages, markets, E, W):
             if m.group(1) == 'yt' and arg not in P: E.append(f'{p["_src"]}: {{{{yt:{arg}}}}} is not in content/videos.json pages')
             if m.group(1) == 'videos' and arg not in G: E.append(f'{p["_src"]}: {{{{videos:{arg}}}}} is not in content/videos.json grids')
 
+def check_next_steps(site, pages, E):
+    """content/site.json "next_steps": the post-submit page (SL-39). Optional; off when absent."""
+    ns = site.get('next_steps')
+    if ns is None: return
+    src = 'content/site.json next_steps'
+    if not isinstance(ns, dict): E.append(f'{src} must be an object'); return
+    if not isinstance(ns.get('enabled'), bool): E.append(f'{src}.enabled must be true or false')
+    if not re.fullmatch(r'/[a-z0-9-]+/', str(ns.get('path') or '')): E.append(f'{src}.path must look like /next-steps/')
+    if not re.fullmatch(r'https://calendly\.com/[A-Za-z0-9_./-]+', str(ns.get('booking_url') or '')): E.append(f'{src}.booking_url must be a plain https://calendly.com/... link (no query string)')
+    if not re.fullmatch(r'\+1[0-9]{10}', str(ns.get('call_from_tel') or '')): E.append(f'{src}.call_from_tel must be +1 and 10 digits')
+    utm = ns.get('booking_utm') or {}
+    if not isinstance(utm, dict) or any(k not in ('utm_source', 'utm_medium', 'utm_campaign', 'utm_term') for k in utm):
+        # utm_content is reserved: the CRM's calendly-webhook reads it as a booking token.
+        E.append(f'{src}.booking_utm keys must be utm_source/utm_medium/utm_campaign/utm_term (never utm_content)')
+    vid = ns.get('video') or {}
+    for k in ('mp4', 'poster'):
+        if not vid.get(k): E.append(f'{src}.video.{k} is required')
+    for k in ('mp4', 'webm', 'vtt'):
+        f = vid.get(k)
+        if f and not (str(f).startswith('/video/') and os.path.isfile(os.path.join(C, 'video', str(f)[len('/video/'):]))):
+            E.append(f'{src}.video.{k}: {f} is not in content/video/')
+    vdir = os.path.join(C, 'video')
+    for fp in glob.glob(os.path.join(vdir, '*')):
+        n = os.path.basename(fp)
+        if os.path.splitext(n)[1].lower() not in VIDEO_EXT: E.append(f'content/video/{n}: only .mp4, .webm and .vtt belong here')
+        elif os.path.getsize(fp) > MAX_VIDEO: E.append(f'content/video/{n}: {os.path.getsize(fp)//1024} KB is over the {MAX_VIDEO//1048576} MB limit')
+    slug = str(ns.get('path') or '').strip('/')
+    pg = next((x for x in pages if x.get('slug') == slug), None)
+    if pg is not None and not pg.get('noindex'): E.append(f'{pg["_src"]}: the next-steps page must be noindex: true')
+
 def check(site, pages, markets, redirects, errs):
     E = list(errs) + check_qualifier(site.get('_qualifier'))
     W = []
     for k in ['company', 'phone', 'tel', 'email', 'domain', 'brand', 'nav', 'footer', 'trust_badges', 'faq', 'situations', 'steps', 'comparison', 'testimonials', 'cta']:
         if k not in site: E.append(f'content/site.json: missing "{k}"')
     check_whatconverts(site, E)
+    check_next_steps(site, pages, E)
     check_places(site, E)
     cg = site.get('consent_google')
     if not isinstance(cg, str) or GOOGLE_TERMS not in cg or GOOGLE_PRIVACY not in cg or 'Google Maps' not in cg:
@@ -1521,6 +1555,81 @@ def build(site, pages, markets, redirects, live):
                 f'<p class="vlite-cap c">{esc(v.get("title") or "")}</p>'
                 f'<noscript><p class="c"><a href="https://www.youtube.com/watch?v={vid}" target="_blank" rel="noopener noreferrer">Watch on YouTube<span class="sr-only"> (opens in a new tab)</span></a></p></noscript>'
                 '</section>')
+    NS = S.get('next_steps') or {}
+    # The redirect is armed only when the next-steps page is part of this build: a draft page is
+    # left out of production, so production keeps the in-place thanks screen until it is published.
+    ns_slug = str(NS.get('path') or '').strip('/')
+    NS_ON = bool(NS.get('enabled')) and any(p.get('slug') == ns_slug and (include_drafts or not p.get('draft')) for p in pages)
+    def vtt_lines(rel):
+        fp = os.path.join(C, 'video', rel[len('/video/'):]) if rel else ''
+        if not fp or not os.path.isfile(fp): return []
+        out = []
+        for blk in re.split(r'\n\s*\n', open(fp, encoding='utf-8').read().replace('\r', '')):
+            ls = [l for l in blk.strip().split('\n') if l and '-->' not in l and not l.startswith('WEBVTT') and not l.strip().isdigit()]
+            if ls: out.append(' '.join(x.strip() for x in ls))
+        return out
+    def next_steps_block():
+        v = NS.get('video') or {}
+        ph, tel = esc(NS.get('call_from') or ''), esc(NS.get('call_from_tel') or '')
+        w, h = int(v.get('width') or 1280), int(v.get('height') or 720)
+        track = (f'<track kind="captions" srclang="en" label="English" src="{esc(v["vtt"])}"' + (' default' if v.get('captions_default') else '') + '>') if v.get('vtt') else ''
+        srcs = (f'<source src="{esc(v["webm"])}" type="video/webm">' if v.get('webm') else '') + f'<source src="{esc(v["mp4"])}" type="video/mp4">'
+        tx = vtt_lines(v.get('vtt') or '')
+        # Transcript paragraphs: join caption lines into sentences.
+        tx_html = ''
+        if tx:
+            words = ' '.join(tx)
+            sents = re.findall(r'[^.!?]+[.!?]+(?:\s|$)|[^.!?]+$', words)
+            tx_html = '<details class="ns-tx"><summary>Read what Sarah says</summary>' + ''.join(f'<p>{esc(x.strip())}</p>' for x in sents if x.strip()) + '</details>'
+        mins = int(NS.get('booking_minutes') or 15)
+        utm = NS.get('booking_utm') or {}
+        link = NS['booking_url'] + ('?' + '&'.join(f'{k}={urllib.parse.quote(str(x))}' for k, x in utm.items()) if utm else '')
+        cfg = {'booking_url': NS['booking_url'], 'phone_param': NS.get('booking_phone_param') or '', 'utm': utm}
+        css = ('<style data-head>.mbar{display:none!important}'
+               '.ns-hero{background:linear-gradient(135deg,#1F3C56,#2d5577);color:#fff;padding:28px 0 22px}.ns-hero h1{color:#fff;margin:.1em 0 .25em}.ns-hero .lede{margin:0;font-size:18px;color:#e8eef4}'
+               '.ns-hero .eyebrow{color:#ffd2b8!important}.ns-main{max-width:820px;margin:0 auto;padding:22px 16px 8px}'
+               '.ns-vbox{position:relative;aspect-ratio:16/9;background:#0d1b28;border-radius:14px;overflow:hidden;box-shadow:0 6px 24px #0003}'
+               '.ns-vbox video{display:block;width:100%;height:100%;object-fit:cover;background:#0d1b28}'
+               '.ns-btn{position:absolute;left:50%;bottom:14%;transform:translateX(-50%);display:inline-flex;align-items:center;gap:10px;min-height:52px;padding:12px 22px;border:2px solid #fff;border-radius:999px;background:#B8501C;color:#fff;font:800 18px/1.1 system-ui,-apple-system,Segoe UI,Roboto,sans-serif;cursor:pointer;box-shadow:0 4px 18px #0007}'
+               '.ns-btn:hover{background:#9c4317}.ns-btn:focus-visible{outline:3px solid #ffd2b8;outline-offset:3px}.ns-btn svg{width:24px;height:24px;flex:none}'
+               '.ns-btn[hidden]{display:none}'
+               '.ns-sbar{min-height:66px;padding-top:10px}.ns-nojs{margin:6px 0 0;text-align:center;font-weight:700;color:#1F3C56}'
+               '#ns-sound{position:static;transform:none;display:flex;justify-content:center;width:100%;margin:0;border-radius:12px;border:0;min-height:56px;font-size:19px}#ns-sound[hidden]{display:none}'
+               '.ns-vbox.js.muted video{cursor:pointer}'
+               '.ns-call{margin:18px 0 6px;padding:18px;border-radius:14px;background:#fff4ee;border:2px solid #f3c9b1;text-align:center}'
+               '.ns-call p{margin:0 0 8px;font-weight:700;font-size:18px;color:#1F3C56}.ns-tel{display:inline-block;background:#1F3C56;color:#fff;font-size:22px;font-weight:800;padding:14px 22px;border-radius:12px;text-decoration:none;min-height:48px}'
+               '.ns-tel:focus-visible{outline:3px solid #B8501C;outline-offset:3px}.ns-call .fine{font-weight:400;font-size:15px;color:#3c4650;margin:10px 0 0}'
+               '.ns-tx{margin:12px 0 0;font-size:16px}.ns-tx summary{cursor:pointer;font-weight:700;color:#1F3C56;padding:8px 0}.ns-tx p{margin:.4em 0}'
+               '.ns-book{padding:34px 16px 44px}.ns-book h2{margin-top:0}.ns-cal{max-width:1000px;margin:16px auto 0;height:720px;border-radius:14px;background:#fff;border:1px solid #dde3e9;display:grid;place-items:center;overflow:hidden}'
+               '.ns-cal.on{display:block}.ns-cal.on .ns-fb{display:none}.ns-frame{display:block;width:100%;height:100%;border:0}'
+               '.ns-alt{text-align:center;font-size:15px;margin:12px 0 0}#ns-booked{max-width:820px;margin:14px auto 0;padding:14px 18px;border-radius:12px;background:#e9f6ee;border:1px solid #9fd3b3;color:#14532d;font-weight:700;text-align:center}'
+               '@media (min-width:760px){.ns-hero{padding:40px 0 30px}.ns-main{padding-top:30px}}'
+               '@media (max-width:520px){.ns-btn{font-size:16px;min-height:48px;padding:10px 16px}.ns-cal{height:1040px}}</style>')
+        spk = '<svg viewBox="0 0 24 24" aria-hidden="true" focusable="false"><path fill="currentColor" d="M3 9v6h4l5 4V5L7 9H3zm13.5 3a4.5 4.5 0 0 0-2.5-4v8a4.5 4.5 0 0 0 2.5-4zM14 3.2v2.1a7 7 0 0 1 0 13.4v2.1a9 9 0 0 0 0-17.6z"/></svg>'
+        tri = '<svg viewBox="0 0 24 24" aria-hidden="true" focusable="false"><path fill="currentColor" d="M8 5v14l11-7z"/></svg>'
+        return (css
+            + '<section class="ns-hero"><div class="wrap"><p class="eyebrow">Got it. Your info is in.</p><h1>Here&rsquo;s what happens next</h1>'
+            + '<p class="lede">Sarah, our AI assistant, explains it in about a minute.</p></div></section>'
+            + '<section class="ns-main" aria-labelledby="ns-vt"><h2 id="ns-vt" class="sr-only">Video: what happens next</h2>'
+            + f'<div class="ns-vbox" id="ns-vbox"><video id="ns-v" controls playsinline preload="metadata" width="{w}" height="{h}" poster="{esc(v["poster"])}" aria-label="Sarah explains what happens next">{srcs}{track}'
+            + f'<a href="{esc(v["mp4"])}">Watch the video</a></video>'
+            + '</div>'
+            # Below the video, not on it: the video has burned-in captions along the bottom. The slot keeps
+            # its height from first paint, so showing the button never moves the page (no layout shift).
+            + f'<div class="ns-sbar"><button type="button" class="ns-btn" id="ns-sound" hidden data-play="{esc(tri)}" data-sound="{esc(spk)}">{spk}<span>Tap for sound</span></button>'
+            + '<noscript><p class="ns-nojs">Press play on the video to watch with sound.</p></noscript></div>'
+            + '<p id="ns-live" class="sr-only" aria-live="polite"></p>'
+            + f'<div class="ns-call"><p>Watch for our call or text from</p><a class="ns-tel" href="tel:{tel}">{ph}</a>'
+            + '<p class="fine">Save it in your phone so you know it&rsquo;s us.</p></div>'
+            + tx_html + '</section>'
+            + '<section class="alt ns-book" id="book" aria-labelledby="ns-bt"><div class="wrap"><h2 class="c" id="ns-bt">Don&rsquo;t want to wait? Pick a time.</h2>'
+            + f'<p class="c">Choose a {mins}-minute phone call that works for you.</p>'
+            + f'<div class="ns-cal" id="ns-cal"><a class="btn btn-o ns-fb" href="{esc(link)}" target="_blank" rel="noopener">Open the calendar<span class="sr-only"> (opens in a new tab)</span></a></div>'
+            + '<p id="ns-booked" hidden>Your call is booked.</p>'
+            + f'<p class="ns-alt">Calendar not loading? <a href="{esc(link)}" target="_blank" rel="noopener">Open it in a new tab<span class="sr-only"> (opens in a new tab)</span></a> or call <a href="tel:{tel}">{ph}</a>.</p>'
+            + '</div></section>'
+            # md() splits the page body on blank lines, so the inlined script must not contain any.
+            + re.sub(r'\n\s*\n', '\n', inline_js('next-steps.js', '__NEXT_STEPS_CFG__', cfg)))
     PZ = json.load(open(os.path.join(C, 'personalize.json'), encoding='utf-8'))
     def inline_js(name, token, data):
         src = open(os.path.join(B, name), encoding='utf-8').read().strip()
@@ -1683,6 +1792,7 @@ def build(site, pages, markets, redirects, live):
             if k == 'qualifier_form': return qualifier_form()
             if k == 'test_intake': return test_intake()
             if k == 'address': return (f'<section class="wrap pad"><h2 class="c">Our office</h2><address class="c" style="font-style:normal;display:block">{address_line(S)}</address></section>' if address_line(S) else '')
+            if k == 'next_steps': return next_steps_block()
             if k == 'phone': return PH
             if k == 'tel': return TEL
             raise ValueError(f'unknown shortcode {{{{{k}}}}}')
@@ -1760,6 +1870,10 @@ def build(site, pages, markets, redirects, live):
         # Form set for $wc_leads.track.form, only on public pages that carry the public form.
         if wc and wc_form_set(S) and 'data-public="1"' in body:
             wc += f'<script>window.FSHO_WC_FORM_SET="{wc_form_set(S)}";</script>'
+        # Post-submit next-steps page (SL-39): only pages with the public form, only while that page is built.
+        # End of <main>, after the form markup, because the watcher looks up #ts-app when it runs.
+        if NS_ON and 'data-public="1"' in body:
+            body += '<script>' + open(os.path.join(B, 'next-redirect.js'), encoding='utf-8').read().strip().replace('__NEXT_PATH__', NS['path']).replace('__GTM_ID__', S.get('gtm_id') or 'GTM-TM6JSDLB').replace('</script', '<\\/script') + '</script>'
         extra = approved_head(S, late) if public else ''
         gtml = gtm_loader(S) if public else ''
         gtm_ns = gtm_noscript(S) if public else ''
@@ -1897,6 +2011,11 @@ def build(site, pages, markets, redirects, live):
     for fp in glob.glob(os.path.join(C, 'media', '*')):
         if os.path.basename(fp) == 'media.json': continue
         shutil.copy(fp, OUT)
+    vdir = os.path.join(C, 'video')
+    if os.path.isdir(vdir):
+        os.makedirs(os.path.join(OUT, 'video'), exist_ok=True)
+        for fp in glob.glob(os.path.join(vdir, '*')):
+            if os.path.splitext(fp)[1].lower() in VIDEO_EXT: shutil.copy(fp, os.path.join(OUT, 'video'))
     open(os.path.join(OUT, 'addr.js'), 'w', encoding='utf-8').write(addr_src())
     guard_test_page()
     check_forms()

@@ -53,6 +53,30 @@
     "_form_set_note": "WhatConverts web form set that receives each Hot completion through $wc_leads.track.form. 209270 is the profile's existing gform_1 form set (its field mapping already reads First, Last, Email*, Phone #*). Swap in a dedicated fsho.co form set id once Andrew creates one. Empty string turns the send off.",
     "_note": "Official standard snippet for profile 176490. The inline script snapshots the landing URL and referrer while HTML parses. 176490.js is deferred so it does not block first paint. Does not enable tracking, lead_form, or the public test form. Redirect stubs and /test-intake/ do not get the snippet. ClickCease, Meta, OpenAI, and the GTM noscript are the pixels block."
   },
+  "next_steps": {
+    "_note": "Post-submit page (SL-39). After a Hot form completion (seller_form_completed already pushed, optional questions done), two-stage.js sends the seller to path. Armed only while content/pages/next-steps.md is built: it is draft: true, so production is unchanged until that line is removed. booking_url is the ONE place to swap the Calendly event (plain link, no query string). booking_utm never uses utm_content: the CRM calendly-webhook reads utm_content as a booking token. booking_phone_param: the Calendly prefill key for the seller's phone ('location' for a phone-call event, or a1..a10 for a phone question; '' to skip). captions_default false because the video has burned-in captions; the .vtt track stays available under CC.",
+    "enabled": true,
+    "path": "/next-steps/",
+    "booking_url": "https://calendly.com/d/dtck-d2c-jx8/jordan-offer-consultation",
+    "booking_minutes": 15,
+    "booking_phone_param": "location",
+    "booking_utm": {
+      "utm_source": "fsho.co",
+      "utm_medium": "website",
+      "utm_campaign": "next-steps"
+    },
+    "call_from": "(910) 994-5565",
+    "call_from_tel": "+19109945565",
+    "video": {
+      "mp4": "/video/sarah-next-steps-v2-720.mp4",
+      "webm": "",
+      "vtt": "/video/sarah-next-steps-v2.vtt",
+      "poster": "/sarah-next-steps-poster-v2.webp",
+      "width": 1280,
+      "height": 720,
+      "captions_default": false
+    }
+  },
   "pixels": {
     "enabled": true,
     "gtm_id": "GTM-TM6JSDLB",

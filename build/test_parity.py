@@ -213,7 +213,7 @@ class ParityTests(unittest.TestCase):
         env.pop('FSHO_USE_REAL_ADAPTER', None)
         proc = subprocess.run([sys.executable, 'build/gen.py', '--check'], cwd=ROOT, env=env, capture_output=True, text=True)
         self.assertEqual(proc.returncode, 0, proc.stdout + proc.stderr)
-        self.assertIn('OK: 24 pages, 39 markets, 16 redirects', proc.stdout)
+        self.assertIn('OK: 25 pages, 39 markets, 16 redirects', proc.stdout)
         for name in ('california', 'connecticut', 'massachusetts', 'mississippi', 'north-carolina', 'pennsylvania', 'rhode-island', 'washington'):
             self.assertIn(f'content/markets/{name}.json: title is ', proc.stdout)
         self.assertNotIn('ERROR', proc.stdout)
@@ -467,6 +467,7 @@ draft: false
             {'file': 'fb-white.webp', 'alt': '5-star rated on Facebook', 'width': 100, 'height': 46},
             {'file': 'video-veteran-480.webp', 'alt': 'Seller video thumbnail: a Veteran tells how we helped him sell his home', 'width': 480, 'height': 270},
             {'file': 'video-veteran-960.webp', 'alt': 'Seller video thumbnail: a Veteran tells how we helped him sell his home', 'width': 960, 'height': 540},
+            {'file': 'sarah-next-steps-poster-v2.webp', 'alt': "Sarah, Fair and Simple Home Offer's AI assistant: thanks for reaching out", 'width': 1280, 'height': 720},
         ])
         self.assertEqual((width, height), (320, 122))
 

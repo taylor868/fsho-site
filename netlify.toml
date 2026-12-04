@@ -15,3 +15,15 @@
   # and is locked to fsho.co referrers + Places API (New) in Google Cloud. Netlify smart secret
   # detection flags any new AIza value, so this one value is allowlisted. Only this exact value is skipped.
   SECRETS_SCAN_SMART_DETECTION_OMIT_VALUES = "AIzaSyBZkUIlqx9UjVap-EajykaYaGIXAm2Odoo"
+
+# Post-submit page (SL-39): never indexed, even if its noindex meta is removed by mistake.
+[[headers]]
+  for = "/next-steps/*"
+  [headers.values]
+    X-Robots-Tag = "noindex, nofollow"
+
+[[headers]]
+  for = "/video/*"
+  [headers.values]
+    X-Robots-Tag = "noindex, nofollow"
+    Cache-Control = "public, max-age=31536000, immutable"
