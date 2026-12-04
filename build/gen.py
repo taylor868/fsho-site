@@ -289,7 +289,7 @@ def check_faq_content(site, E):
         if key not in seen:
             E.append(f'content/site.json: faq_answers.{key} is not used by a question')
 
-ENTITY_FIELDS = ('same_as', 'area_served', 'address')
+ENTITY_FIELDS = ('same_as', 'area_served', 'address', 'founder', 'founding_date')
 ADDRESS_KEYS = ('streetAddress', 'addressLocality', 'addressRegion', 'postalCode', 'addressCountry')
 
 ENTITY_ID_SUFFIX = '/#business'
@@ -309,6 +309,8 @@ def check_entity(site, E):
     if not isinstance(e, dict): E.append('content/site.json: entity must be an object'); return
     for k in e:
         if k != "_note" and k not in ENTITY_FIELDS: E.append(f'content/site.json: entity.{k} is not a known field ({", ".join(ENTITY_FIELDS)})')
+    for k in ('founder', 'founding_date'):
+        if k in e and not isinstance(e[k], str): E.append(f'content/site.json: entity.{k} must be a string')
     for k in ('same_as', 'area_served'):
         v = e.get(k, [])
         if not isinstance(v, list) or any(not isinstance(x, str) for x in v): E.append(f'content/site.json: entity.{k} must be a list of strings')
@@ -1472,7 +1474,11 @@ def build(site, pages, markets, redirects, live):
     PF = S.get('proof') or {}
     def g_rating_text():
         # Verified Google Business Profile figures from site.json "proof". Update only from the live listing.
-        return f'<b>{PF["google_rating"]}</b> from {PF["google_count"]} Google reviews'
+        # google_count empty/null = no verified count on hand: show the rating only, never a guessed number.
+        n = PF.get('google_count')
+        if isinstance(n, int) and not isinstance(n, bool) and n > 0:
+            return f'<b>{PF["google_rating"]}</b> from {n} Google reviews'
+        return f'<b>{PF["google_rating"]}</b> rating in Google reviews'
     PROOF_CSS = ('<style data-head>.hproof{margin:16px 0 0}.hproof-row{display:flex;flex-wrap:wrap;align-items:center;gap:10px 14px}'
                  '.hproof .gpill{display:inline-block;background:#fff;color:#1F3C56!important;text-decoration:none;font-weight:600;font-size:15px;padding:8px 14px;border-radius:999px;line-height:1.3}'
                  '.hproof .gpill .stars{color:#A35F00;letter-spacing:1px}.hproof .gpill b{font-weight:800}'
@@ -1849,6 +1855,11 @@ def build(site, pages, markets, redirects, live):
         if address: entity["address"] = dict({"@type": "PostalAddress"}, **address)
         if area_served: entity["areaServed"] = [{"@type": "Place", "name": a} for a in area_served]
         if same_as: entity["sameAs"] = same_as
+        ent_cfg = S.get('entity') or {}
+        if path.rstrip('/') != '/test-intake' and str(ent_cfg.get('founder') or '').strip():
+            entity["founder"] = {"@type": "Person", "name": ent_cfg['founder'].strip()}
+        if path.rstrip('/') != '/test-intake' and str(ent_cfg.get('founding_date') or '').strip():
+            entity["foundingDate"] = str(ent_cfg['founding_date']).strip()
         scripts = ld_script(entity) + yt_schema(path, canon, body)
         body = yt_css(body)
         if faq_ld:
@@ -1933,7 +1944,7 @@ def build(site, pages, markets, redirects, live):
         note = (m.get('local_note') or '').strip()
         if note.startswith('[PLACEHOLDER'): note = ''
         local_html = f'<div class="ph">{note}</div>' if note else ''
-        # State-specific section (content/markets/*.json "local"): market notes, common situations, 1-2 state FAQs.
+        # State-specific section (content/markets/*.json "local"): market notes, common situations, state FAQs (2 situation FAQs + disclosure/probate FAQs, Dec 2026).
         loc = m.get('local') or {}
         loc_faq = [f for f in (loc.get('faq') or []) if isinstance(f, dict) and f.get('q') and f.get('a')]
         loc_html = ''
@@ -1944,7 +1955,7 @@ def build(site, pages, markets, redirects, live):
                         + (f'<h3>{s} seller questions</h3>' + faqh(loc_faq) if loc_faq else '')
                         + '<p class="fine">General information about selling in ' + s + ', not legal advice. Laws and timelines change, so check with a local attorney about your situation.</p></div></section>')
         body = (hero(m['headline'], m['hero_sub'], intake=True, bias=state_bias(m['state'])) + f'<section class="wrap pad"><div class="qual">{S["qualifier"]}</div><h2 class="c">Common reasons {s} homeowners call us</h2>{sits}{cities_txt}{city_links_html}</section>'
-                + f'<section class="alt"><div class="wrap pad"><h2 class="c">How it works in {s}</h2>{steps}<p class="c"><a href="/faq/">Questions about selling? Read the FAQ.</a></p></div></section>'
+                + f'<section class="alt"><div class="wrap pad"><h2 class="c">How it works in {s}</h2>{steps}<p class="c"><a href="/faq/">Questions about selling? Read the FAQ.</a></p><p class="c">Weighing a cash sale? See how to <a href="/sell-your-house-for-cash/">sell your house for cash</a> in {s}, or what to look for in <a href="/companies-that-buy-houses/">companies that buy houses</a>.</p></div></section>'
                 + loc_html
                 + yt_page(m['slug'], path)
                 + f'<section class="wrap pad">{testis(m.get("testimonials") or S["testimonials"])}{local_html}</section>' + cta(m.get('cta_label'), '#offer'))

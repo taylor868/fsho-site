@@ -37,6 +37,14 @@
       {
         "q": "Can I sell my Wyoming house if I'm moving for work?",
         "a": "Yes. We make a fair cash offer in 24 hours and buy as-is, so you don't have to manage repairs or showings after you leave. You close on your timeline."
+      },
+      {
+        "q": "Do Wyoming sellers have to fill out a disclosure form?",
+        "a": "Wyoming doesn't have a statewide seller disclosure law for most home sales, and it's also a non-disclosure state, so sale prices aren't public. Agents often use a disclosure form anyway, and sellers shouldn't hide known problems."
+      },
+      {
+        "q": "How does probate work in Wyoming?",
+        "a": "Wyoming probate runs through the district court in the county. Smaller estates may use a simpler affidavit or summary process. Wyoming also allows transfer-on-death deeds, which pass a house without probate."
       }
     ]
   }

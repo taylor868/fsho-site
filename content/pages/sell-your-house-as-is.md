@@ -15,6 +15,12 @@ faq:
     a: "Tell us. People ask us about repairs they do not want to do, and about belongings they want to leave. The offer is about the house as it is. This page does not name a price."
   - q: "Does as-is mean the offer matches a fixed-up house?"
     a: "No. A cash offer is typically below full retail, because we take on repairs, closing costs, and risk. If that is not your best option, we can also show you a market-sale path that may net more."
+  - q: "Are there fees or closing costs?"
+    a: "We don't charge commissions or fees, and we cover the closing costs. What you already owe on the house, like a mortgage or liens, is paid from your proceeds at closing."
+  - q: "How fast can I sell as-is?"
+    a: "We send a cash offer within 24 hours of hearing about the house, and you pick the closing date."
+  - q: "How does the offer work?"
+    a: "Your offer comes in writing. It shows what is paid from your proceeds, and it stays open for 3 days. There is no obligation to accept."
 ---
 <section class="wrap pad"><h2>As-is means the house as it sits today</h2><p>Selling a house as is means you can ask for an offer without fixing, painting, or cleaning first. A leak, a dated kitchen, or a room full of boxes does not have to become your project before you call.</p><p>You can leave what you do not want. We will tell you plainly if the house is not a fit. There is no cost to ask, and no obligation to accept an offer.</p></section>
 
@@ -26,6 +32,6 @@ faq:
 
 <section class="alt"><div class="wrap pad">{{qualifier}}</div></section>
 
-<section class="wrap pad"><h2 class="c">Questions about selling as-is</h2>{{faq}}<p class="c"><a href="/faq/">More answers are on the FAQ page.</a></p></section>
+<section class="wrap pad"><h2 class="c">Questions about selling as-is</h2>{{faq}}<p class="c"><a href="/faq/">More answers are on the FAQ page.</a> Next, see how to <a href="/sell-your-house-for-cash/">sell your house for cash</a>, or compare <a href="/companies-that-buy-houses/">companies that buy houses</a>.</p></section>
 
 {{cta}}

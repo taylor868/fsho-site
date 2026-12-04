@@ -43,6 +43,13 @@ faq:
 '''
 
 # Public ad landing pages. Not in the header nav. Indexable, with the homepage form.
+def g_text(pf):
+    n = pf.get('google_count')
+    if isinstance(n, int) and not isinstance(n, bool) and n > 0:
+        return f'<b>{pf["google_rating"]}</b> from {n} Google reviews'
+    return f'<b>{pf["google_rating"]}</b> rating in Google reviews'
+
+
 AD_LANDINGS = (
     {
         'slug': 'sell-your-house-as-is',
@@ -525,11 +532,17 @@ faq:
         def faq_page_blocks(doc):
             return [b for b in ld_blocks(doc) if b.get('@type') == 'FAQPage']
 
-        for doc, name in ((home, 'home'), (how, 'how'), (contact, 'contact')):
-            self.assertEqual(faq_page_blocks(doc), [], name)
+        self.assertEqual(faq_page_blocks(contact), [], 'contact')
+        # Andrew, Dec 3: home and how-it-works carry their own short Q&A (front matter faq) with
+        # matching FAQPage schema. The shared /faq/ list is still never repeated on them.
+        shared_qs = {html_mod.unescape(q) for q in re.findall(r'<summary>(.*?)</summary>', faq)}
+        for doc, name in ((home, 'home'), (how, 'how')):
+            blocks = faq_page_blocks(doc)
+            self.assertEqual(len(blocks), 1, name)
+            names = [item['name'] for item in blocks[0]['mainEntity']]
+            self.assertEqual(names, [html_mod.unescape(q) for q in re.findall(r'<summary>(.*?)</summary>', doc)], name)
+            self.assertFalse(set(names) & shared_qs, name)
         self.assertNotIn('Frequently asked questions', home)
-        self.assertNotIn('<div class="faq">', home)
-        self.assertNotIn('<div class="faq">', how)
         self.assertIn('href="/faq/"', how)
         # A page with its own faq still renders that block and its FAQPage schema.
         self.assertEqual(faq_pairs(own), [('Own question?', 'Own &amp; answer')])
@@ -1028,7 +1041,9 @@ cta_label: "Page specific heading"
         faq_blocks = [b for b in ld_blocks(ohio) if b.get('@type') == 'FAQPage']
         self.assertEqual(len(faq_blocks), 1)
         qs = [q['name'] for q in faq_blocks[0]['mainEntity']]
-        self.assertEqual(qs, ['How does foreclosure work in Ohio?', 'What is a point-of-sale inspection in Ohio?'])
+        self.assertEqual(qs, ['How does foreclosure work in Ohio?', 'What is a point-of-sale inspection in Ohio?', 'Do Ohio sellers have to fill out a disclosure form?', 'How does probate work for an Ohio house?'])
+        self.assertIn('href="/sell-your-house-for-cash/"', ohio.split('<main>', 1)[1].split('</main>', 1)[0])
+        self.assertIn('href="/companies-that-buy-houses/"', ohio.split('<main>', 1)[1].split('</main>', 1)[0])
         for q in qs:
             self.assertIn(f'<summary>{q}</summary>', ohio)
         self.assertNotIn('What types of properties do you buy?', ohio)
@@ -1458,7 +1473,7 @@ cta_label: "Page specific heading"
             self.assertEqual(agent['name'], 'Fair and Simple Home Offer', slug)
             faqs = faq_pairs(html)
             self.assertGreaterEqual(len(faqs), 2, slug)
-            self.assertLessEqual(len(faqs), spec.get('max_faq', 4), slug)
+            self.assertLessEqual(len(faqs), spec.get('max_faq', 6), slug)
             self.assertTrue(any(b.get('@type') == 'FAQPage' for b in ld_blocks(html)), slug)
             self.assertEqual(len(faqs), len(next(b for b in ld_blocks(html) if b.get('@type') == 'FAQPage')['mainEntity']), slug)
         self.assertEqual(len(set(titles)), len(AD_LANDINGS))
@@ -1744,7 +1759,7 @@ faq:
             doc = (out / slug / 'index.html').read_text(encoding='utf-8')
             hero = doc.split('<section class="hero', 1)[1].split('</section>', 1)[0]
             self.assertIn('hasproof', hero, slug)
-            self.assertIn(f'<b>{pf["google_rating"]}</b> from {pf["google_count"]} Google reviews', hero, slug)
+            self.assertIn(g_text(pf), hero, slug)
             self.assertIn(pf['bbb_url'], hero, slug)
             self.assertIn('alt="BBB Accredited Business, A+ rating"', hero, slug)
             # The review is quoted word for word (only HTML-escaped).
@@ -1755,7 +1770,7 @@ faq:
         for f in out.rglob('*.html'):
             self.assertNotIn('RealEstateAgent', f.read_text(encoding='utf-8'), str(f))
         probate = (out / 'selling-a-house-in-probate' / 'index.html').read_text(encoding='utf-8')
-        self.assertIn(f'from {pf["google_count"]} Google reviews', probate)
+        self.assertIn(g_text(pf).split('</b> ', 1)[1], probate)
 
 
     def test_inherited_landing_matches_the_ad_group(self):
@@ -1787,7 +1802,7 @@ faq:
         self.assertIn('we are not attorneys', low)
         self.assertNotIn('7 days', low)
         # Trust: verified Google figures, BBB seal, review word for word, phone, office address.
-        self.assertIn(f'<b>{pf["google_rating"]}</b> from {pf["google_count"]} Google reviews', below)
+        self.assertIn(g_text(pf), below)
         self.assertIn(pf['bbb_url'], below)
         self.assertIn(gen.esc(pf['review']['quote']), below)
         self.assertIn('href="tel:+19106366669"', below)
@@ -1847,7 +1862,7 @@ faq:
         for slug in ('sell-your-house-for-cash', 'companies-that-buy-houses'):
             page = (out / slug / 'index.html').read_text(encoding='utf-8')
             hero = page.split('<section class="hero', 1)[1].split('</section>', 1)[0]
-            self.assertIn(f'<b>{pf["google_rating"]}</b> from {pf["google_count"]} Google reviews', hero, slug)
+            self.assertIn(g_text(pf), hero, slug)
             self.assertIn('alt="BBB Accredited Business, A+ rating"', hero, slug)
             self.assertIn('As-is, no repairs or fees, close on your timeline.', hero, slug)
             self.assertIn(gen.esc(pf['review']['quote']), hero, slug)
@@ -1860,7 +1875,7 @@ faq:
                 self.assertLess(hero.index('id="ts-form"'), hero.index('class="hq"'), slug)
                 self.assertNotIn('hq-top', page, slug)
             main_only = page.split('<main>', 1)[1].split('</main>', 1)[0]
-            self.assertEqual(main_only.count(f'from {pf["google_count"]} Google reviews'), 1, slug)
+            self.assertEqual(main_only.count(g_text(pf).split('</b> ', 1)[1]), 1, slug)
             self.assertEqual(main_only.count(gen.esc(pf['review']['quote'])), 1, slug)
             self.assertNotIn("We'll beat any cash offer by $2k", hero, slug)
             self.assertNotIn('$2k', hero, slug)

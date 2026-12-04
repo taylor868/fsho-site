@@ -37,6 +37,14 @@
       {
         "q": "What is a master commissioner sale in Kentucky?",
         "a": "It's the court-ordered auction at the end of a Kentucky foreclosure, run by an official the court appoints. If you'd rather sell on your own terms before it happens, we can make a fair cash offer in 24 hours and close on your timeline."
+      },
+      {
+        "q": "Do Kentucky sellers have to fill out a disclosure form?",
+        "a": "When a real estate agent is part of the sale, Kentucky sellers generally complete a seller's disclosure of property condition form. A direct sale to a buyer like us may not involve an agent, but you should still tell us about problems you know of. We buy as-is either way."
+      },
+      {
+        "q": "Which court handles probate in Kentucky?",
+        "a": "In Kentucky, probate is handled by the district court in the county where the person lived. The court appoints an executor or administrator, who can then sell the house. If heirs can't agree on a sale, the dispute can end up in circuit court."
       }
     ]
   }

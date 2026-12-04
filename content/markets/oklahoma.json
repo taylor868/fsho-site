@@ -37,6 +37,14 @@
       {
         "q": "I'm moving from Fort Sill or Tinker. Can I sell my Oklahoma house quickly?",
         "a": "Yes. We make a fair cash offer in 24 hours and buy as-is, so there's no repair list or showings to manage before you report. You close on your timeline."
+      },
+      {
+        "q": "Do Oklahoma sellers give a disclosure or a disclaimer?",
+        "a": "Oklahoma's Residential Property Condition Disclosure Act has two forms: a disclosure statement listing known defects, and a disclaimer statement for a seller who never lived in the house and has no actual knowledge of defects. If you know about a problem, it should be disclosed."
+      },
+      {
+        "q": "How does probate work in Oklahoma?",
+        "a": "Oklahoma probate runs through the district court in the county. The sale of a house from an estate may need the court's approval, unless the estate qualifies for a simpler process. Oklahoma also allows transfer-on-death deeds, which skip probate."
       }
     ]
   }

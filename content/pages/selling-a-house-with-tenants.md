@@ -28,6 +28,6 @@ faq:
 
 <section class="wrap pad">{{qualifier}}</section>
 
-<section class="alt"><div class="wrap pad"><h2 class="c">Questions about selling with tenants</h2>{{faq}}<p class="c"><a href="/faq/">More answers are on the FAQ page.</a></p></div></section>
+<section class="alt"><div class="wrap pad"><h2 class="c">Questions about selling with tenants</h2>{{faq}}<p class="c"><a href="/faq/">More answers are on the FAQ page.</a> Thinking about a cash sale? See how to <a href="/sell-your-house-for-cash/">sell your house for cash</a>, or compare <a href="/companies-that-buy-houses/">companies that buy houses</a>.</p></div></section>
 
 {{cta}}
