@@ -4,6 +4,5 @@ meta_description: "What happens after you send your info: watch for our call or 
 template: basic
 noindex: true
 sitemap: false
-draft: true
 ---
 {{next_steps}}

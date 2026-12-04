@@ -14,11 +14,11 @@ python3 build/test_parity.py   # regression tests for drafts, SEO, media, FAQ, 4
 - The Catch Hook POST includes the contact fields plus a stable list of `attr_*` strings (first touch, last touch, landing page, host, referrer, cookies, device, and lead id). The signed edge payload still keeps first-touch `gclid`, `gbraid`, and `wbraid` for Zap verify `campaign_id`. The key list is in [docs/TEST-MODE.md](docs/TEST-MODE.md).
 - Phone: (910) 636-6669. Email: offer@fsho.co (`dist/llms.txt`, footer, and LocalBusiness JSON-LD).
 
-## Post-submit next-steps page (SL-39, draft)
+## Post-submit next-steps page (SL-39, published Dec 4, 2026)
 
 `/next-steps/` (`content/pages/next-steps.md`, `{{next_steps}}` in `build/gen.py`, `build/next-steps.js`) shows Sarah's video (self-hosted in `content/video/`, copied to `dist/video/`), the "Watch for our call or text from (910) 994-5565" line, and a lazy Calendly inline embed. Config is `content/site.json` `next_steps`; `booking_url` is the one line to swap the Calendly event.
 
-- The page is `draft: true`, so production builds skip it **and** skip the watcher (`build/next-redirect.js`), which leaves every production page byte-for-byte unchanged. Removing `draft: true` is the go-live switch.
+- Published Dec 4, 2026 (Taylor: "ship all changes"): `draft: true` was removed, so production builds the page and arms the watcher (`build/next-redirect.js`) on public form pages. Adding `draft: true` back is the switch to turn it off. The page itself stays `noindex: true` and out of the sitemap.
 - The watcher is inlined only on public-form pages. It does not touch `two-stage.js`, the form, its payload, GTM, the Google tag or WhatConverts. After a Hot completion (this page's dataLayer already has `seller_form_completed`) and once the form's own thanks box is painted, it waits for the conversion's tags (>= 2 s after the conversion, GTM container loaded + 1.5 s or 8 s, WhatConverts hand-off + 1.5 s, cap 16 s) and then opens `/next-steps/`. Quiet branches keep their in-place screens.
 - Booking prefill (name, email, phone) rides in `sessionStorage` `fsho_next_v1` for this tab only, never in a URL. `booking_utm` never uses `utm_content` (the CRM's calendly-webhook reads it as a booking token).
 - `calendly.event_scheduled` from the embed pushes `{event: "calendly_event_scheduled"}` (no personal data). No GTM tag listens for it.

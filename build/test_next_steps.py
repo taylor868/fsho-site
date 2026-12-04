@@ -1,5 +1,5 @@
-"""SL-39 /next-steps/ page: production stays byte-for-byte unchanged until the page is published,
-previews carry the page and the watcher, and the page is noindex and off the sitemap."""
+"""SL-39 /next-steps/ page: published in production and previews, noindex and off the sitemap,
+watcher only on public form pages."""
 import json, os, re, subprocess, sys, unittest
 from pathlib import Path
 
@@ -22,14 +22,21 @@ def read(rel):
 
 
 class NextStepsTests(unittest.TestCase):
-    def test_production_has_no_page_and_no_watcher(self):
+    def test_production_has_the_published_page_and_watcher(self):
+        # Published Dec 4, 2026 (Taylor: "ship all changes"). Production now builds the page, still
+        # noindex and off the sitemap, and arms the watcher on public form pages only.
         build('production')
-        self.assertFalse((DIST / 'next-steps' / 'index.html').exists())
-        for rel in ('index.html', 'sell-your-house-fast/index.html', 'sell-your-house-fast-in-michigan/index.html'):
-            html = read(rel)
-            self.assertNotIn('SL-39 post-submit', html, rel)
-            self.assertNotIn('/next-steps/', html, rel)
+        self.assertTrue((DIST / 'next-steps' / 'index.html').exists())
+        html = read('next-steps/index.html')
+        self.assertIn('<meta name="robots" content="noindex,nofollow">', html)
+        self.assertIn('https://calendly.com/d/d2tm-z29-hvg/fsho-offer-consultation', html)
+        self.assertNotIn('utm_content', html.split('<main>', 1)[1])
         self.assertNotIn('next-steps', read('sitemap.xml'))
+        for rel in ('index.html', 'sell-your-house-fast/index.html', 'sell-your-house-fast-in-michigan/index.html'):
+            self.assertIn('SL-39 post-submit', read(rel), rel)
+            self.assertIn('location.assign(path)', read(rel), rel)
+        for rel in ('our-company/index.html', 'faq/index.html', 'test-intake/index.html', 'next-steps/index.html', 'thank-you/index.html'):
+            self.assertNotIn('SL-39 post-submit', read(rel), rel)
 
     def test_preview_page_is_noindex_and_off_the_sitemap(self):
         build('deploy-preview')

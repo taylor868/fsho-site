@@ -50,12 +50,21 @@
     if (raw && typeof raw === "object" && Date.now() - Number(raw.t || 0) < 6 * 3600 * 1000) pre = raw;
   } catch (e) {}
   function clip(x, n) { return typeof x === "string" ? x.trim().slice(0, n) : ""; }
+  /* Calendly phone inputs guess the country from the leading digits: a bare 10-digit
+     6165550123 lands as +61 (Australia). Send US numbers as +1XXXXXXXXXX. */
+  function e164(x) {
+    var d = String(x || "").replace(/[^0-9+]/g, "");
+    if (d.charAt(0) === "+") return d;
+    if (d.length === 10) return "+1" + d;
+    if (d.length === 11 && d.charAt(0) === "1") return "+" + d;
+    return d;
+  }
   function calUrl() {
     var u = CFG.booking_url, q = [];
     function add(k, val) { if (val) q.push(encodeURIComponent(k) + "=" + encodeURIComponent(val)); }
     add("embed_domain", location.hostname); add("embed_type", "Inline"); add("hide_gdpr_banner", "1");
     add("name", clip(pre.name, 120)); add("email", clip(pre.email, 160));
-    if (CFG.phone_param) add(CFG.phone_param, clip(pre.phone, 40).replace(/[^0-9+]/g, ""));
+    if (CFG.phone_param) add(CFG.phone_param, e164(clip(pre.phone, 40)));
     Object.keys(CFG.utm || {}).forEach(function (k) { add(k, CFG.utm[k]); });
     return u + (u.indexOf("?") >= 0 ? "&" : "?") + q.join("&");
   }

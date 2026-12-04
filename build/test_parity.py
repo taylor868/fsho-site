@@ -1182,7 +1182,7 @@ cta_label: "Page specific heading"
                 pages.append((rel, text))
             else:
                 redirects.append((rel, text))
-        self.assertEqual(len(pages), 63)
+        self.assertEqual(len(pages), 64)  # + /next-steps/ (SL-39, published)
         self.assertEqual(len(redirects), 16)
         for rel, text in pages:
             if rel == 'test-intake/index.html':
