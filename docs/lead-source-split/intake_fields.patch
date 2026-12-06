@@ -1,0 +1,24 @@
+--- a/_shared/intake_fields.ts
++++ b/_shared/intake_fields.ts
+@@ -7,6 +7,10 @@
+ export const CLICK_ID_RE = /^[A-Za-z0-9._~\-]{1,256}$/;          // URL-safe token, <=256
+ export const UTM_RE = /^[^\u0000-\u001f\u007f<>]{1,200}$/;         // printable, no angle brackets, <=200
+ export const LEAD_ID_RE = /^[A-Za-z0-9_\-]{1,64}$/;                 // site / WC lead id, <=64
++// 433a lead-source split: first-touch referrer (http(s) or android-app://package, no query) and landing page, <=500.
++// Best effort: a value that does not fit is dropped, never a 400 (attribution must not fail a lead).
++export const SOURCE_URL_KEYS = ["referrer", "landing_page"] as const;
++export const SOURCE_URL_RE = /^(https?|android-app):\/\/[^\u0000-\u001f\u007f<>]+$/;
+ 
+ // DRAFT enums. timeline = qualifier.json v3 values; the rest are Sentinel drafts pending MWD's form values.
+ export const ENRICHMENT_ENUMS: Record<string, readonly string[]> = {
+@@ -31,6 +35,10 @@
+   for (const k of UTM_KEYS) if (present(p[k])) {
+     if (typeof p[k] === "string" && UTM_RE.test(p[k] as string)) tracking[k] = p[k] as string; else bad.push(k);
+   }
++  for (const k of SOURCE_URL_KEYS) {
++    const v = p[k];
++    if (typeof v === "string" && v.length <= 500 && SOURCE_URL_RE.test(v)) tracking[k] = v;
++  }
+   // price_vs_value was removed (Taylor, Nov 9 4:44 PM ET). Sent anywhere -> 400 naming it (top level or inside enrichment).
+   if (p.price_vs_value !== undefined) bad.push("price_vs_value");
+   if (p.attribution !== undefined) bad.push("attribution");   // free-form attribution is not accepted on any op (defined fields only)

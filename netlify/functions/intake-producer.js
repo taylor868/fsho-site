@@ -235,6 +235,29 @@ function cleanDevice(value) {
   return text === "mobile" || text === "desktop" || text === "tablet" ? text : "";
 }
 
+// Lead-source split (DRAFT, needs Andrew's OK). The first stored visit's landing page and referrer, sent to the
+// edge on the address and contact steps only so the CRM can tell Direct, Organic Search, Social and Referral apart.
+// Best effort: nothing here can fail a lead. Anything that is not a plain http(s) URL is dropped, a referrer keeps
+// only its origin and path (no query string or fragment, which can carry other sites' tokens), and an empty
+// result means "not captured". A landing page with no referrer is a Direct visit.
+function sourceUrl(value, isReferrer) {
+  const text = cleanText(value, URL_MAX);
+  // A referrer may also be android-app://<package> (the Google or Facebook app); a landing page is always http(s).
+  if (!(isReferrer ? /^(https?|android-app):\/\//i : /^https?:\/\//i).test(text)) return "";
+  return isReferrer ? text.split(/[?#]/)[0] : text.split("#")[0];
+}
+
+function firstTouchSource(touch) {
+  const visits = plain(touch).visits;
+  const first = plain(Array.isArray(visits) ? visits[0] : null);
+  const landing = sourceUrl(first.h, false);
+  if (!landing) return {};
+  const out = { landing_page: landing };
+  const referrer = sourceUrl(first.r, true);
+  if (referrer) out.referrer = referrer;
+  return out;
+}
+
 function cleanStamp(value) {
   if (typeof value !== "string") return "";
   const text = value.trim();
@@ -727,6 +750,7 @@ async function handle(event, deps) {
     // Tells the updated intake-park that name, phone, and email come later (docs/ADDRESS-PARTIALS.md).
     payload.partial = "address";
     state.address_line = addr.line;
+    Object.assign(payload, firstTouchSource(input.touch));
   } else if (op === "park") {
     const contact = parkContact(input);
     if (contact.fields.length) return respond(env, state, 400, { ok: false, status: "bad_input", fields: contact.fields });
@@ -739,6 +763,7 @@ async function handle(event, deps) {
     payload.is_test = input.is_test === true;
     // consent is not an edge column. Unknown park keys are ignored, except attribution and price_vs_value.
     payload.consent = input.consent === true;
+    Object.assign(payload, firstTouchSource(input.touch));
     state.contact = { full_name: contact.full, phone: contact.phone, email: contact.email, address_line: contact.line, consent: payload.consent };
   } else if (op === "answer") {
     const fields = [];
@@ -858,3 +883,4 @@ exports.alignTouch = alignTouch;
 exports.sanitizeTouch = sanitizeTouch;
 exports.gaClientId = gaClientId;
 exports.deviceCategory = deviceCategory;
+exports.firstTouchSource = firstTouchSource;
