@@ -1,5 +1,5 @@
 -- ============================================================================
--- 433a_website_lead_channel_split_down.sql   NOT APPLIED. Undo for 433a.
+-- 433a_website_lead_channel_split_down.sql   Undo for 433a (not run by the ship; deleting the 4 campaigns needs a direct yes).
 --   Puts the five functions back to their pre-433a bodies (captured live on 2026-12-06 before the split),
 --   moves any lead filed under the four new campaigns back to the campaign that is renamed back to
 --   Website / SEO, then removes the four new campaigns.

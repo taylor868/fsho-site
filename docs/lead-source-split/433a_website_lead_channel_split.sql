@@ -1,5 +1,5 @@
 -- ============================================================================
--- 433a_website_lead_channel_split.sql   (Stan for Taylor, 2026-12-06)   NOT APPLIED. DRAFT: needs Andrew's OK first.
+-- 433a_website_lead_channel_split.sql   (Stan for Taylor, 2026-12-06)   Ships through Atlas (Taylor's go-ahead 2026-12-06 6:34 PM ET).
 --
 -- Why
 --   Every fsho.co form lead that was not a paid click was filed as "Website / SEO", which lumped
@@ -412,6 +412,6 @@ grant execute on function public.intake_referrer_host(text), public.intake_sourc
   public.intake_campaign_id(text), public.intake_source_label(text), public.intake_merge_tracking(text, jsonb),
   public.intake_push_marketing(text) to service_role;
 
-select migration_applied('433a_website_lead_channel_split.sql', 'fsho.co form leads with no ad click are filed by where the visit came from: Website / Organic Search, Direct, Social, Referral, or Unknown (was Website / SEO). Site referrer + landing page stored first-touch; lead_marketing gets channel + referrer; hot-lead Slack word fixed (Taylor 2026-12-06, Andrew OK pending).');
+select migration_applied('433a_website_lead_channel_split.sql', 'fsho.co form leads with no ad click are filed by where the visit came from: Website / Organic Search, Direct, Social, Referral, or Unknown (was Website / SEO). Site referrer + landing page stored first-touch; lead_marketing gets channel + referrer; hot-lead Slack word fixed (Taylor 2026-12-06).');
 
 commit;

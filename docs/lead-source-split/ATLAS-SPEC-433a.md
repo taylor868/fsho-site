@@ -1,7 +1,6 @@
 # Atlas hand-over spec: split "Website / SEO" into real lead sources (db/433a)
 
-Status: PRE-BUILD. Nothing is merged, applied or deployed. Do not call /ship/check or /ship until Andrew has OK'd the site change
-and Taylor gives the go-ahead (guide rule 2). Prepared 2026-12-06 (America/New_York) by Stan for Taylor.
+Status: SHIPPED 2026-12-06 6:38 PM ET through Atlas (CRM PR #544, merge 870489b, 433a applied). SOP 12 + feature register: Atlas PR #22.
 
 ## Why
 Every fsho.co lead that is not a Google Ads click is filed as "Website / SEO". That hides what they really are:
@@ -53,4 +52,4 @@ leads, the consent history and Sarah's settings attached, and nothing in code or
 ## Checks before ship (Atlas /ship/check will look for these)
 - Free number, not applied, rolled-back run clean. Syntax already parses (pglast, all 26 statements incl. 3 plpgsql bodies); a real rolled-back run on Postgres has NOT been done (no local server): Atlas needs to do it.
 - Run `433a_dry_run.sql` before and after; the after-state must classify the same (31 In House PPC stay In House PPC).
-- The site PR (taylor868/fsho-site) must NOT go before Andrew OKs it. The CRM side alone changes nothing visible until the site and edge change ship (old leads and unchanged traffic stay Unknown/PPC), except the SEO row's new name and the hot alert word.
+- The site PR (taylor868/fsho-site #54) ships after the migration. The CRM side alone changes nothing visible until the site and edge change ship (old leads and unchanged traffic stay Unknown/PPC), except the SEO row's new name and the hot alert word.
