@@ -1041,7 +1041,7 @@ cta_label: "Page specific heading"
         self.assertNotIn('Brett C.', reviews)
         self.assertNotIn('Brett C.', faq)
         ohio = (out / 'sell-your-house-fast-in-ohio' / 'index.html').read_text(encoding='utf-8')
-        self.assertIn('Questions about selling? Read the FAQ.', ohio)
+        self.assertIn('Questions about selling in Ohio? Read the FAQ.', ohio)
         self.assertNotIn('Brett C.', ohio)
         # State pages carry only their own state FAQ (content/markets "local"), never the shared site FAQ.
         faq_blocks = [b for b in ld_blocks(ohio) if b.get('@type') == 'FAQPage']

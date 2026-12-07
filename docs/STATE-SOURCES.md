@@ -223,3 +223,49 @@ General process facts only: no prices, stats, reviews or claims about our own de
 
 - W.S. 26-23-302, 26-23-314, via Payotte, Attorney at closing: state by state (compiled Oct 14, 2026), https://payotte.com/usa/by-state/attorney-required-at-closing
 - W.S. 18-3-402, via Payotte, Real estate transfer tax by state (compiled Oct 14, 2026), https://payotte.com/usa/by-state/transfer-tax
+
+## FAQ rewrite sources (December 7, 2026)
+
+Per-state FAQ answers rewritten to remove shared boilerplate and add statute-level facts. Each entry lists the sources behind the new FAQ text for that state.
+
+### Idaho
+
+- Idaho Code 45-1506, https://legislature.idaho.gov/statutesrules/idstat/title45/t45ch15/sect45-1506/ (read Dec 7, 2026)
+- Idaho Code 15-3-1201, https://legislature.idaho.gov/statutesrules/idstat/Title15/T15CH3/SECT15-3-1201 ; Nolo, Probate Shortcuts in Idaho, https://www.nolo.com/legal-encyclopedia/idaho-probate-shortcuts-32018.html (read Dec 7, 2026)
+
+### Kansas
+
+- K.S.A. 60-2414, https://ksrevisor.gov/statutes/chapters/ch60/060_024_0014.html (read Dec 7, 2026)
+- K.S.A. 59-3501 and 59-3502, https://ksrevisor.gov/statutes/chapters/ch59/059_035_0001.html (read Dec 7, 2026)
+
+### Montana
+
+- MCA 71-1-315 (notice of trustee's sale: 120 days certified mail, posting, three weeks' publication), https://mca.legmt.gov/bills/mca/title_0710/chapter_0010/part_0030/section_0150/0710-0010-0030-0150.html (read Dec 7, 2026)
+
+### Oklahoma
+
+- 46 O.S. 43 and 46 O.S. 45 (power of sale; notice), https://www.oscn.net/applications/oscn/DeliverDocument.asp?CiteID=72063 and https://oksenate.gov/sites/default/files/2022-05/os46.pdf (read Dec 7, 2026)
+- 12 O.S. 760, 762 (appraisement), https://law.justia.com/codes/oklahoma/title-12/section-12-760/ ; OK Real Estate Law Compass, Foreclosing a mortgage, https://okrealestatelawcompass.com/field-guides/foreclosure-guide/ (read Dec 7, 2026)
+
+### Oregon
+
+- ORS 86.774, https://oregon.public.law/statutes/ors_86.774 and ORS chapter 86, https://www.oregonlegislature.gov/bills_laws/ors/ors086.html (read Dec 7, 2026)
+- ORS chapter 114 and Oregon Judicial Department, Simple Estate Affidavit instructions, https://www.courts.oregon.gov/forms/Documents/ProbateSimpleEstate.pdf (read Dec 7, 2026)
+
+### Rhode Island
+
+- R.I. Gen. Laws 34-27-4, https://webserver.rilegislature.gov/Statutes/TITLE34/34-27/34-27-4.htm and 34-27-9, https://webserver.rilegislature.gov/Statutes/TITLE34/34-27/34-27-9.htm (read Dec 7, 2026)
+
+### Utah
+
+- Utah Code 57-1-24, 57-1-25, https://le.utah.gov/xcode/Title57/Chapter1/57-1-S24.html and /57-1-S25.html (read Dec 7, 2026)
+- Utah Code 75-3-1201 and Utah Courts, Small Estates, https://www.utcourts.gov/en/self-help/case-categories/probate/small-estates.html (read Dec 7, 2026)
+
+### Wisconsin
+
+- Wis. Stat. 846.101 and 846.102, https://docs.legis.wisconsin.gov/statutes/statutes/846/102 (read Dec 7, 2026)
+- Wis. Stat. 867.03, https://law.justia.com/codes/wisconsin/chapter-867/section-867-03/ ; State Bar of Wisconsin transfer-by-affidavit instructions ($50,000 gross and under), https://www.wisbar.org/forPublic/INeedInformation/Documents/Transfer%20by%20Affidavit%20Instructions.pdf (read Dec 7, 2026)
+
+### Wyoming
+
+- Nolo, Wyoming Foreclosure Laws and Procedures (citing Wyo. Stat. 34-4-103, 34-4-104), https://www.nolo.com/legal-encyclopedia/wyoming-foreclosure-laws-and-procedures.html (read Dec 7, 2026)
