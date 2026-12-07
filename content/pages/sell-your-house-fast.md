@@ -1,6 +1,6 @@
 ---
-title: "Sell Your House Fast | Fair & Simple Home Offer"
-meta_description: "Selling your house fast can be a simple process, on a date you choose. No obligation to accept an offer. Call (910) 636-6669."
+title: "Sell My House Fast | Fair Cash Offer In 24 Hours"
+meta_description: "Sell my house fast: a fair cash offer in 24 hours, close on your timeline. As-is, no repairs or fees, we cover closing costs. Call (910) 636-6669."
 template: situation
 hero_headline: "Sell your house fast, on your timeline"
 hero_sub: "Want to sell my house fast? Get a fair cash offer in 24 hours and close on your timeline. Sell <span style=\"white-space:nowrap\">as-is,</span> with no repairs or fees."
@@ -8,15 +8,15 @@ personalize: true
 cta_label: "Want to see a simple path to sell?"
 noindex: false
 faq:
-  - q: "How fast can a sale happen?"
-    a: "You pick the closing date that works for you. If you need more time, say so."
+  - q: "How fast can you buy my house?"
+    a: "We send a fair cash offer within 24 hours, and you pick the closing date that works for you. If you need more time, say so."
   - q: "Does a faster sale mean I have to take a low number?"
     a: "Speed and price trade off. A cash offer is typically below full retail. If you have time, a market-sale option may net more, and it usually takes longer. We show you both, and you pick."
   - q: "I want to sell my house fast. What do I have to do to start?"
     a: "Tell us about the house on the form, or call or text <a href=\"tel:+19106366669\">(910) 636-6669</a>. There is no cost to ask and no obligation to sell. The longer version of the steps is on <a href=\"/how-it-works/\">how it works</a>."
   - q: "Are there fees or commissions?"
     a: "No. We don't charge commissions or fees, and we cover the closing costs."
-  - q: "Do I have to fix the house before I sell?"
+  - q: "Do I have to make repairs?"
     a: "No. We buy as-is: no repairs and no cleaning."
 ---
 <section class="wrap pad"><h2>A faster sale is a simpler process, not a countdown</h2><p>People look for a way to sell a house fast when they are done with showings, done waiting, or ready to move on a date they can plan. This page is for that. It is not a copy of the homepage, and it is not a timer.</p><p>You tell us about the house. We walk you through a no-obligation cash offer, or a market-sale option if that may net you more. You pick. If we are not the right fit, we say so.</p></section>

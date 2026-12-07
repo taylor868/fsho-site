@@ -46,6 +46,20 @@
         "q": "How does probate work for an Illinois house?",
         "a": "Illinois estates go through the circuit court in the county where the person lived, and Cook County has its own probate division. Many estates use independent administration, which lets the executor sell the house without asking the court to approve each step."
       }
+    ],
+    "process": [
+      [
+        "Who can close.",
+        "A title insurance company or registered title agent can hold escrow and close an Illinois sale (215 ILCS 155/16.1). An attorney is optional by law."
+      ],
+      [
+        "Stacked transfer taxes.",
+        "The state charges $0.50 per $500, Cook County $0.25 per $500, and Chicago $5.25 per $500: $3.75 usually paid by the buyer and $1.50 by the seller. Some suburbs add their own."
+      ],
+      [
+        "Transfer-on-death instruments.",
+        "Illinois lets an owner record one for real estate (755 ILCS 27)."
+      ]
     ]
   }
 }

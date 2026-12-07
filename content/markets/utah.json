@@ -46,6 +46,20 @@
         "q": "How does probate work in Utah?",
         "a": "Utah follows the Uniform Probate Code. Estates go through the district court, and many are handled through informal probate. Once a personal representative is appointed, they can usually sell the house. Many Utah families also hold homes in a trust, which can skip probate."
       }
+    ],
+    "process": [
+      [
+        "Escrow through title.",
+        "A title insurance agency with an escrow license handles the closing (Utah Code § 31A-23a-406)."
+      ],
+      [
+        "No transfer tax.",
+        "Recording a deed is a flat $40 per document (Utah Code § 17-71-407)."
+      ],
+      [
+        "Transfer-on-death deeds.",
+        "Utah has allowed them since 2018 (Utah Code §§ 75-6-401 to 75-6-417)."
+      ]
     ]
   }
 }

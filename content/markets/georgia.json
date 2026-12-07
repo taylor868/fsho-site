@@ -46,6 +46,16 @@
         "q": "Who handles the closing in Georgia?",
         "a": "In Georgia, real estate closings are handled by a closing attorney. The attorney checks the title, pays off any mortgage or liens from the sale, and records the deed. When you sell to us, we cover the closing costs."
       }
+    ],
+    "process": [
+      [
+        "Transfer tax.",
+        "Georgia charges $1 for the first $1,000 and 10 cents for each $100 after that, about 0.1%. The seller is liable by law, though contracts often shift it to the buyer."
+      ],
+      [
+        "Transfer-on-death deeds.",
+        "Georgia began allowing them on July 1, 2024 (O.C.G.A. §§ 44-17-1 to 44-17-7), and amended the law again in 2026."
+      ]
     ]
   }
 }

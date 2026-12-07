@@ -46,6 +46,20 @@
         "q": "Which court handles probate in Colorado?",
         "a": "Colorado probate is handled by the district court in each county, except in Denver, which has its own Denver Probate Court. Many estates use informal probate. Once a personal representative is appointed, they can usually sign to sell the house."
       }
+    ],
+    "process": [
+      [
+        "Title companies close.",
+        "Title insurance companies and agents provide Colorado closing services (C.R.S. 10-11-102(3.5)). Brokers must tell clients to get legal advice before signing standard forms."
+      ],
+      [
+        "A tiny state fee.",
+        "The state documentary fee is one cent per $100, about $40 on a $400,000 sale. Colorado's TABOR amendment bars new or higher transfer tax rates (Colo. Const. art. X, § 20(8)(a))."
+      ],
+      [
+        "Beneficiary deeds.",
+        "Colorado has allowed beneficiary deeds since 2004 (C.R.S. 15-15-401 and following)."
+      ]
     ]
   }
 }

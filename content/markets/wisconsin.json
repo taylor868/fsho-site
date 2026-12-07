@@ -46,6 +46,16 @@
         "q": "How does probate work in Wisconsin?",
         "a": "Wisconsin estates go through the circuit court in the county, and many use informal administration through the probate registrar. Smaller estates may qualify for a transfer by affidavit. Wisconsin also allows transfer-on-death designations for real estate."
       }
+    ],
+    "process": [
+      [
+        "Forms, not legal advice.",
+        "Wisconsin doesn't require a lawyer. Licensed agents fill in state-approved forms but can't advise on what a contract or deed legally means (Wis. Stat. § 452.40)."
+      ],
+      [
+        "Transfer fee.",
+        "$3 per $1,000 of value (Wis. Stat. § 77.22), owed by the seller unless the contract says otherwise."
+      ]
     ]
   }
 }

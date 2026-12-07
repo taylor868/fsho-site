@@ -46,6 +46,16 @@
         "q": "How does probate work in Wyoming?",
         "a": "Wyoming probate runs through the district court in the county. Smaller estates may use a simpler affidavit or summary process. Wyoming also allows transfer-on-death deeds, which pass a house without probate."
       }
+    ],
+    "process": [
+      [
+        "Title agents close.",
+        "A licensed title insurer or title agent can handle escrow, settlement and closing (W.S. 26-23-314)."
+      ],
+      [
+        "No transfer tax.",
+        "Recording costs $12 for the first page and $3 for each page after (W.S. 18-3-402)."
+      ]
     ]
   }
 }

@@ -46,6 +46,20 @@
         "q": "Which court handles probate in Tennessee?",
         "a": "It depends on the county. Tennessee probate may be handled by a chancery court, a circuit court, or a separate probate court, as in Shelby County. The court appoints a personal representative, who can then sell the house."
       }
+    ],
+    "process": [
+      [
+        "No lawyer requirement.",
+        "No Tennessee statute or court rule requires an attorney at closing (Att'y Gen. Op. 07-88)."
+      ],
+      [
+        "Recordation tax.",
+        "$0.37 per $100 of the price. The Department of Revenue's manual puts it on the buyer named on the deed."
+      ],
+      [
+        "No transfer-on-death deed.",
+        "A 2026 bill stalled in the Senate Judiciary Committee."
+      ]
     ]
   }
 }

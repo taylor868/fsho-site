@@ -46,6 +46,20 @@
         "q": "Where does probate start in Delaware?",
         "a": "In Delaware, an estate is opened with the Register of Wills in the county where the person lived: New Castle, Kent, or Sussex. Once someone is appointed to handle the estate, they can usually sell the house. Disputes go to the Court of Chancery."
       }
+    ],
+    "process": [
+      [
+        "Attorney-run closings.",
+        "The Delaware Supreme Court requires a Delaware-licensed attorney to conduct the closing and review the title papers (In re Mid-Atlantic Settlement Services, 2000)."
+      ],
+      [
+        "Total transfer tax.",
+        "Most Delaware sales carry 4%: a 2.5% state share plus up to 1.5% local, set by the county or town."
+      ],
+      [
+        "Transfer-on-death deeds.",
+        "Delaware adopted the uniform transfer-on-death deed act in December 2025 (Del. Code tit. 25, ch. 2)."
+      ]
     ]
   }
 }

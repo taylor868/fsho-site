@@ -46,6 +46,16 @@
         "q": "How does probate work in Oklahoma?",
         "a": "Oklahoma probate runs through the district court in the county. The sale of a house from an estate may need the court's approval, unless the estate qualifies for a simpler process. Oklahoma also allows transfer-on-death deeds, which skip probate."
       }
+    ],
+    "process": [
+      [
+        "Abstracts and attorneys.",
+        "Sales close through a title closing company, but no title policy can issue until an Oklahoma attorney examines the abstract of title (36 O.S. § 5001)."
+      ],
+      [
+        "Documentary stamp tax.",
+        "$0.75 per $500 of the price, or $1.50 per $1,000."
+      ]
     ]
   }
 }

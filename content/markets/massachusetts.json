@@ -46,6 +46,20 @@
         "q": "What is a Title 5 septic inspection in Massachusetts?",
         "a": "If the house has a septic system, Massachusetts' Title 5 rules usually require an inspection before the sale. A failed system can stall a regular sale to a buyer who needs a mortgage. We buy as-is, so a failed or aging septic system doesn't rule your house out."
       }
+    ],
+    "process": [
+      [
+        "Lawyers at the closing.",
+        "Only members of the Massachusetts bar may practice law (M.G.L. c. 221, § 46A), and the state's high court has held that an attorney must take part in a residential conveyance (Real Estate Bar Ass'n v. NREIS, 2011)."
+      ],
+      [
+        "Deeds excise.",
+        "$2.28 per $500, or $4.56 per $1,000, outside Barnstable County, and $3.24 per $500 on Cape Cod. The person signing the deed, the seller, pays it."
+      ],
+      [
+        "No transfer-on-death deed.",
+        "Massachusetts has not enacted one."
+      ]
     ]
   }
 }

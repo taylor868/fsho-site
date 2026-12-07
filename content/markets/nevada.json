@@ -46,6 +46,20 @@
         "q": "How does probate work in Nevada?",
         "a": "Nevada probate runs through the district court in the county, like the Eighth Judicial District Court in Clark County. Smaller estates may qualify for a summary administration or a set-aside. Once someone has letters from the court, they can sell the house."
       }
+    ],
+    "process": [
+      [
+        "Escrow agencies.",
+        "Nevada sales close through escrow, and anyone running escrows for pay must be licensed (NRS 645A.015). Escrow staff can't give legal advice."
+      ],
+      [
+        "Transfer tax by county.",
+        "The base rate is $1.95 per $500. Washoe and Churchill counties charge $2.05, and Clark County $2.55. It is often split, but the contract decides."
+      ],
+      [
+        "Deeds upon death.",
+        "Nevada allows an owner to record one (NRS 111.655 to 111.699)."
+      ]
     ]
   }
 }

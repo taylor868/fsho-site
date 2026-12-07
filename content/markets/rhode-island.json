@@ -46,6 +46,20 @@
         "q": "Where does probate happen in Rhode Island?",
         "a": "Rhode Island is different from most states: each city and town runs its own probate court. You open the estate in the probate court where the person lived. Once an executor or administrator is appointed, they can sell the house, sometimes with the court's permission."
       }
+    ],
+    "process": [
+      [
+        "Title agents close.",
+        "Rhode Island's Title Insurers Act describes title agents handling escrows, settlements and closings (R.I. Gen. Laws § 27-2.6-3). No statute makes an attorney mandatory."
+      ],
+      [
+        "Conveyance tax.",
+        "It rose to $3.75 per $500 on Oct. 1, 2025. Homes add another $3.75 per $500 on the part of the price above $824,000 in 2026, a threshold now indexed to inflation."
+      ],
+      [
+        "No transfer-on-death deed.",
+        "Rhode Island has not enacted one."
+      ]
     ]
   }
 }

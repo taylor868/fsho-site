@@ -46,6 +46,20 @@
         "q": "How does probate work in Maryland?",
         "a": "In Maryland, an estate is opened with the Register of Wills in the county, and contested matters go to the Orphans' Court. In Harford and Montgomery counties, the circuit court handles those cases. Once a personal representative is appointed, they can sell the house."
       }
+    ],
+    "process": [
+      [
+        "Title company settlements.",
+        "A licensed title producer usually conducts a Maryland settlement. A deed can't be recorded unless it certifies a Maryland attorney or a party to the deed prepared it (Real Prop. § 3-104(f))."
+      ],
+      [
+        "State and county taxes.",
+        "The state transfer tax is 0.5%, then each county adds transfer and recordation taxes; Baltimore City is 1.5% plus $5 per $500. If the contract is silent, buyer and seller split them."
+      ],
+      [
+        "Transfer-on-death deeds.",
+        "Maryland's new law took effect October 1, 2026 (Real Prop. §§ 14-1001 to 14-1014)."
+      ]
     ]
   }
 }

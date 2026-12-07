@@ -1,6 +1,6 @@
 ---
-title: "Sell Your House Fast for Cash | Fair & Simple Home Offer"
-meta_description: "Get a fair, no-obligation cash offer for your house. Sell as-is, no fees or commissions, close on your timeline. Call (910) 636-6669."
+title: "Sell My House Fast for Cash | Fair & Simple Home Offer"
+meta_description: "Sell my house fast for cash: a fair, no-obligation offer in 24 hours. As-is, no fees or commissions, close on your timeline. Call (910) 636-6669."
 template: home
 slug: ""
 hero_headline: "Sell your house fast, for a fair cash offer, on your timeline."
@@ -9,7 +9,7 @@ personalize: true
 cta_label: "Ready to see your options?"
 noindex: false
 faq:
-  - q: "How fast can you close?"
+  - q: "How fast can you buy my house?"
     a: "You pick the closing date. We send a fair cash offer within 24 hours of hearing about the house, and we close on your timeline. If you need more time, just say so."
   - q: "How does your cash offer work?"
     a: "Tell us about the house on the form, or call or text <a href=\"tel:+19106366669\">(910) 636-6669</a>. Someone from our acquisition team usually calls within 1–3 minutes. Your offer comes in writing within 24 hours, shows what is paid from your proceeds, and stays open for 3 days."

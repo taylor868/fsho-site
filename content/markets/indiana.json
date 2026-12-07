@@ -46,6 +46,16 @@
         "q": "How does probate work for an Indiana house?",
         "a": "Indiana estates go through the circuit or superior court in the county where the person lived. Many are handled as unsupervised estates, which lets the personal representative sell the house with less court involvement. Some houses pass outside probate through a transfer on death deed."
       }
+    ],
+    "process": [
+      [
+        "Deed preparer's name.",
+        "No attorney is required, but every recorded Indiana deed must name the person who prepared it (IC 36-2-11-15)."
+      ],
+      [
+        "No transfer tax.",
+        "Indiana has none. Counties charge flat fees instead; Marion County lists a $10 transfer fee, a $20 sales disclosure fee and a $35 recording fee."
+      ]
     ]
   }
 }

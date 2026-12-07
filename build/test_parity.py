@@ -53,10 +53,12 @@ def g_text(pf):
 AD_LANDINGS = (
     {
         'slug': 'sell-your-house-as-is',
-        'h1': 'Selling a house as is',
-        'title': 'Sell Your House As-Is | Fair & Simple Home Offer',
-        'meta': 'Sell your house as-is, in its current condition. No repairs or cleaning to ask for a no-obligation offer. Call (910) 636-6669.',
-        'only': 'What as-is does not promise',
+        # Andrew, Dec 7: keyword headings ("Sell My House As Is", "As Is Home Buyers", "Companies That Buy Houses In Any Condition").
+        'h1': 'Sell My House As Is: Fair Cash Offer In 24 Hours',
+        'title': 'Sell My House As Is | As Is Home Buyers, Cash Offer',
+        'meta': 'Sell my house as is to as is home buyers who buy houses in any condition. Fair cash offer in 24 hours, no repairs or fees. Call (910) 636-6669.',
+        'only': 'in any condition: what as-is does not promise',
+        'max_faq': 7,
     },
     {
         'slug': 'companies-that-buy-houses',
@@ -68,8 +70,8 @@ AD_LANDINGS = (
     {
         'slug': 'sell-your-house-fast',
         'h1': 'Sell your house fast, on your timeline',
-        'title': 'Sell Your House Fast | Fair & Simple Home Offer',
-        'meta': 'Selling your house fast can be a simple process, on a date you choose. No obligation to accept an offer. Call (910) 636-6669.',
+        'title': 'Sell My House Fast | Fair Cash Offer In 24 Hours',
+        'meta': 'Sell my house fast: a fair cash offer in 24 hours, close on your timeline. As-is, no repairs or fees, we cover closing costs. Call (910) 636-6669.',
         'only': 'not a copy of the homepage',
     },
     {
@@ -89,11 +91,12 @@ AD_LANDINGS = (
     {
         # Inherited ad group (Andrew, Nov 2026): keyword-matched H1 + title.
         'slug': 'selling-an-inherited-house',
-        'h1': 'Sell Your Inherited House As-Is',
-        'title': 'Sell Your Inherited House As-Is | Fair & Simple Home Offer',
-        'meta': 'Sell your inherited house as-is for a fair cash offer. No repairs, no cleanout, no fees. Probate or co-heir questions? Call (910) 636-6669.',
+        # Andrew, Dec 7: "Sell My Inherited House", "Sell Inherited Property", "Sell Inherited Home" across H1 and subheads.
+        'h1': 'Sell My Inherited House As-Is',
+        'title': 'Sell My Inherited House | Sell Inherited Home As-Is',
+        'meta': 'Sell my inherited house as-is: a fair cash offer in 24 hours to sell inherited property with no repairs, no cleanout, no fees. Call (910) 636-6669.',
         'only': 'Selling an inherited home with siblings or co-heirs',
-        'max_faq': 7,
+        'max_faq': 9,
     },
     {
         'slug': 'selling-a-house-in-probate',
@@ -113,10 +116,11 @@ AD_LANDINGS = (
         # Cash Offer ad group. Headline is the approved keyword copy (Andrew, Nov 28). Title carries
         # "sell my house for cash" once in plain words (Andrew, Dec 1).
         'slug': 'sell-your-house-for-cash',
-        'h1': 'Sell Your House For Cash, Fair Offer In 24 Hours',
+        # Andrew, Dec 7: H1 starts with the keyword "Sell My House For Cash".
+        'h1': 'Sell My House For Cash: Fair Offer In 24 Hours',
         'title': 'Sell My House For Cash? Fair Offer In 24 Hours',
-        'meta': 'Sell your house for cash and get a fair offer in 24 hours. We buy as-is with no repairs or fees, and you close on your timeline. Call (910) 636-6669.',
-        'only': "We'll beat any cash offer by $2k",
+        'meta': 'Sell my house for cash: get a fair offer in 24 hours. We buy as-is with no repairs or fees, cover closing costs, and you close on your timeline.',
+        'only': 'Want to sell my house for cash?',
         'max_faq': 6,
     },
 )
@@ -475,6 +479,8 @@ draft: false
             {'file': 'video-veteran-480.webp', 'alt': 'Seller video thumbnail: a Veteran tells how we helped him sell his home', 'width': 480, 'height': 270},
             {'file': 'video-veteran-960.webp', 'alt': 'Seller video thumbnail: a Veteran tells how we helped him sell his home', 'width': 960, 'height': 540},
             {'file': 'sarah-next-steps-poster-v2.webp', 'alt': "Sarah, Fair and Simple Home Offer's AI assistant: thanks for reaching out", 'width': 1280, 'height': 720},
+            {'file': 'kalyn-headshot-768.webp', 'alt': 'Kalyn, smiling, in a gray sweater and a navy floral head wrap', 'width': 768, 'height': 960},
+            {'file': 'kalyn-headshot-400.webp', 'alt': 'Kalyn, smiling, in a gray sweater and a navy floral head wrap', 'width': 400, 'height': 500},
         ])
         self.assertEqual((width, height), (320, 122))
 
@@ -601,7 +607,7 @@ faq:
         self.assertIn('a licensed real estate partner in your market lists the house', faq)
         self.assertNotIn('who lists the house', faq)
         fast = (out / 'sell-your-house-fast' / 'index.html').read_text(encoding='utf-8')
-        self.assertIn('You pick the closing date that works for you. If you need more time, say so.', fast)
+        self.assertIn('We send a fair cash offer within 24 hours, and you pick the closing date that works for you. If you need more time, say so.', fast)
         self.assertIn('You pick the closing date. If you need a later date, say so.', fast)
         self.assertTrue(any(b.get('@type') == 'FAQPage' for b in ld_blocks(fast)))
 
@@ -649,7 +655,7 @@ faq:
         # Default page with no og_image uses summary and the title, still escaped.
         home = (Path(gen.OUT) / 'index.html').read_text(encoding='utf-8')
         self.assertIn('twitter:card" content="summary"', home)
-        self.assertIn('og:title" content="Sell Your House Fast for Cash | Fair and Simple Home Offer"', home)
+        self.assertIn('og:title" content="Sell My House Fast for Cash | Fair and Simple Home Offer"', home)
         self.assertIn('og:site_name" content="Fair and Simple Home Offer"', home)
         self.assertIn('"name":"Fair and Simple Home Offer"', home)
         self.assertNotIn('property="og:image"', home)
@@ -1085,13 +1091,19 @@ cta_label: "Page specific heading"
         def team_only_koa(about):
             self.assertEqual(about.count('id="team"'), 1)
             team = about.split('<div id="team">', 1)[1].split('</figure></section></div>', 1)[0]
-            self.assertEqual(team.count('<section '), 1)
+            self.assertEqual(team.count('<section '), 2)
             self.assertIn('<h2>Meet Koa</h2><p class="tm-role">Head of Acquisitions</p>', team)
             for para in koa:
                 self.assertIn(f'<p>{para}</p>', team)
             self.assertIn('<img src="/koa-family-768.webp" srcset="/koa-family-400.webp 400w, /koa-family-768.webp 768w"', team)
             self.assertIn('width="768" height="960" alt="Koa with his wife and their three children" loading="lazy" decoding="async"', team)
-            for n in ('Taylor', 'Jordan', 'Connor', 'Kalyn'):
+            # Kalyn (Dec 7): her own bio word for word and her headshot, right after Koa. Taylor, Jordan, Connor and Sarah stay pending.
+            self.assertIn('<h2>Meet Kalyn</h2>', team)
+            self.assertIn('<p>With 10 years of experience in real estate, Kalyn has worked across residential, commercial, and investment real estate', team)
+            self.assertIn('<img src="/kalyn-headshot-768.webp" srcset="/kalyn-headshot-400.webp 400w, /kalyn-headshot-768.webp 768w"', team)
+            self.assertLess(team.index('Meet Koa'), team.index('Meet Kalyn'))
+            self.assertNotIn('Kaylin', about)
+            for n in ('Taylor', 'Jordan', 'Connor', 'Sarah'):
                 self.assertNotIn(n, team)
             self.assertNotIn('Needed from Andrew', about)
             self.assertNotIn('tm-ini', about)
@@ -1782,8 +1794,11 @@ faq:
         head = doc.split('</head>', 1)[0]
         main = doc.split('<main>', 1)[1].split('</main>', 1)[0]
         hero, below = main.split('</section>', 1)
-        self.assertIn('<title>Sell Your Inherited House As-Is | Fair and Simple Home Offer</title>', head)
-        self.assertIn('<h1>Sell Your Inherited House As-Is</h1>', hero)
+        self.assertIn('<title>Sell My Inherited House | Sell Inherited Home As-Is</title>', head)
+        self.assertIn('<h1>Sell My Inherited House As-Is</h1>', hero)
+        # Andrew, Dec 7: the $2,000 line sits near the top (hero lede), not in the title or meta.
+        self.assertIn('We beat any cash offer by $2,000.', hero)
+        self.assertNotIn('$2,000', head.split('<title>', 1)[1].split('<link rel="icon"', 1)[0])
         self.assertIn('No repairs · No cleanout · No fees', hero)
         # Same address-first public form, in the hero (right under the headline), not below.
         self.assertIn('<div id="ts-app" data-public="1"><form id="ts-form" action="#" method="post">', hero)
@@ -1792,7 +1807,8 @@ faq:
         page = (self.root / 'content' / 'pages' / 'selling-an-inherited-house.md').read_text(encoding='utf-8')
         self.assertNotIn('personalize: true', page)
         low = re.sub(r'<[^>]+>', ' ', below).lower()
-        for kw in ('sell my inherited house', 'sell inherited property', 'selling an inherited home', 'sell an inherited house'):
+        self.assertIn('sell my inherited house', re.sub(r'<[^>]+>', ' ', hero).lower())
+        for kw in ('sell inherited property', 'sell inherited home', 'selling an inherited home', 'sell an inherited house'):
             self.assertIn(kw, low, kw)
         first_p = re.search(r'<p>(.*?)</p>', below, re.S).group(1).lower()
         self.assertIn('sell inherited property', first_p)
@@ -1877,20 +1893,25 @@ faq:
             main_only = page.split('<main>', 1)[1].split('</main>', 1)[0]
             self.assertEqual(main_only.count(g_text(pf).split('</b> ', 1)[1]), 1, slug)
             self.assertEqual(main_only.count(gen.esc(pf['review']['quote'])), 1, slug)
-            self.assertNotIn("We'll beat any cash offer by $2k", hero, slug)
             self.assertNotIn('$2k', hero, slug)
-            self.assertNotIn('$2,000', hero, slug)
+            # Andrew, Dec 7: on the cash page the $2,000 line sits near the top, in the lede (never the H1 or trust line).
+            if slug == 'sell-your-house-for-cash':
+                self.assertIn('We beat any cash offer by $2,000.', hero.split('<p class="lede">', 1)[1].split('</p>', 1)[0], slug)
+                self.assertNotIn('$2,000', hero.split('<p class="lede">', 1)[0], slug)
+            else:
+                self.assertNotIn('$2,000', hero, slug)
             self.assertNotIn('7–14 days', page, slug)
             self.assertNotIn('7-14 days', page, slug)
         cash = (out / 'sell-your-house-for-cash' / 'index.html').read_text(encoding='utf-8')
         hero = cash.split('<section class="hero', 1)[1].split('</section>', 1)[0]
         lede = cash.split('<p class="lede">', 1)[1].split('</p>', 1)[0].lower()
         # Andrew, Dec 1: exact first sentence, and "sell my house for cash" once each in title and first body H2.
-        self.assertEqual(re.sub(r'<[^>]+>', '', lede), 'want to sell my house for cash? get a fair cash offer in 24 hours, as-is, with no repairs and no fees.')
+        self.assertEqual(re.sub(r'<[^>]+>', '', lede), 'want to sell my house for cash? get a fair cash offer in 24 hours, as-is, with no repairs and no fees. we beat any cash offer by $2,000.')
         self.assertEqual(re.search(r'<title>(.*?)</title>', cash).group(1).lower().count('sell my house for cash'), 1)
         body_h2 = re.search(r'<h2[^>]*>(.*?)</h2>', cash.split('<main>', 1)[1].split('</section>', 1)[1]).group(1)
         self.assertEqual(body_h2.lower().count('sell my house for cash'), 1)
-        self.assertNotIn('sell my house for cash', hero.split('<p class="lede">', 1)[0].lower())
+        # Andrew, Dec 7 (replaces the Dec 1 keep-it-out-of-the-H1 rule): the H1 starts with the keyword.
+        self.assertTrue(re.search(r'<h1>(.*?)</h1>', hero).group(1).startswith('Sell My House For Cash'))
         fast = (out / 'sell-your-house-fast' / 'index.html').read_text(encoding='utf-8')
         fast_lede = re.sub(r'<[^>]+>', '', fast.split('<p class="lede">', 1)[1].split('</p>', 1)[0])
         self.assertTrue(fast_lede.startswith('Want to sell my house fast? Get a fair cash offer in 24 hours and close on your timeline.'), fast_lede)
@@ -1903,9 +1924,9 @@ faq:
             self.assertNotIn('7-14 days', doc)
         # Andrew, Nov 28: restore the $2k claim in Why Sell + FAQ (and FAQPage schema) so the page matches the ads.
         # Keep it out of H1, title, meta, and the form trust line.
-        self.assertIn("<li>We'll beat any cash offer by $2k</li>", cash)
+        self.assertIn("<li>We beat any cash offer by $2,000</li>", cash)
         self.assertIn('What if I already have another cash offer?', cash)
-        self.assertIn("We'll beat any cash offer by $2k.", cash)
+        self.assertIn("We beat any cash offer by $2,000.", cash)
         title = re.search(r'<title>(.*?)</title>', cash).group(1)
         meta = re.search(r'name="description" content="([^"]*)"', cash).group(1)
         self.assertNotIn('$2k', title)
@@ -1914,7 +1935,7 @@ faq:
         self.assertNotIn('$2,000', meta)
         faq_ld = next(b for b in ld_blocks(cash) if b.get('@type') == 'FAQPage')
         qa = {e['name']: e['acceptedAnswer']['text'] for e in faq_ld['mainEntity']}
-        self.assertEqual(qa['What if I already have another cash offer?'], "We'll beat any cash offer by $2k.")
+        self.assertEqual(qa['What if I already have another cash offer?'], "We beat any cash offer by $2,000.")
         # Other pages keep the original synchronous loaders and the clickcease preconnect.
         home = (out / 'index.html').read_text(encoding='utf-8').split('</head>', 1)[0]
         self.assertNotIn('__fshoLate', home)

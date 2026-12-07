@@ -46,6 +46,20 @@
         "q": "Which court handles estates in Mississippi?",
         "a": "In Mississippi, estates and heirship cases go through the chancery court in the county. The chancellor can appoint an executor or administrator and approve a sale of the house when that's needed. A Mississippi attorney can guide the family through it."
       }
+    ],
+    "process": [
+      [
+        "Attorney-prepared deeds.",
+        "Writing a deed for a fee is law practice in Mississippi (Miss. Code § 73-3-55), so a licensed attorney prepares it, and title companies certify title through an attorney agent."
+      ],
+      [
+        "No transfer tax.",
+        "Mississippi has none. The chancery clerk charges a recording fee of $25 for the first five pages."
+      ],
+      [
+        "Transfer-on-death deeds.",
+        "Allowed since July 1, 2020 (Miss. Code §§ 91-27-1 to 91-27-37)."
+      ]
     ]
   }
 }

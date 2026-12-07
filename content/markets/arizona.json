@@ -46,6 +46,20 @@
         "q": "How does probate work for an Arizona house?",
         "a": "Arizona probate runs through the superior court in the county where the person lived. Many estates use informal probate, which is usually simpler than a formal court case. Once a personal representative is appointed, they can generally sign to sell the house. A probate attorney can tell you which path fits."
       }
+    ],
+    "process": [
+      [
+        "Escrow closes the sale.",
+        "Arizona sales close through a licensed escrow agent (A.R.S. § 6-813), usually an escrow or title company. No attorney is required."
+      ],
+      [
+        "No transfer tax.",
+        "The county recorder collects a $2 fee per deed (A.R.S. § 11-1132), and the state constitution bars any new tax on selling real property (art. IX, § 24)."
+      ],
+      [
+        "Beneficiary deeds.",
+        "Arizona has allowed beneficiary deeds since 2001 (A.R.S. § 33-405). If the owner recorded one, the named beneficiary can take title without probate and then sell."
+      ]
     ]
   }
 }

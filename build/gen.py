@@ -1065,7 +1065,7 @@ def check_videos(site, pages, markets, E, W):
         if yt_on(v):
             need = []
             if any(k in (pg.get('videos') or []) for pg in P.values()):
-                need += [f'yt-{vid}-640.webp', f'yt-{vid}-960.webp'] if v['kind'] == 'long' else [f'yt-{vid}-360.webp']
+                need += [f'yt-{vid}-640.webp', f'yt-{vid}-720.webp', f'yt-{vid}-960.webp'] if v['kind'] == 'long' else [f'yt-{vid}-360.webp']
             if any(k in g for g in G.values()) or any(k in (pg.get('grid') or []) for pg in P.values()): need.append(f'yt-{vid}-4x3.webp')
             for n in need:
                 if not os.path.isfile(os.path.join(C, 'media', n)): E.append(f'{src}: {k} needs content/media/{n} (run python3 build/yt_thumbs.py)')
@@ -1670,6 +1670,14 @@ def build(site, pages, markets, redirects, live):
             badges, below = badges + review_below(top=True), ''
         return f'<section class="{cls}" id="offer"><div class="wrap hg"><div><p class="eyebrow">{eyebrow or S["hero_eyebrow"]}</p><h1>{h}</h1><p class="lede">{sub}</p>{hero_slots(personalize) if intake else ""}{badges}</div>{panel}{below}</div></section>'
     sits = '<div class="grid3">' + ''.join(f'<div class="card"><div class="ic">{x["icon"]}</div><h3>{x["title"]}</h3><p>{x["text"]}</p></div>' for x in S['situations']) + '</div>'
+    # State pages (Dec 7, 2026): one row of situation links instead of the shared 6-card grid, so each state page's
+    # own local section carries the copy (lower cross-page overlap) and the situation pages get inbound links.
+    SIT_LINKS = ('<style data-head>.sitl{display:flex;flex-wrap:wrap;justify-content:center;gap:10px;list-style:none;padding:0;margin:18px auto 0;max-width:900px}'
+                 '.sitl a{display:inline-block;padding:10px 16px;border:2px solid var(--n);border-radius:999px;font-weight:700;text-decoration:none;color:var(--n)}'
+                 '.sitl a:hover,.sitl a:focus-visible{background:var(--n);color:#fff}</style><ul class="sitl">'
+                 + ''.join(f'<li><a href="{h}">{t}</a></li>' for t, h in (('Inherited house', '/selling-an-inherited-house/'), ('Probate', '/selling-a-house-in-probate/'),
+                     ('Facing foreclosure', '/stop-foreclosure/'), ('Tenants in place', '/selling-a-house-with-tenants/'), ('Divorce', '/selling-a-house-in-divorce/'),
+                     ('Needs repairs: sell as-is', '/sell-your-house-as-is/'), ('Need to sell fast', '/sell-your-house-fast/'))) + '</ul>')
     steps = '<div class="grid3 steps">' + ''.join(f'<div class="card"><b>{x["n"]}</b><h3>{x["title"]}</h3><p>{x["text"]}</p></div>' for x in S['steps']) + '</div>'
     cp = S['comparison']
     comp = ('<div class="tbl" tabindex="0" role="region" aria-label="Comparison table: cash offer, market sale, and traditional listing. Scroll sideways to see every column."><table><thead><tr><th></th>' + ''.join(f'<th{" class=\"us\"" if i == 0 else ""}>{h}</th>' for i, h in enumerate(cp['headers'])) + '</tr></thead><tbody>\n'
@@ -1682,7 +1690,7 @@ def build(site, pages, markets, redirects, live):
     def yt_button(v, tile=False):
         vid, t = v['id'], esc(v['display_title'])
         if tile: img = f'<img loading="lazy" decoding="async" src="/yt-{vid}-4x3.webp" alt="{esc(v["alt"])}" width="480" height="360">'
-        elif v['kind'] == 'long': img = (f'<img loading="lazy" decoding="async" src="/yt-{vid}-640.webp" srcset="/yt-{vid}-640.webp 640w, /yt-{vid}-960.webp 960w" '
+        elif v['kind'] == 'long': img = (f'<img loading="lazy" decoding="async" src="/yt-{vid}-640.webp" srcset="/yt-{vid}-640.webp 640w, /yt-{vid}-720.webp 720w, /yt-{vid}-960.webp 960w" '
                                          f'sizes="(max-width:760px) 92vw, 720px" alt="{esc(v["alt"])}" width="640" height="360">')
         else: img = f'<img loading="lazy" decoding="async" src="/yt-{vid}-360.webp" alt="{esc(v["alt"])}" width="360" height="640">'
         return (f'<button type="button" class="vid" data-yt="{vid}" data-title="{t}" aria-label="Play video: {t} ({mmss(v["duration_s"])})">{img}'
@@ -1952,9 +1960,10 @@ def build(site, pages, markets, redirects, live):
             loc_html = ('<style data-head>.sit-list{padding-left:1.2em}.sit-list li{margin:0 0 .6em}</style>' + f'<section class="wrap pad" id="state-notes"><div style="max-width:860px;margin:0 auto"><h2>Selling a house in {s}: what to know</h2>'
                         + ''.join(f'<p>{x}</p>' for x in loc['market'])
                         + (f'<h3>Common situations for {s} sellers</h3><ul class="sit-list">' + ''.join(f'<li><strong>{a}</strong> {b}</li>' for a, b in loc['situations']) + '</ul>' if loc.get('situations') else '')
+                        + (f'<h3>How a sale closes in {s}</h3><ul class="sit-list">' + ''.join(f'<li><strong>{a}</strong> {b}</li>' for a, b in loc['process']) + '</ul>' if loc.get('process') else '')
                         + (f'<h3>{s} seller questions</h3>' + faqh(loc_faq) if loc_faq else '')
                         + '<p class="fine">General information about selling in ' + s + ', not legal advice. Laws and timelines change, so check with a local attorney about your situation.</p></div></section>')
-        body = (hero(m['headline'], m['hero_sub'], intake=True, bias=state_bias(m['state'])) + f'<section class="wrap pad"><div class="qual">{S["qualifier"]}</div><h2 class="c">Common reasons {s} homeowners call us</h2>{sits}{cities_txt}{city_links_html}</section>'
+        body = (hero(m['headline'], m['hero_sub'], intake=True, bias=state_bias(m['state'])) + f'<section class="wrap pad"><div class="qual">{S["qualifier"]}</div><h2 class="c">Common reasons {s} homeowners call us</h2>{SIT_LINKS}{cities_txt}{city_links_html}</section>'
                 + f'<section class="alt"><div class="wrap pad"><h2 class="c">How it works in {s}</h2>{steps}<p class="c"><a href="/faq/">Questions about selling? Read the FAQ.</a></p><p class="c">Weighing a cash sale? See how to <a href="/sell-your-house-for-cash/">sell your house for cash</a> in {s}, or what to look for in <a href="/companies-that-buy-houses/">companies that buy houses</a>.</p></div></section>'
                 + loc_html
                 + yt_page(m['slug'], path)

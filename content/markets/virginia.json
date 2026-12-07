@@ -46,6 +46,20 @@
         "q": "How does probate work in Virginia?",
         "a": "In Virginia, an executor or administrator qualifies before the clerk of the circuit court in the county or city where the person lived. Once qualified, they can usually sell the house, though some sales need the heirs' consent or a court order."
       }
+    ],
+    "process": [
+      [
+        "Settlement agents.",
+        "The settlement agent can be a Virginia attorney, a title insurer or agent, a licensed broker, or a bank or its affiliate (Va. Code § 55.1-1003)."
+      ],
+      [
+        "Grantor tax and regional fees.",
+        "The seller pays a grantor tax of $0.50 per $500. In Northern Virginia, sellers also pay two regional fees of $0.10 per $100 each."
+      ],
+      [
+        "Transfer-on-death deeds.",
+        "Virginia has allowed them since July 1, 2013 (Va. Code § 64.2-621 and following)."
+      ]
     ]
   }
 }

@@ -46,6 +46,16 @@
         "q": "How does probate work for an Ohio house?",
         "a": "Ohio has a probate court in each county. The court appoints an executor or administrator, who can then sell the house, sometimes with the court's approval. Ohio also allows a transfer-on-death designation affidavit, which passes a house without probate."
       }
+    ],
+    "process": [
+      [
+        "Deeds are legal work.",
+        "Ohio doesn't require an attorney at closing, but the Ohio Supreme Court treats drafting a deed for someone else as practicing law (Ohio State Bar Ass'n v. Dalton, 2010)."
+      ],
+      [
+        "Conveyance fee.",
+        "Every county charges a mandatory $1 per $1,000 and may add up to $3 more. Franklin County's total is $3 per $1,000, or $1 if the seller gets the homestead exemption."
+      ]
     ]
   }
 }

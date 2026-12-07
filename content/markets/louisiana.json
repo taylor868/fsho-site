@@ -46,6 +46,20 @@
         "q": "Can I sell a Louisiana house with flood damage?",
         "a": "Yes. Flooding from storms and heavy rain hits much of Louisiana. We buy as-is, including houses with water damage, and you don't have to make repairs first. If there's an open insurance or FEMA claim, mention it early."
       }
+    ],
+    "process": [
+      [
+        "Act of sale before a notary.",
+        "A Louisiana home sale is normally passed as an act of sale before a notary and two witnesses (Civil Code arts. 1833, 2440). A Louisiana attorney drafts the act and certifies title."
+      ],
+      [
+        "Local fees, not a state tax.",
+        "Louisiana has no state transfer tax. New Orleans charges a flat fee of about $300 to $325 on the sale of a single-family home or double."
+      ],
+      [
+        "No transfer-on-death deed.",
+        "Louisiana has not adopted the uniform act."
+      ]
     ]
   }
 }

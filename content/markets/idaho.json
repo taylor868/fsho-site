@@ -46,6 +46,20 @@
         "q": "How does probate work in Idaho?",
         "a": "Idaho follows the Uniform Probate Code. Estates go through the magistrate division of the district court, and many use informal probate. Once a personal representative is appointed, they can usually sell the house without a separate court hearing."
       }
+    ],
+    "process": [
+      [
+        "Title companies close.",
+        "Escrow and closing work sits inside the licensed title business in Idaho (Idaho Code 41-2704); no attorney is required."
+      ],
+      [
+        "No transfer tax.",
+        "Idaho charges only flat recording fees. Ada County lists $15 per deed."
+      ],
+      [
+        "No transfer-on-death deed.",
+        "Idaho has not adopted one, so heirs generally need probate or a trust to pass the house."
+      ]
     ]
   }
 }

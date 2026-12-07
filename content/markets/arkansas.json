@@ -46,6 +46,20 @@
         "q": "Who handles probate for an Arkansas house?",
         "a": "In Arkansas, estates go through the probate division of the circuit court in the county where the person lived. The court appoints a personal representative, who can then sign to sell the house, sometimes with the court's approval. Smaller estates may qualify for a simpler process."
       }
+    ],
+    "process": [
+      [
+        "Forms and attorneys.",
+        "No Arkansas statute requires a lawyer at a home closing. Agents may only fill in blanks on attorney-approved forms for simple deals (Pope County Bar Ass'n v. Suggs, 1981)."
+      ],
+      [
+        "Transfer tax.",
+        "Arkansas charges $3.30 per $1,000 of the price on sales over $100. No separate Pulaski County or Little Rock tax turned up."
+      ],
+      [
+        "Beneficiary deeds.",
+        "Arkansas allows a beneficiary deed (Ark. Code § 18-12-608), but it has to be recorded while the owner is alive."
+      ]
     ]
   }
 }

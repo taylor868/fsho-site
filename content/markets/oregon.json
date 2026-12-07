@@ -46,6 +46,16 @@
         "q": "How does probate work for an Oregon house?",
         "a": "Oregon probate runs through the circuit court in the county. Smaller estates may qualify for a small estate affidavit. Oregon also allows transfer-on-death deeds, which pass a house to a named beneficiary without probate."
       }
+    ],
+    "process": [
+      [
+        "Escrow agents.",
+        "Licensed escrow agents, often title companies, close Oregon sales (ORS 696.511). They must tell you in writing that you may consult an attorney."
+      ],
+      [
+        "Almost no transfer tax.",
+        "Oregon has no state tax, and its constitution bars new local ones. Washington County is the exception, at $1 per $1,000."
+      ]
     ]
   }
 }

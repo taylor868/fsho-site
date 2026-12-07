@@ -46,6 +46,20 @@
         "q": "Who handles estates in North Carolina?",
         "a": "North Carolina estates are opened with the Clerk of Superior Court in the county where the person lived. The clerk appoints the executor or administrator. Selling real estate from an estate can take extra steps, so many families use an estate attorney."
       }
+    ],
+    "process": [
+      [
+        "Closing attorneys.",
+        "North Carolina's State Bar says a non-lawyer may not handle a residential closing (Authorized Practice Advisory Opinion 2002-1). The closing attorney records the deed and pays out the funds."
+      ],
+      [
+        "Excise tax.",
+        "$1 per $500 of the price, paid by the seller to the Register of Deeds before recording. Seven northeastern counties, including Dare and Currituck, add roughly 1% more."
+      ],
+      [
+        "No transfer-on-death deed.",
+        "North Carolina has not enacted one."
+      ]
     ]
   }
 }
