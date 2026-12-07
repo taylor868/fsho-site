@@ -46,6 +46,20 @@
         "q": "How does probate work for an Iowa house?",
         "a": "Iowa estates are probated in the district court of the county where the person lived. The executor or administrator handles the sale, and depending on the will and the estate, the court may need to approve it. An Iowa probate attorney can walk the family through it."
       }
+    ],
+    "process": [
+      [
+        "Deeds and Title Guaranty.",
+        "Iowa court rules bar non-lawyers from preparing deeds (Iowa Ct. R. 37.5). A state title guaranty needs a title opinion from a participating attorney (Iowa Code 16.91)."
+      ],
+      [
+        "Transfer tax.",
+        "$0.80 per $500 above the first $500, about $1.60 per $1,000 (Iowa Code ch. 428A). A signed declaration of value goes to the county recorder with the deed."
+      ],
+      [
+        "No transfer-on-death deed.",
+        "Iowa has not enacted one as of mid-2026."
+      ]
     ]
   }
 }

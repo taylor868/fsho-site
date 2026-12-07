@@ -32,7 +32,7 @@
     "faq": [
       {
         "q": "How does foreclosure work in Oregon?",
-        "a": "Most Oregon homes are financed with a trust deed, so foreclosure is usually a non-judicial trustee's sale, with notice given at least 120 days before the sale. Selling before the sale date can let you pay off the loan and keep your equity. An Oregon attorney or housing counselor can explain your options."
+        "a": "Outside court, an Oregon trust-deed foreclosure requires the trustee's notice of sale to be served or mailed at least 120 days before the sale date, and occupants of the home are served separately (ORS 86.774; ORCP 7(D)). Selling during that window lets the loan be paid from the sale proceeds."
       },
       {
         "q": "Do I need a Home Energy Score to sell in Portland?",
@@ -44,8 +44,18 @@
       },
       {
         "q": "How does probate work for an Oregon house?",
-        "a": "Oregon probate runs through the circuit court in the county. Smaller estates may qualify for a small estate affidavit. Oregon also allows transfer-on-death deeds, which pass a house to a named beneficiary without probate."
+        "a": "Oregon's simple estate affidavit works for estates of up to $200,000 in real property and manufactured homes plus up to $75,000 in other personal property, counted at fair market value without subtracting liens (ORS chapter 114; Oregon Judicial Department form). Bigger estates go through the circuit court in the county."
       }
+    ],
+    "process": [
+      [
+        "Escrow agents.",
+        "Licensed escrow agents, often title companies, close Oregon sales (ORS 696.511). They must tell you in writing that you may consult an attorney."
+      ],
+      [
+        "Almost no transfer tax.",
+        "Oregon has no state tax, and its constitution bars new local ones. Washington County is the exception, at $1 per $1,000."
+      ]
     ]
   }
 }

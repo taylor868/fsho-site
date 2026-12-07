@@ -46,6 +46,20 @@
         "q": "Which court handles probate in Minnesota?",
         "a": "Minnesota probate runs through the district court in the county where the person lived. Many estates use informal probate through the court's probate registrar. Once a personal representative is appointed, they can sell the house."
       }
+    ],
+    "process": [
+      [
+        "Who can close.",
+        "A licensed attorney, real estate broker, salesperson or licensed closing agent may provide closing services (Minn. Stat. § 507.45); non-lawyers can't give legal opinions."
+      ],
+      [
+        "Deed tax.",
+        "0.33% of the net price (Minn. Stat. § 287.21), or 0.34% in Hennepin County. The seller owes it by law."
+      ],
+      [
+        "Transfer-on-death deeds.",
+        "Minnesota has allowed them since 2008 (Minn. Stat. § 507.071)."
+      ]
     ]
   }
 }

@@ -46,6 +46,16 @@
         "q": "Which court handles probate in Nebraska?",
         "a": "In Nebraska, probate is handled by the county court. Nebraska follows the Uniform Probate Code, and many estates use informal probate. Nebraska also allows transfer-on-death deeds, which pass a house without probate."
       }
+    ],
+    "process": [
+      [
+        "Closing without a lawyer.",
+        "Nebraska Supreme Court Rule 3-1004 lets brokers and title companies prepare standardized forms, including deeds, so a sale can close through a title company alone."
+      ],
+      [
+        "Documentary stamp tax.",
+        "It rose to $3.32 per $1,000 on July 18, 2026, and is scheduled to drop to $2.32 in 2032. The seller pays it at the register of deeds."
+      ]
     ]
   }
 }

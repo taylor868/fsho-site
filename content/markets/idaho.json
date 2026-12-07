@@ -32,11 +32,11 @@
     "faq": [
       {
         "q": "How does foreclosure work in Idaho?",
-        "a": "Most Idaho homes are financed with a deed of trust, so foreclosure is usually a non-judicial trustee's sale with recorded and mailed notices. Selling before the sale date can let you pay off the loan and keep any equity. An Idaho attorney or HUD-approved housing counselor can explain the timeline."
+        "a": "In an Idaho trust-deed foreclosure the trustee must mail the notice of sale by registered or certified mail at least 120 days before the sale, publish it once a week for four weeks with the last notice at least 30 days out, and serve or post it at the property (Idaho Code 45-1506). Selling during that stretch lets the loan be paid from the proceeds."
       },
       {
         "q": "Can I sell an Idaho home with well or septic problems?",
-        "a": "Yes. We buy houses as-is, with no repairs or fees, so you don't need to replace a well pump or septic system first. Tell us what you know about the property and we'll make a fair cash offer in 24 hours."
+        "a": "Yes. A weak well pump or an aging septic tank does not stop a sale to us. We buy as-is, so nothing needs repair first and there are no fees. Tell us what you know and we send a fair cash offer in 24 hours."
       },
       {
         "q": "Do Idaho sellers have to fill out a disclosure form?",
@@ -44,8 +44,22 @@
       },
       {
         "q": "How does probate work in Idaho?",
-        "a": "Idaho follows the Uniform Probate Code. Estates go through the magistrate division of the district court, and many use informal probate. Once a personal representative is appointed, they can usually sell the house without a separate court hearing."
+        "a": "Idaho follows the Uniform Probate Code, and many estates use informal probate. Idaho's affidavit for collecting a decedent's property tops out at $100,000 and covers personal property, not real estate (Idaho Code 15-3-1201), so a house generally needs a personal representative with authority to sign."
       }
+    ],
+    "process": [
+      [
+        "Title companies close.",
+        "Escrow and closing work sits inside the licensed title business in Idaho (Idaho Code 41-2704); no attorney is required."
+      ],
+      [
+        "No transfer tax.",
+        "Idaho charges only flat recording fees. Ada County lists $15 per deed."
+      ],
+      [
+        "No transfer-on-death deed.",
+        "Idaho has not adopted one, so heirs generally need probate or a trust to pass the house."
+      ]
     ]
   }
 }

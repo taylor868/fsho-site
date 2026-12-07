@@ -46,6 +46,16 @@
         "q": "How does probate work for a Texas house?",
         "a": "Texas probate runs through county courts, and large counties have statutory probate courts. Many estates use independent administration, which lets the executor sell the house without court approval for each step. Texas also allows transfer on death deeds."
       }
+    ],
+    "process": [
+      [
+        "Title companies close.",
+        "Title insurance agents and licensed escrow officers regulated by the Texas Department of Insurance handle most closings (Ins. Code ch. 2651–2652)."
+      ],
+      [
+        "No transfer tax, by constitution.",
+        "The Texas Constitution bars a transfer tax on a sale of a house (art. VIII, § 29). Removing that would take a statewide vote."
+      ]
     ]
   }
 }

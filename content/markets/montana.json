@@ -32,20 +32,34 @@
     "faq": [
       {
         "q": "How does foreclosure work in Montana?",
-        "a": "Most Montana homes are financed with a trust indenture, so foreclosure is usually a non-judicial trustee's sale with recorded, mailed, and published notices. Selling before the sale date can let you pay off the loan and keep your equity. A Montana attorney or housing counselor can explain your options."
+        "a": "Montana trust-indenture foreclosures run on a posted schedule. The trustee mails the recorded notice of sale by certified mail at least 120 days before the sale, posts it on the property, and publishes it once a week for three weeks (MCA 71-1-315). That long window is when many owners sell and pay the lender from the proceeds. A housing counselor or Montana attorney can check your exact dates."
       },
       {
         "q": "Can I sell a rural Montana home with a well and septic?",
-        "a": "Yes. We buy as-is, with no repairs or fees, so you don't need to fix a well, septic system, or outbuilding first. Tell us about the property and we'll make a fair cash offer in 24 hours."
+        "a": "Yes. A house on acreage with a well, a septic tank, or tired outbuildings sells to us the way it stands, with no repairs or fees. Tell us what you know and we send a fair cash offer in 24 hours."
       },
       {
         "q": "Why can't I find sale prices for Montana homes?",
-        "a": "Montana is a non-disclosure state, so home sale prices aren't part of the public record. That makes it hard to price a house from online estimates alone. We base our number on your house and the local market, and our offer comes in writing."
+        "a": "Sale prices in Montana are not part of the public record, so a listing-site estimate can land far from what a buyer would pay. We build our written offer from your house and the local market instead."
       },
       {
         "q": "How does probate work in Montana?",
-        "a": "Montana follows the Uniform Probate Code. Estates go through the district court in the county, and many use informal probate. Once a personal representative is appointed, they can usually sell the house without another court hearing."
+        "a": "Montana follows the Uniform Probate Code, so an estate opens in the district court of the county, often with informal probate. After the court appoints a personal representative, that person can usually sign the sale deed without another hearing."
       }
+    ],
+    "process": [
+      [
+        "Licensed escrow.",
+        "A business that regularly holds escrow money needs a Montana escrow license (MCA 32-7-102). No attorney is required to close."
+      ],
+      [
+        "No transfer tax.",
+        "Recording costs $20 for the first page and $10 per added page."
+      ],
+      [
+        "Transfer-on-death deeds.",
+        "Montana's uniform act (MCA 72-6-401 and following) replaced its older beneficiary-deed law in 2019."
+      ]
     ]
   }
 }

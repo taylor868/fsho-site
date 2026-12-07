@@ -32,11 +32,11 @@
     "faq": [
       {
         "q": "How does foreclosure work in Wisconsin?",
-        "a": "Wisconsin foreclosures are judicial. The lender files a lawsuit, and after a judgment there's usually a redemption period before a sheriff's sale. That time can let you sell and keep your equity. A Wisconsin attorney or housing counselor can explain your options."
+        "a": "Wisconsin foreclosures are judicial. For an owner-occupied one-to-four unit home on up to 20 acres, the redemption period after judgment is generally six months for mortgages signed on or after April 27, 2016, and can stretch to eight months when the owner has the home listed with a licensed broker and is trying to sell (Wis. Stat. 846.102). If the lender waives a deficiency judgment, the periods are three and five months (846.101)."
       },
       {
         "q": "Can I sell a Milwaukee duplex with tenants upstairs?",
-        "a": "Yes. Leases transfer with the property, so you don't need to wait for a vacancy. We buy as-is, make a fair cash offer in 24 hours, and you close on your timeline."
+        "a": "Yes. Leases stay in force when the building sells, so you do not have to wait for the upstairs unit to empty. We buy as-is, send a fair cash offer in 24 hours, and you pick the closing date."
       },
       {
         "q": "What is a Real Estate Condition Report in Wisconsin?",
@@ -44,8 +44,18 @@
       },
       {
         "q": "How does probate work in Wisconsin?",
-        "a": "Wisconsin estates go through the circuit court in the county, and many use informal administration through the probate registrar. Smaller estates may qualify for a transfer by affidavit. Wisconsin also allows transfer-on-death designations for real estate."
+        "a": "A Wisconsin estate with $50,000 or less in gross property can use transfer by affidavit in place of full probate (Wis. Stat. 867.03). Larger estates go through the circuit court in the county, often with informal administration through the probate registrar."
       }
+    ],
+    "process": [
+      [
+        "Forms, not legal advice.",
+        "Wisconsin doesn't require a lawyer. Licensed agents fill in state-approved forms but can't advise on what a contract or deed legally means (Wis. Stat. § 452.40)."
+      ],
+      [
+        "Transfer fee.",
+        "$3 per $1,000 of value (Wis. Stat. § 77.22), owed by the seller unless the contract says otherwise."
+      ]
     ]
   }
 }

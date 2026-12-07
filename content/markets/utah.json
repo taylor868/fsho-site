@@ -32,20 +32,34 @@
     "faq": [
       {
         "q": "How does foreclosure work in Utah?",
-        "a": "Most Utah homes are financed with a trust deed, so foreclosure is usually a non-judicial trustee's sale with a recorded notice of default followed by a notice of sale. Selling before the sale date can let you pay off the loan and keep your equity. A Utah attorney or housing counselor can explain your options."
+        "a": "Utah gives a trust-deed borrower a long runway. The trustee records a notice of default, waits at least three months, then publishes the notice of sale in a newspaper and posts it on the property at least 20 days before the sale (Utah Code 57-1-24 and 57-1-25). A closing before the auction date lets you pay the lender from the proceeds."
       },
       {
         "q": "Can I sell my Utah home if the basement was finished without a permit?",
-        "a": "Yes. We buy as-is, so you don't need to permit or remove the work first. Disclose what you know about it, and we'll make a fair cash offer in 24 hours."
+        "a": "Yes. A basement finished without a permit does not block a sale to us. Tell us what you know about the work. We buy as-is, so nothing has to be permitted, torn out, or repaired first, and we send a fair cash offer in 24 hours."
       },
       {
         "q": "Why are Utah home sale prices hard to find?",
-        "a": "Utah is a non-disclosure state, so sale prices aren't part of the public record, and online estimates can miss by a lot. We base our number on your house and the local market, and you get the offer in writing."
+        "a": "Utah does not publish home sale prices, so online estimates can miss by a lot. We base our written offer on your house and the local market."
       },
       {
         "q": "How does probate work in Utah?",
-        "a": "Utah follows the Uniform Probate Code. Estates go through the district court, and many are handled through informal probate. Once a personal representative is appointed, they can usually sell the house. Many Utah families also hold homes in a trust, which can skip probate."
+        "a": "Utah's small estate affidavit is limited to estates under $100,000 with no real property, so it cannot move title to a house (Utah Code 75-3-1201; Utah Courts self-help). A house usually needs informal probate in district court, or it may already sit in a trust. Once a personal representative has authority, the house can be sold."
       }
+    ],
+    "process": [
+      [
+        "Escrow through title.",
+        "A title insurance agency with an escrow license handles the closing (Utah Code § 31A-23a-406)."
+      ],
+      [
+        "No transfer tax.",
+        "Recording a deed is a flat $40 per document (Utah Code § 17-71-407)."
+      ],
+      [
+        "Transfer-on-death deeds.",
+        "Utah has allowed them since 2018 (Utah Code §§ 75-6-401 to 75-6-417)."
+      ]
     ]
   }
 }

@@ -4,7 +4,7 @@
 Needs Pillow and network access. Run: python3 build/yt_thumbs.py
 Writes content/media/yt-<id>-*.webp and lists them in content/media/media.json, so pages show a
 thumbnail without any request to YouTube until a visitor taps play.
-  long-form: yt-<id>-640.webp + yt-<id>-960.webp (16:9, from maxresdefault)
+  long-form: yt-<id>-640.webp + yt-<id>-720.webp + yt-<id>-960.webp (16:9, from maxresdefault)
   Short:     yt-<id>-360.webp (9:16, from oar2)
   grid tile: yt-<id>-4x3.webp (4:3, from hqdefault, same framing as the old i.ytimg tiles)
 """
@@ -41,7 +41,7 @@ def main():
         alt = v['alt']
         if v['kind'] == 'long':
             src = get(vid, 'maxresdefault') or get(vid, 'hqdefault')
-            for w in (640, 960): save(fit(src, w, w * 9 // 16), f'yt-{vid}-{w}.webp', alt, made)
+            for w in (640, 720, 960): save(fit(src, w, w * 9 // 16), f'yt-{vid}-{w}.webp', alt, made)
         else:
             src = get(vid, 'oar2') or get(vid, 'oardefault') or get(vid, 'hqdefault')
             save(fit(src, 360, 640), f'yt-{vid}-360.webp', alt, made)

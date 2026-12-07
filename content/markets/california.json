@@ -46,6 +46,20 @@
         "q": "How does a probate sale work in California?",
         "a": "California probate goes through the superior court. Depending on the authority the court gives the executor, a sale may need court confirmation, where other buyers can overbid at the hearing. With full authority under the Independent Administration of Estates Act, the executor can often sell without that hearing. A probate attorney can explain which applies."
       }
+    ],
+    "process": [
+      [
+        "Escrow, not a closing table.",
+        "California sales close through escrow under the Escrow Law (Fin. Code § 17000 and following). An escrow company, title insurer, broker or attorney can hold it."
+      ],
+      [
+        "County and city transfer taxes.",
+        "There is no state tax. Counties charge up to $1.10 per $1,000, and some cities add more: Los Angeles adds $2.25 per $500, plus Measure ULA on sales above $5.4 million."
+      ],
+      [
+        "Transfer-on-death deeds.",
+        "California allows a revocable transfer-on-death deed (Prob. Code §§ 5600–5696), now extended to 2032."
+      ]
     ]
   }
 }

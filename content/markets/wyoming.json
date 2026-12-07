@@ -32,11 +32,11 @@
     "faq": [
       {
         "q": "How does foreclosure work in Wyoming?",
-        "a": "Most Wyoming foreclosures are non-judicial power-of-sale foreclosures, with published notice before the sale. Wyoming law can give owners a redemption period afterward. If you're behind, selling before the sale may let you keep your equity. A Wyoming attorney or housing counselor can explain your options."
+        "a": "A Wyoming lender foreclosing by advertisement first mails a notice of intent to foreclose at least 10 days before it publishes, then runs the notice of sale once a week for four consecutive weeks (Wyo. Stat. 34-4-103 and 34-4-104). After the sale the owner generally has three months to redeem. Selling during the notice weeks lets the loan be paid from the proceeds."
       },
       {
         "q": "Can I sell my Wyoming house if I'm moving for work?",
-        "a": "Yes. We make a fair cash offer in 24 hours and buy as-is, so you don't have to manage repairs or showings after you leave. You close on your timeline."
+        "a": "Yes. A job transfer should not leave you paying for a house you left behind. We send a fair cash offer in 24 hours and buy as-is, so repairs and showings are off your plate. You close on your timeline."
       },
       {
         "q": "Do Wyoming sellers have to fill out a disclosure form?",
@@ -44,8 +44,18 @@
       },
       {
         "q": "How does probate work in Wyoming?",
-        "a": "Wyoming probate runs through the district court in the county. Smaller estates may use a simpler affidavit or summary process. Wyoming also allows transfer-on-death deeds, which pass a house without probate."
+        "a": "Wyoming probate runs through the district court in the county, and smaller estates may use a simpler affidavit or summary process. A transfer-on-death deed, which Wyoming allows, passes a house to its named beneficiary without probate."
       }
+    ],
+    "process": [
+      [
+        "Title agents close.",
+        "A licensed title insurer or title agent can handle escrow, settlement and closing (W.S. 26-23-314)."
+      ],
+      [
+        "No transfer tax.",
+        "Recording costs $12 for the first page and $3 for each page after (W.S. 18-3-402)."
+      ]
     ]
   }
 }

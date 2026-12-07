@@ -46,6 +46,20 @@
         "q": "Which court handles probate in Kentucky?",
         "a": "In Kentucky, probate is handled by the district court in the county where the person lived. The court appoints an executor or administrator, who can then sell the house. If heirs can't agree on a sale, the dispute can end up in circuit court."
       }
+    ],
+    "process": [
+      [
+        "Deed drafting.",
+        "An attorney or a title company can close. Drafting a deed for another person is law practice for non-lawyers (KBA Op. U-63), and each recorded deed must show who prepared it (KRS 382.335)."
+      ],
+      [
+        "Transfer tax.",
+        "$0.50 per $500 of value, collected when the deed is recorded. KRS 142.050 places it on the seller named in the deed."
+      ],
+      [
+        "No transfer-on-death deed.",
+        "Kentucky has not enacted one despite repeated attempts."
+      ]
     ]
   }
 }

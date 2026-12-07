@@ -46,6 +46,20 @@
         "q": "Which court handles probate in Maine?",
         "a": "Maine has a probate court in each county, and it follows a version of the Uniform Probate Code. Many estates use informal probate through the register of probate. Once a personal representative is appointed, they can usually sign to sell the house."
       }
+    ],
+    "process": [
+      [
+        "Transfer tax split by law.",
+        "Maine's tax is $2.20 per $500, half owed by the seller and half by the buyer, collected at the registry of deeds. Since Nov. 1, 2025, another $3.80 per $500 applies to value above $1 million."
+      ],
+      [
+        "No attorney requirement.",
+        "No Maine statute requires a lawyer to draft the deed or run the closing."
+      ],
+      [
+        "Transfer-on-death deeds.",
+        "Maine has allowed them since 2017 (18-C M.R.S. §§ 6-401 to 6-417)."
+      ]
     ]
   }
 }

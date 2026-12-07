@@ -46,6 +46,16 @@
         "q": "How does probate work for a Michigan house?",
         "a": "Michigan has a probate court in each county. Many estates are opened informally through the probate register, and once a personal representative is appointed, they can usually sell the house. Michigan also allows a lady bird deed, which can pass a house outside probate."
       }
+    ],
+    "process": [
+      [
+        "Drafter on the deed.",
+        "Michigan doesn't require an attorney, but a recorded deed must list the name and business address of whoever drafted it (MCL 565.201)."
+      ],
+      [
+        "State and county transfer tax.",
+        "The state tax is $3.75 per $500 and the county tax $0.55 per $500 ($0.75 in Wayne County), about 0.86% in all. Both fall on the seller by law."
+      ]
     ]
   }
 }

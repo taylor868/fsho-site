@@ -127,6 +127,14 @@
       {
         "label": "Companies That Buy Houses",
         "href": "/companies-that-buy-houses/"
+      },
+      {
+        "label": "Sell Your House As-Is",
+        "href": "/sell-your-house-as-is/"
+      },
+      {
+        "label": "Sell Your House Fast",
+        "href": "/sell-your-house-fast/"
       }
     ],
     "legal": [
@@ -159,7 +167,7 @@
     {
       "icon": "🏚️",
       "title": "Inherited / probate",
-      "text": "Settle the estate without cleaning out, fixing up, or listing a house you never planned to own."
+      "text": "Settle the estate without cleaning out, fixing up, or listing a house you never planned to own. <a href=\"/selling-an-inherited-house/\">Inherited houses</a> · <a href=\"/selling-a-house-in-probate/\">Probate</a>."
     },
     {
       "icon": "⚠️",
@@ -169,22 +177,22 @@
     {
       "icon": "🔑",
       "title": "Tired landlord",
-      "text": "Bad tenants, vacancies, repairs. Sell the rental as-is and be done."
+      "text": "Bad tenants, vacancies, repairs. Sell the rental as-is and be done. <a href=\"/selling-a-house-with-tenants/\">Selling with tenants</a>."
     },
     {
       "icon": "🛠️",
       "title": "Needs repairs",
-      "text": "Roof, foundation, hoarder house, fire damage. No repairs, no cleaning."
+      "text": "Roof, foundation, hoarder house, fire damage. No repairs, no cleaning. <a href=\"/sell-your-house-as-is/\">Sell as-is</a>."
     },
     {
       "icon": "💔",
       "title": "Divorce",
-      "text": "A clean, quick, private sale so both sides can move forward."
+      "text": "A clean, quick, private sale so both sides can move forward. <a href=\"/selling-a-house-in-divorce/\">Selling in a divorce</a>."
     },
     {
       "icon": "🚚",
       "title": "Relocating",
-      "text": "Moving for work or family? Pick a closing date that fits your move."
+      "text": "Moving for work or family? Pick a closing date that fits your move. <a href=\"/sell-your-house-fast/\">Sell on your timeline</a>."
     }
   ],
   "steps": [
@@ -253,7 +261,7 @@
     "vSytu6IDw6s"
   ],
   "team": {
-    "_note": "About page team ({{team}} on our-company.md, right under Meet Andrew). Real people only, words exactly as sent: never fill a field with a guess and never add placeholder people. A member shows (previews and production alike) only when heading, role, bio (list of paragraphs), photo and photo_alt are all set. photo = a stem in content/media with both <stem>-400.webp and <stem>-768.webp listed in media.json (4:5, like Andrew's). Koa's bio and family photo: from Taylor, 2026-12-01. Names Andrew gave on 2026-11-28 that still need a role, bio and photo before they get a section: Taylor, Jordan, Connor, Kalyn. show = master switch.",
+    "_note": "About page team ({{team}} on our-company.md, right under Meet Andrew). Real people only, words exactly as sent: never fill a field with a guess and never add placeholder people. A member shows (previews and production alike) only when heading, role, bio (list of paragraphs), photo and photo_alt are all set. photo = a stem in content/media with both <stem>-400.webp and <stem>-768.webp listed in media.json (4:5, like Andrew's). Koa's bio and family photo: from Taylor, 2026-12-01. Kalyn's bio and headshot: her own email, forwarded by Andrew to Taylor on 2026-12-01 (bio word for word; name spelled Kalyn per her signature); her role is from FSHO's TC operating manual, pending Andrew's confirmation. Names that still need a role, bio and photo before they get a section: Taylor, Jordan, Connor, Sarah. show = master switch.",
     "show": true,
     "members": [
       {
@@ -267,6 +275,18 @@
         ],
         "photo": "koa-family",
         "photo_alt": "Koa with his wife and their three children"
+      },
+      {
+        "name": "Kalyn",
+        "heading": "Meet Kalyn",
+        "role": "Transaction Coordinator and Transaction Operations Manager",
+        "bio": [
+          "With 10 years of experience in real estate, Kalyn has worked across residential, commercial, and investment real estate, with a particular passion for off-market and creative transactions. Having also worked in the world of estate planning, title and escrow, and traditional real estate, she brings a unique understanding of the complex family, financial, and legal circumstances that can surround the sale of a home.",
+          "She believes every person deserves to be treated with dignity, compassion, and respect, especially during life's most difficult chapters. Her heart-forward approach is rooted in helping people untangle complicated situations, recognize their options, and find a path toward a fresh start. She believes in advocating fiercely for others and maintaining stubborn optimism when circumstances feel uncertain.",
+          "Outside of work, she is a mom of two, an animal rescue enthusiast, and a proud member of a household that includes two dogs, a cat, and a cockatiel. She loves music, motorcycles, and nurturing her flower garden."
+        ],
+        "photo": "kalyn-headshot",
+        "photo_alt": "Kalyn, smiling, in a gray sweater and a navy floral head wrap"
       }
     ]
   },
