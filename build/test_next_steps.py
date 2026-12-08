@@ -72,6 +72,26 @@ class NextStepsTests(unittest.TestCase):
         for rel in ('our-company/index.html', 'faq/index.html', 'test-intake/index.html', 'next-steps/index.html', 'thank-you/index.html'):
             self.assertNotIn('SL-39 post-submit', read(rel), rel)
 
+    def test_call_taps_on_next_steps_are_not_ads_conversions(self):
+        # SL-44: the visitor on /next-steps/ is already a lead, so a tel: tap there is not a new Ads call
+        # conversion. Every other public page keeps the click_to_call push and the direct call conversion.
+        build('production')
+        px = re.compile(r'window\.FSHO_PIXELS=(\{.*?\});')
+        ns = json.loads(px.search(read('next-steps/index.html')).group(1))
+        self.assertIs(ns.get('callConversion'), False)
+        self.assertIn('href="tel:+19109945565"', read('next-steps/index.html'))
+        for rel in ('index.html', 'faq/index.html', 'sell-your-house-for-cash/index.html', 'sell-your-house-fast-in-michigan/index.html', 'our-company/index.html'):
+            cfg = json.loads(px.search(read(rel)).group(1))
+            self.assertNotIn('callConversion', cfg, rel)
+            self.assertEqual(cfg['adsCallSendTo'], 'AW-16781895992/YrLzCKa9g4sdELjSncI-', rel)
+
+    def test_transcript_keeps_fsho_co_inside_its_sentence(self):
+        build('production')
+        tx = read('next-steps/index.html').split('<details class="ns-tx">', 1)[1].split('</details>', 1)[0]
+        self.assertIn('<p>You may also get an email from your rep at an fsho.co address.</p>', tx)
+        self.assertNotIn('<p>co address.</p>', tx)
+        self.assertIn('<p>Talk soon!</p>', tx)
+
     def test_watcher_never_pushes_to_the_data_layer(self):
         src = (ROOT / 'build' / 'next-redirect.js').read_text(encoding='utf-8')
         code = re.sub(r'/\*.*?\*/', '', src, flags=re.S)

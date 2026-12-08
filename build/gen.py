@@ -539,14 +539,20 @@ def gtm_loader(site):
         '})(window,document,' + json.dumps(gid) + ')</script>'
     )
 
-def pixels_script(site):
+def pixels_script(site, call_conversion=True):
     if not pixels_on(site):
         return ''
     px = site['pixels']
-    cfg = json.dumps({
+    c = {
         'adsCallSendTo': px['ads_call_send_to'],
         'clickceaseConversion': CC_CONVERSION,
-    }, separators=(',', ':'), ensure_ascii=True)
+    }
+    # Post-submit /next-steps/ (SL-44): the visitor is already a lead, so a tel: tap there is not
+    # a new Google Ads call conversion. pixels.js then skips both the click_to_call push (GTM call tag)
+    # and its direct gtag call conversion. Every other page is unchanged.
+    if not call_conversion:
+        c['callConversion'] = False
+    cfg = json.dumps(c, separators=(',', ':'), ensure_ascii=True)
     src = open(os.path.join(B, 'pixels.js'), encoding='utf-8').read().strip().replace('</', '<\\/')
     return '<script>window.FSHO_PIXELS=' + cfg + ';\n' + src + '</script>'
 
@@ -1595,7 +1601,8 @@ def build(site, pages, markets, redirects, live):
         tx_html = ''
         if tx:
             words = ' '.join(tx)
-            sents = re.findall(r'[^.!?]+[.!?]+(?:\s|$)|[^.!?]+$', words)
+            # A sentence ends at . ! or ? followed by a space or the end, so "fsho.co" stays inside its sentence.
+            sents = re.findall(r'(?:[^.!?]|[.!?](?=\S))+[.!?]+(?=\s|$)|(?:[^.!?]|[.!?](?=\S))+$', words)
             tx_html = '<details class="ns-tx"><summary>Read what Sarah says</summary>' + ''.join(f'<p>{esc(x.strip())}</p>' for x in sents if x.strip()) + '</details>'
         mins = int(NS.get('booking_minutes') or 15)
         utm = NS.get('booking_utm') or {}
@@ -1921,7 +1928,7 @@ def build(site, pages, markets, redirects, live):
         extra = approved_head(S, late) if public else ''
         gtml = gtm_loader(S) if public else ''
         gtm_ns = gtm_noscript(S) if public else ''
-        px = pixels_script(S) if public else ''
+        px = pixels_script(S, call_conversion=not (ns_slug and path.strip('/') == ns_slug)) if public else ''
         foot_addr = f'<div class="contact"><address style="font-style:normal">{address_line(S)}</address></div>' if address_line(S) and public else ''
         # Hero/video <style data-head> blocks are emitted next to their markup; hoist them into the head so the
         # rules are in place at first paint (a <style> mid-body re-lays out the hero after paint = layout shift).
