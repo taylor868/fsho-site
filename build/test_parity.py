@@ -62,7 +62,8 @@ AD_LANDINGS = (
     },
     {
         'slug': 'companies-that-buy-houses',
-        'h1': 'Companies who buy houses',
+        # Andrew, Dec 8: main headline.
+        'h1': 'Cash Home Buyers: Get a Fair Cash Offer in 24 Hours',
         'title': 'Companies Who Buy Houses | Fair & Simple Home Offer',
         'meta': 'Comparing companies that buy houses? See what that sale means, what to look for, and how Fair and Simple works. Call (910) 636-6669.',
         'only': 'what to look for',
@@ -72,7 +73,8 @@ AD_LANDINGS = (
         'h1': 'Sell your house fast, on your timeline',
         'title': 'Sell My House Fast | Fair Cash Offer In 24 Hours',
         'meta': 'Sell my house fast: a fair cash offer in 24 hours, close on your timeline. As-is, no repairs or fees, we cover closing costs. Call (910) 636-6669.',
-        'only': 'not a copy of the homepage',
+        # Andrew, Dec 8: the old "not a copy of the homepage" line is gone. This heading is the unique marker.
+        'only': 'How fast?',
     },
     {
         'slug': 'selling-a-house-in-pre-foreclosure',
@@ -1459,7 +1461,7 @@ cta_label: "Page specific heading"
             self.assertNotIn('Brett C.', visible, slug)
             self.assertNotIn('Sell your house fast, for a fair cash offer', html, slug)
             self.assertIn('More answers are on the FAQ page.', html, slug)
-            if slug == 'companies-that-buy-houses':
+            if slug in ('companies-that-buy-houses', 'sell-your-house-fast'):
                 self.assertIn('3–6 months+', html, slug)
                 self.assertNotIn('Sale price', html, slug)
             else:
@@ -1882,24 +1884,27 @@ faq:
             self.assertIn('alt="BBB Accredited Business, A+ rating"', hero, slug)
             self.assertIn('As-is, no repairs or fees, close on your timeline.', hero, slug)
             self.assertIn(gen.esc(pf['review']['quote']), hero, slug)
-            # Cash page (Andrew, Dec 1): the rating line and the same review sit right under the headline,
-            # before the form. Companies page keeps the review below the form. One rating and one review each.
-            if slug == 'sell-your-house-for-cash':
-                self.assertLess(hero.index('class="hq hq-top"'), hero.index('id="ts-form"'), slug)
-                self.assertLess(hero.index('Google reviews'), hero.index('class="hq hq-top"'), slug)
-            else:
-                self.assertLess(hero.index('id="ts-form"'), hero.index('class="hq"'), slug)
-                self.assertNotIn('hq-top', page, slug)
+            # The rating line and the same review sit in the headline column, before the form.
+            # Andrew, Dec 8: companies matches the cash page (the review is no longer below the form).
+            # One rating and one review each.
+            self.assertLess(hero.index('class="hq hq-top"'), hero.index('id="ts-form"'), slug)
+            self.assertLess(hero.index('Google reviews'), hero.index('class="hq hq-top"'), slug)
             main_only = page.split('<main>', 1)[1].split('</main>', 1)[0]
             self.assertEqual(main_only.count(g_text(pf).split('</b> ', 1)[1]), 1, slug)
             self.assertEqual(main_only.count(gen.esc(pf['review']['quote'])), 1, slug)
             self.assertNotIn('$2k', hero, slug)
-            # Andrew, Dec 7: on the cash page the $2,000 line sits near the top, in the lede (never the H1 or trust line).
+            # Cash page (Andrew, Dec 7): the $2,000 line sits in the lede (never the H1 or trust line).
+            # Companies page (Andrew, Dec 8): the same sentence is its own line under the lede, so a
+            # keyword swap of .lede cannot remove it. It is still above the form.
             if slug == 'sell-your-house-for-cash':
                 self.assertIn('We beat any cash offer by $2,000.', hero.split('<p class="lede">', 1)[1].split('</p>', 1)[0], slug)
                 self.assertNotIn('$2,000', hero.split('<p class="lede">', 1)[0], slug)
             else:
-                self.assertNotIn('$2,000', hero, slug)
+                lede = hero.split('<p class="lede">', 1)[1].split('</p>', 1)[0]
+                self.assertNotIn('$2,000', lede, slug)
+                self.assertIn('<p class="hbeat"><strong>We beat any cash offer by $2,000.</strong></p>', hero, slug)
+                self.assertLess(hero.index('class="hbeat"'), hero.index('id="ts-form"'), slug)
+                self.assertLess(hero.index('</h1>'), hero.index('class="hbeat"'), slug)
             self.assertNotIn('7–14 days', page, slug)
             self.assertNotIn('7-14 days', page, slug)
         cash = (out / 'sell-your-house-for-cash' / 'index.html').read_text(encoding='utf-8')
@@ -1945,7 +1950,32 @@ faq:
         self.assertNotIn("Watch a seller", comp)
         self.assertNotIn("We'll beat any cash offer by $2k", comp)
         self.assertNotIn('$2k', comp)
-        self.assertNotIn('$2,000', comp)
+        self.assertIn('<h1>Cash Home Buyers: Get a Fair Cash Offer in 24 Hours</h1>', comp)
+        self.assertIn('<li>We beat any cash offer by $2,000</li>', comp)
+        self.assertIn('<li>We cover closing costs</li>', comp)
+        self.assertIn('<li>Cash offer in 24 hours</li>', comp)
+        self.assertIn('<li>Pick your closing date</li>', comp)
+        self.assertIn('<li>A+ BBB and 5-star Google rating</li>', comp)
+        comp_main = comp.split('<main>', 1)[1].split('</main>', 1)[0]
+        self.assertLess(comp_main.index('Why homeowners choose us'), comp_main.index('Our two options next to a traditional listing'))
+        self.assertLess(comp_main.index('Our two options next to a traditional listing'), comp_main.index('not automatically the best price'))
+        self.assertLess(comp_main.index('Our two options next to a traditional listing'), comp_main.index('What to look for'))
+        fast_main = fast.split('<main>', 1)[1].split('</main>', 1)[0]
+        self.assertNotIn('not a copy of the homepage', fast_main)
+        self.assertNotIn('it is not a timer', fast_main.lower())
+        self.assertNotIn('We do not promise every house closes on a set day', fast_main)
+        self.assertNotIn('Fast and fair are a tradeoff', fast_main)
+        self.assertIn('<h2>How fast?</h2>', fast_main)
+        self.assertIn('We send a fair cash offer within 24 hours. You pick the closing date. We cover closing costs.', fast_main)
+        self.assertIn('Cash offer vs. listing with an agent', fast_main)
+        self.assertIn('Speed and price trade off.', fast_main)
+        self.assertLess(fast_main.index('class="hbeat"'), fast_main.index('id="ts-form"'))
+        self.assertLess(fast_main.index('class="hq hq-top"'), fast_main.index('id="ts-form"'))
+        how = (out / 'how-it-works' / 'index.html').read_text(encoding='utf-8')
+        how_hero = how.split('<section class="hero', 1)[1].split('id="ts-form"', 1)[0]
+        self.assertIn('<p class="hbeat"><strong>We beat any cash offer by $2,000.</strong></p>', how_hero)
+        self.assertIn(gen.esc(pf['review']['quote']), how_hero)
+        self.assertNotIn('personalize: true', (self.root / 'content' / 'pages' / 'how-it-works.md').read_text(encoding='utf-8'))
         as_is = (out / 'sell-your-house-as-is' / 'index.html').read_text(encoding='utf-8')
         self.assertIn("Watch a seller", as_is)
 

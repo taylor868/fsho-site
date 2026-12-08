@@ -58,6 +58,22 @@ class PersonalizeTests(unittest.TestCase):
             for bad in ("it's after hours", 'after-hours', 'ah-note', 'mbar-ah', 'fsho_ah', "we're closed", 'first thing in the morning'):
                 self.assertNotIn(bad, t, str(page))
 
+    def test_beat_line_is_outside_the_lede_and_off_the_homepage(self):
+        # Andrew, Dec 8: a keyword swap replaces .lede textContent. The $2,000 sentence has to be a sibling.
+        src = (ROOT / 'build' / 'hero-pre.js').read_text(encoding='utf-8')
+        self.assertIn('lede.textContent = hit.s', src)
+        self.assertNotIn('hbeat', src)
+        home = self.html('')
+        self.assertNotIn('hbeat', home)
+        self.assertNotIn('We beat any cash offer by $2,000.', home)
+        for slug in ('sell-your-house-fast', 'companies-that-buy-houses', 'how-it-works'):
+            hero = self.html(slug).split('<section class="hero', 1)[1].split('id="ts-form"', 1)[0]
+            lede = hero.split('<p class="lede">', 1)[1].split('</p>', 1)[0]
+            self.assertNotIn('$2,000', lede, slug)
+            self.assertLess(hero.index('</h1>'), hero.index('class="hbeat"'), slug)
+            self.assertLess(hero.index('class="hbeat"'), hero.index('class="hq hq-top"'), slug)
+            self.assertIn('<p class="hbeat"><strong>We beat any cash offer by $2,000.</strong></p>', hero, slug)
+
     def test_mobile_bar_and_resume_slots(self):
         home = self.html('')
         self.assertEqual(home.count('<div class="mbar" id="mbar">'), 1)

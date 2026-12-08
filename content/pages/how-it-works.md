@@ -2,8 +2,11 @@
 title: "How We Buy Houses | Fair & Simple Home Offer"
 meta_description: "Tell us about the house, review a no-obligation cash offer or a market sale, then close on your timeline. See our 3 steps. Call (910) 636-6669."
 template: situation
+hero_proof_lite: true
+hero_review_top: true
 hero_headline: "How we buy houses: simple, fair, on your schedule."
 hero_sub: "Submit your info, then review a cash offer or a market sale."
+hero_beat: "We beat any cash offer by $2,000."
 noindex: false
 faq:
   - q: "How does your offer work?"
