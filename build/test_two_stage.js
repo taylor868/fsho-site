@@ -1755,6 +1755,22 @@ test("a reserved public completion notifies pixels once, and a failed reserve do
   }
 });
 
+test("callConversion false: a tel tap pushes nothing and sends no conversion", () => {
+  const page = { dataLayer: [] };
+  const sent = [];
+  page.gtag = (...a) => sent.push(a);
+  const off = pixels.createTracker({ adsCallSendTo: "AW-16781895992/YrLzCKa9g4sdELjSncI-", callConversion: false }, { window: page, sessionStorage: memory(), setInterval() { return 1; }, clearInterval() {} });
+  const anchor = { getAttribute: (name) => name === "href" ? "tel:+19109945565" : "" };
+  off.onClick({ target: { closest: (sel) => sel === "a" ? anchor : null } });
+  off.flush();
+  assert.deepEqual(page.dataLayer, []);
+  assert.deepEqual(sent, []);
+  const on = pixels.createTracker({ adsCallSendTo: "AW-16781895992/YrLzCKa9g4sdELjSncI-" }, { window: page, sessionStorage: memory() });
+  on.onClick({ target: { closest: (sel) => sel === "a" ? anchor : null } });
+  assert.deepEqual(page.dataLayer, [{ event: "click_to_call" }]);
+  assert.equal(sent.length, 1);
+});
+
 test("pixel conversions dedupe on lead id and click-to-call does not load gtag", () => {
   const src = fs.readFileSync(path.join(__dirname, "pixels.js"), "utf8");
   for (const needle of ["/step-2", "/thank-you", "pagePath", "location.pathname", "gtag/js", 'gtag("config"', "gtag('config'"]) {

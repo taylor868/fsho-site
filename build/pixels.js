@@ -9,7 +9,9 @@
    run from FSHOPixels.onReserved. two-stage.js calls that only after a reserved public
    seller_form_completed, once per lead id. This file does not read the page path.
    Click-to-call calls gtag only when gtag is already a function. It does not load gtag.js
-   and it does not call gtag config. */
+   and it does not call gtag config. When the page config sets callConversion: false
+   (gen.py does this on the post-submit next-steps page), a tel: tap pushes nothing and
+   sends no conversion. */
 (function (root, factory) {
   var api = factory();
   if (typeof module !== "undefined" && module.exports) module.exports = api;
@@ -128,6 +130,7 @@
       if (!link || typeof link.getAttribute !== "function") return;
       var href = link.getAttribute("href") || "";
       if (href.slice(0, 4).toLowerCase() !== "tel:") return;
+      if (cfg.callConversion === false) return;
       var dl = win.dataLayer = win.dataLayer || [];
       dl.push({ event: "click_to_call" });
       if (typeof win.gtag === "function") win.gtag("event", "conversion", callPayload());
