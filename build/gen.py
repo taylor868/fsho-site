@@ -1338,10 +1338,12 @@ def build(site, pages, markets, redirects, live):
         # disabled so its required fields do not block the Step 1 submit; two-stage.js swaps the steps.
         # autocomplete="address-line1" (not street-address) keeps the browser's own autofill menu
         # from covering the Google Places suggestions; addr.js sets it to off once Places attaches.
+        # The label names the house being sold (Andrew Collier, Dec 2026) so a mailing address
+        # is not what goes in the box. The input name, autocomplete, and submit are unchanged.
         return (
             '<p class="ts-prog" id="ts-prog" aria-live="polite">Step 1 of 3 &middot; Property</p>'
             '<fieldset class="ts-step" id="ts-s1" data-step="1">'
-            '<label>Property address<input name="address" autocomplete="address-line1" required></label>'
+            '<label>Address of the property you want to sell<input name="address" autocomplete="address-line1" required></label>'
             f'<button class="btn btn-o" type="submit">{go_label}</button>'
             '</fieldset>'
             '<fieldset class="ts-step" id="ts-s2" data-step="2" hidden disabled>'

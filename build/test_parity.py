@@ -700,7 +700,7 @@ cta_label: "Page specific heading"
         home = (Path(gen.OUT) / 'index.html').read_text(encoding='utf-8')
         self.assertIn('id="ts-form"', home)
         self.assertIn('<label>Name<input name="name" autocomplete="name" required></label>', home)
-        self.assertIn('<label>Property address<input name="address" autocomplete="address-line1" required></label>', home)
+        self.assertIn('<label>Address of the property you want to sell<input name="address" autocomplete="address-line1" required></label>', home)
         self.assertNotIn('autocomplete="street-address"', home)
         self.assertIn('<label>Phone<input name="phone" type="tel" autocomplete="tel" inputmode="tel" required></label>', home)
         self.assertIn('<label>Email<input name="email" type="email" autocomplete="email" required></label>', home)
