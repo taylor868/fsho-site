@@ -63,7 +63,7 @@
   };
   var QUESTIONS = {
     type: ["What kind of property is it?", [["sfh", "Single-family house"], ["townhouse", "Townhouse"], ["multi_2_4", "Multi-family (2-4 units)"], ["condo", "Condo"], ["mobile", "Mobile or manufactured home"], ["land", "Vacant land"]]],
-    ownership: ["Are you the owner, or can you make the decision to sell?", [["sole_owner", "Yes, I'm the only owner"], ["all_agree", "Yes, and all owners agree"], ["decision_maker", "I'm an heir, executor, or have power of attorney"], ["no", "No, or not everyone agrees"]]],
+    ownership: ["Are you the owner, or can you make the decision to sell?", [["sole_owner", "Yes, I'm the only owner"], ["all_agree", "Yes, and all owners agree"], ["decision_maker", "I'm an heir, executor, or have power of attorney"], ["no", "No, or not everyone agrees"]], "We do not work with agents or wholesalers."],
     occupancy: ["Who is living there?", [["owner_occupied", "I live there"], ["tenant_occupied", "A tenant lives there"], ["vacant", "It's vacant"], ["unknown", "Not sure"]]],
     condition: ["What condition is the property in?", [["excellent", "Excellent"], ["good", "Good"], ["fair", "Fair"], ["needs_work", "Needs work"], ["major_repairs", "Major repairs"]]],
     listed: ["Is it listed with an agent?", [["not_listed", "Not listed"], ["listed_under_90", "Listed under 90 days"], ["listed_over_90", "Listed 90 days or more"], ["expired", "Listing expired"]]],
@@ -1267,6 +1267,15 @@ function boot(api) {
       h.id = "ts-question";
       h.textContent = spec[0];
       wrap.appendChild(h);
+      /* Display only. spec[2] is not an answer, not required, and not sent. */
+      if (spec[2]) {
+        var note = document.createElement("p");
+        note.className = "ts-note";
+        note.id = "ts-qnote";
+        note.textContent = spec[2];
+        h.setAttribute("aria-describedby", "ts-qnote");
+        wrap.appendChild(note);
+      }
       var row = document.createElement("div");
       row.className = "ts-choices";
       spec[1].forEach(function (opt) {

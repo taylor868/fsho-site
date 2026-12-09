@@ -52,6 +52,7 @@ button.vid{border:0;padding:0;cursor:pointer;background:#000;width:100%;aspect-r
 #ts-form fieldset.ts-step[hidden]{display:none}
 .ts-prog{margin:10px 0 0;font-size:13px;font-weight:700;letter-spacing:.02em;color:#3d5166;text-transform:uppercase}
 #ts-ask .ts-prog{margin:4px 0 0}
+#ts-ask .ts-note,.qf .ts-note{margin:0 0 6px;font-size:16px;line-height:1.4;font-weight:600;color:var(--n)}
 .ts-echo{display:flex;align-items:center;gap:8px;margin:10px 0 2px;padding:6px 4px 6px 12px;border-radius:10px;background:#f3f6f9;font-size:14px;color:#4a5160}
 .ts-echo-t{flex:1;min-width:0;display:flex;flex-direction:column;line-height:1.3}
 .ts-echo-t span{font-size:12px;font-weight:700;text-transform:uppercase;letter-spacing:.02em}

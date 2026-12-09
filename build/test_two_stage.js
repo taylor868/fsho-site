@@ -98,6 +98,8 @@ test("abandoning after stage 1 is tagged timeout for the 3 minute sweep and does
 test("townhouse stays listed and is quiet unless townhouse_route is hot", () => {
   assert.deepEqual(flow.QUESTIONS.type[1].map(function (opt) { return opt[0]; }), ["sfh", "townhouse", "multi_2_4", "condo", "mobile", "land"]);
   assert.deepEqual(flow.QUESTIONS.ownership[1].map(function (opt) { return opt[0]; }), ["sole_owner", "all_agree", "decision_maker", "no"]);
+  assert.equal(flow.QUESTIONS.ownership[2], "We do not work with agents or wholesalers.");
+  assert.equal(flow.QUESTIONS.type[2], undefined);
   const flipped = run();
   flipped.session = flow.createFlow(flipped.adapter, flipped.tag, { townhouse_route: "hot" });
   flipped.session.submitContact(contact);
@@ -1414,6 +1416,23 @@ async function clickThrough(ui, property, ownership) {
   await settleUi();
   assert.notEqual(cardText(ui), "");
 }
+
+test("the owner step shows a note and keeps the same choices", async () => {
+  await withPublicForm(producerFetch({ status: 200, body: { ok: true, claimed: true, tier: "hot", status: "claimed", priority_tier: null } }), async (ui) => {
+    ui.form.onsubmit({ preventDefault() {} });
+    await settleUi();
+    assert.doesNotMatch(nodeText(ui.ask), /We do not work with agents or wholesalers/);
+    findButton(ui.ask, "sfh").onclick();
+    await settleUi();
+    assert.match(nodeText(ui.ask), /Are you the owner, or can you make the decision to sell\?/);
+    assert.match(nodeText(ui.ask), /We do not work with agents or wholesalers\./);
+    assert.deepEqual(queryAll(ui.ask, "button,input").filter(function (b) { return b.tagName === "button"; }).map(function (b) { return b.dataset.v; }), ["sole_owner", "all_agree", "decision_maker", "no"]);
+    findButton(ui.ask, "sole_owner").onclick();
+    await settleUi();
+    assert.doesNotMatch(nodeText(ui.ask), /We do not work with agents or wholesalers/);
+    assert.match(nodeText(ui.ask), /Who is living there\?/);
+  });
+});
 
 test("paint keeps a screen for hot, follow-up, declined, and thrown renders", async () => {
   await withPublicForm(producerFetch({ status: 200, body: { ok: true, claimed: true, tier: "hot", status: "claimed", priority_tier: null } }), async (ui) => {
