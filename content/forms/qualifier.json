@@ -72,6 +72,7 @@
       "id": "ownership",
       "category": "O",
       "label": "Are you the owner, or can you make the decision to sell?",
+      "note": "We do not work with agents or wholesalers.",
       "options": [
         {
           "label": "Yes, I'm the only owner",

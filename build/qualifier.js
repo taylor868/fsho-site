@@ -8,6 +8,7 @@ function el(t,c,x){var e=document.createElement(t);if(c)e.className=c;if(x)e.tex
 function opt(i){var q=Q[i];return(q.options||[]).filter(function(o){return o.value==A[i]})[0]}
 function show(id){var q=Q[id];H.push(id);bar.style.width=Math.min(95,Math.round(100*H.length/(n+1)))+"%";box.innerHTML="";
 var h=el("h2","",q.label);h.tabIndex=-1;box.appendChild(h);
+if(q.note){var n=el("p","ts-note",q.note);n.id="ts-qnote";h.setAttribute("aria-describedby","ts-qnote");box.appendChild(n)}
 q.options.forEach(function(o){var b=el("button","qo",o.label);b.type="button";b.onclick=function(){A[id]=o.value;go(o.next)};box.appendChild(b)});
 if(H.length>1){var k=el("button","bk","\u2190 Back");k.type="button";k.onclick=function(){H.pop();var p=H.pop();delete A[p];show(p)};box.appendChild(k)}h.focus()}
 function go(nx){if(nx.indexOf("@")<0)return show(nx);
