@@ -114,9 +114,9 @@ The inline script is the official snapshot and runs as the parser reaches it, be
 
 When `pixels.enabled` is true, those same public pages also get, after the WhatConverts pair and still in `<head>`:
 
-- `<link rel="preconnect" href="https://www.clickcease.com">` and `<link rel="dns-prefetch" href="//www.clickcease.com">`. There is no preconnect to googletagmanager.com, and no second `gtag.js`.
-- ClickCease visitor monitoring: an async loader for `https://www.clickcease.com/monitor/stat.js`, plus a noscript image to `https://monitor.clickcease.com/stats/stats.aspx`.
-- Meta Pixel `959620977142967`: init and `PageView` only.
+- There is no preconnect to clickcease.com or googletagmanager.com, and no second `gtag.js`.
+- ClickCease visitor monitoring: `stat.js` is requested 4 seconds after window load (`__fshoDelay`). A noscript image to `https://monitor.clickcease.com/stats/stats.aspx` stays for browsers with JavaScript off.
+- Meta Pixel `959620977142967`: the stub, init, and `PageView` run in the head and queue. `fbevents.js` is requested 4 seconds after window load. WhatConverts (`176490.js`) and the GTM loader are not part of this delay.
 - OpenAI Pixel `AMsRexCaeaxScDiV9SGJcP` from `https://bzrcdn.openai.com/sdk/oaiq.min.js`: init only. No `page_viewed` on load.
 
 Immediately after `<body>`, the GTM noscript iframe for `GTM-TM6JSDLB`. Every public page loads the container on page load: `gtm_loader()` in `build/gen.py` puts a small inline script in the head that sets `window.dataLayer` first (so early pushes queue), then after `window` `load` waits for `requestIdleCallback` (2 s timeout), or `setTimeout` 1.5 s where that API is missing, and inserts one async `gtm.js?id=GTM-TM6JSDLB`. A `pointerdown` or `keydown` before then loads it at once. `window.__fshoGtm` is shared with `armGtm()` in `two-stage.js`, so a page requests `gtm.js` once. `/test-intake/` has no head loader; there `armGtm()` still waits for the first `pointerdown` or `keydown`. `armGtm()` keeps its `GTM-PLACEHOLDER` guard, and `gen.py` only emits the head loader when `gtm_id` is exactly `GTM-TM6JSDLB`. `tracking: false` does not remove these snippets.

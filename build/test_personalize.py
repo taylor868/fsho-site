@@ -16,7 +16,21 @@ class PersonalizeTests(unittest.TestCase):
 
     def test_bucket_copy_keeps_the_site_claims(self):
         ids = [b['id'] for b in PZ['buckets']]
-        self.assertEqual(ids, ['foreclosure', 'probate', 'divorce', 'landlord', 'repairs', 'fast'])
+        self.assertEqual(ids, ['foreclosure', 'probate', 'divorce', 'landlord', 'repairs', 'no-realtor', 'buyers', 'fast', 'cash'])
+        by = {b['id']: re.compile(b['match'], re.I) for b in PZ['buckets']}
+        for phrase, bucket in (
+            ('without a realtor', 'no-realtor'),
+            ('without an agent', 'no-realtor'),
+            ('cash home buyers', 'buyers'),
+            ('companies that buy houses', 'buyers'),
+            ('we buy houses', 'buyers'),
+            ('sell for cash', 'cash'),
+            ('sell my house for cash', 'cash'),
+        ):
+            self.assertRegex(phrase, by[bucket])
+        self.assertIsNone(by['no-realtor'].search('behind on payments'))
+        self.assertIsNone(by['cash'].search('sell my house fast'))
+        self.assertIsNotNone(by['fast'].search('sell my house fast'))
         for b in PZ['buckets']:
             re.compile(b['match'])
             self.assertTrue(b['sub'].startswith('Get a fair cash offer in 24 hours'), b['id'])
@@ -58,14 +72,26 @@ class PersonalizeTests(unittest.TestCase):
             for bad in ("it's after hours", 'after-hours', 'ah-note', 'mbar-ah', 'fsho_ah', "we're closed", 'first thing in the morning'):
                 self.assertNotIn(bad, t, str(page))
 
-    def test_beat_line_is_outside_the_lede_and_off_the_homepage(self):
+    def test_beat_line_is_outside_the_lede(self):
         # Andrew, Dec 8: a keyword swap replaces .lede textContent. The $2,000 sentence has to be a sibling.
+        # Andrew, Dec 10: the homepage gets that same sibling, plus the Google review, above the form.
         src = (ROOT / 'build' / 'hero-pre.js').read_text(encoding='utf-8')
         self.assertIn('lede.textContent = hit.s', src)
         self.assertNotIn('hbeat', src)
         home = self.html('')
-        self.assertNotIn('hbeat', home)
-        self.assertNotIn('We beat any cash offer by $2,000.', home)
+        home_hero = home.split('<section class="hero', 1)[1].split('id="ts-form"', 1)[0]
+        home_lede = home_hero.split('<p class="lede">', 1)[1].split('</p>', 1)[0]
+        self.assertNotIn('$2,000', home_lede)
+        self.assertLess(home_hero.index('</h1>'), home_hero.index('class="hbeat"'))
+        self.assertLess(home_hero.index('class="hbeat"'), home_hero.index('class="hq hq-top"'))
+        self.assertIn('<p class="hbeat"><strong>We beat any cash offer by $2,000.</strong></p>', home_hero)
+        self.assertIn('Eryn Galloway', home_hero)
+        main = home.split('<main>', 1)[1].split('</main>', 1)[0]
+        self.assertEqual(main.count('Facing foreclosure'), 1)
+        self.assertLess(main.index('Two ways to sell'), main.index('Quick check before you start'))
+        step1 = main.split('id="ts-s1"', 1)[1].split('</fieldset>', 1)[0]
+        self.assertNotIn('Quick check', step1)
+        self.assertNotIn('condo', step1)
         for slug in ('sell-your-house-fast', 'companies-that-buy-houses', 'how-it-works'):
             hero = self.html(slug).split('<section class="hero', 1)[1].split('id="ts-form"', 1)[0]
             lede = hero.split('<p class="lede">', 1)[1].split('</p>', 1)[0]

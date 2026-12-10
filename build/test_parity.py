@@ -125,6 +125,15 @@ AD_LANDINGS = (
         'only': 'Want to sell my house for cash?',
         'max_faq': 6,
     },
+    {
+        # Andrew, Dec 10: without-a-realtor ad page. Headline, form, two ways to sell, then the comparison.
+        'slug': 'sell-your-house-without-a-realtor',
+        'h1': 'Sell Your House Without a Realtor',
+        'title': 'Sell Your House Without a Realtor | No Commission',
+        'meta': 'Sell your house without a realtor. Get a cash offer now, or a market sale with no commission and closing costs covered. Call (910) 636-6669.',
+        'only': 'Market sale, no commission',
+        'max_faq': 4,
+    },
 )
 
 
@@ -226,7 +235,7 @@ class ParityTests(unittest.TestCase):
         env.pop('FSHO_USE_REAL_ADAPTER', None)
         proc = subprocess.run([sys.executable, 'build/gen.py', '--check'], cwd=ROOT, env=env, capture_output=True, text=True)
         self.assertEqual(proc.returncode, 0, proc.stdout + proc.stderr)
-        self.assertIn('OK: 25 pages, 39 markets, 16 redirects', proc.stdout)
+        self.assertIn('OK: 26 pages, 39 markets, 16 redirects', proc.stdout)
         for name in ('california', 'connecticut', 'massachusetts', 'mississippi', 'north-carolina', 'pennsylvania', 'rhode-island', 'washington'):
             self.assertIn(f'content/markets/{name}.json: title is ', proc.stdout)
         self.assertNotIn('ERROR', proc.stdout)
@@ -781,6 +790,7 @@ cta_label: "Page specific heading"
             'companies-that-buy-houses': Path(gen.OUT) / 'companies-that-buy-houses' / 'index.html',
             'sell-your-house-for-cash': Path(gen.OUT) / 'sell-your-house-for-cash' / 'index.html',
             'sell-your-house-fast': Path(gen.OUT) / 'sell-your-house-fast' / 'index.html',
+            'sell-your-house-without-a-realtor': Path(gen.OUT) / 'sell-your-house-without-a-realtor' / 'index.html',
             'selling-a-house-in-pre-foreclosure': Path(gen.OUT) / 'selling-a-house-in-pre-foreclosure' / 'index.html',
             'selling-a-house-in-divorce': Path(gen.OUT) / 'selling-a-house-in-divorce' / 'index.html',
             'selling-an-inherited-house': Path(gen.OUT) / 'selling-an-inherited-house' / 'index.html',
@@ -808,7 +818,11 @@ cta_label: "Page specific heading"
             self.assertNotIn('[PLACEHOLDER:', html, name)
             self.assertNotIn('homes listed with an agent', html, name)
             self.assertNotIn('less than 7 years', html, name)
-            self.assertIn('class="mnav"', html, name)
+            if name in {spec['slug'] for spec in AD_LANDINGS}:
+                self.assertNotIn('class="mnav"', html, name)
+                self.assertIn('class="top top-slim"', html, name)
+            else:
+                self.assertIn('class="mnav"', html, name)
             self.assertIn(phone, html, name)
             # Taylor, Nov 22, 2026: the consent box is required on every form, never pre-checked, and names Google Maps.
             box = re.search(r'<label class="consent" data-consent-size="12"><input type="checkbox" name="consent" required aria-describedby="consent-err">(.*?)</label>', html)
@@ -988,7 +1002,7 @@ cta_label: "Page specific heading"
         for market in (self.root / 'content' / 'markets').glob('*.json'):
             slug = json.loads(market.read_text(encoding='utf-8'))['slug']
             form_pages.append(out / slug / 'index.html')
-        self.assertEqual(len(form_pages), 52)
+        self.assertEqual(len(form_pages), 53)
         cash = re.compile(r'<a class="btn btn-o" href="([^"]+)">Get My Fair Cash Offer</a>')
         sticky = re.compile(r'<a class="sticky s2b" href="([^"]+)">Get Offer</a>')
         for path in form_pages:
@@ -1196,7 +1210,7 @@ cta_label: "Page specific heading"
                 pages.append((rel, text))
             else:
                 redirects.append((rel, text))
-        self.assertEqual(len(pages), 64)  # + /next-steps/ (SL-39, published)
+        self.assertEqual(len(pages), 65)  # + /sell-your-house-without-a-realtor/ (Andrew, Dec 10)
         self.assertEqual(len(redirects), 16)
         for rel, text in pages:
             if rel == 'test-intake/index.html':
@@ -1298,8 +1312,13 @@ cta_label: "Page specific heading"
             self.assertNotIn('gtag("config"', doc, name)
             self.assertNotIn('G-M60CT888RJ', doc, name)
             self.assertNotIn('rel="preconnect" href="https://www.googletagmanager.com"', doc, name)
-            self.assertIn('<link rel="preconnect" href="https://www.clickcease.com">', head, name)
-            self.assertIn('<link rel="dns-prefetch" href="//www.clickcease.com">', head, name)
+            # stat.js and fbevents.js wait 4s after load. No preconnect, so the phone does not open those connections during first paint.
+            self.assertNotIn('rel="preconnect" href="https://www.clickcease.com"', head, name)
+            self.assertNotIn('dns-prefetch" href="//www.clickcease.com"', head, name)
+            self.assertIn('__fshoDelay=function', head, name)
+            self.assertIn('setTimeout(run,4000)', head, name)
+            self.assertIn('window.__fshoDelay(function(){script.src=target', head, name)
+            self.assertIn('window.__fshoDelay(function(){t.src=v;', head, name)
             self.assertIn('https://www.clickcease.com/monitor/stat.js', head, name)
             self.assertIn('src="https://monitor.clickcease.com/stats/stats.aspx"', head, name)
             self.assertNotIn('cccontrack.js', head, name)
@@ -1323,7 +1342,9 @@ cta_label: "Page specific heading"
             self.assertIn('tracking:false', doc, name)
             self.assertIn('clickcease:""', doc, name)
             self.assertLess(head.index('var $wc_load=function'), head.index('176490.js'), name)
-            self.assertLess(head.index('176490.js'), head.index('rel="preconnect"'), name)
+            self.assertLess(head.index('176490.js'), head.index('__fshoDelay'), name)
+            gtm = head.split('window.dataLayer=window.dataLayer', 1)[1].split('</script>', 1)[0]
+            self.assertNotIn('__fshoDelay', gtm, name)
         self.assertIn('publicForm: publicForm', home)
         self.assertIn('data-public="1"', home)
         self.assertIn('href="#offer"', home)
@@ -1349,7 +1370,7 @@ cta_label: "Page specific heading"
         self.assertIn('tracking:false', test_page)
         self.assertNotIn('data-public="1"', test_page)
         for needle in (
-            '176490', 'rel="preconnect" href="https://www.clickcease.com"',
+            '176490', '__fshoDelay',
             'monitor.clickcease.com/stats', 'fbevents', 'oaiq', 'ns.html',
             'FSHO_PIXELS', 'cccontrack', "fbq(", 'fbq("',
         ):
@@ -1373,6 +1394,7 @@ cta_label: "Page specific heading"
         self.assertIn('176490.js', quiet)
         self.assertIn('clickcease:""', quiet)
         self.assertNotIn('rel="preconnect" href="https://www.clickcease.com"', quiet)
+        self.assertNotIn('__fshoDelay', quiet)
         self.assertNotIn('monitor.clickcease.com/stats', quiet)
         self.assertNotIn('fbevents.js', quiet)
         self.assertNotIn('oaiq.min.js', quiet)
@@ -1461,7 +1483,7 @@ cta_label: "Page specific heading"
             self.assertNotIn('Brett C.', visible, slug)
             self.assertNotIn('Sell your house fast, for a fair cash offer', html, slug)
             self.assertIn('More answers are on the FAQ page.', html, slug)
-            if slug in ('companies-that-buy-houses', 'sell-your-house-fast'):
+            if slug in ('companies-that-buy-houses', 'sell-your-house-fast', 'sell-your-house-without-a-realtor'):
                 self.assertIn('3–6 months+', html, slug)
                 self.assertNotIn('Sale price', html, slug)
             else:
@@ -1480,6 +1502,16 @@ cta_label: "Page specific heading"
             self.assertIn('oaiq("init", { pixelId: "AMsRexCaeaxScDiV9SGJcP" });', html, slug)
             self.assertIn('window.FSHO_PIXELS=', html, slug)
             self.assertIn('<script src="//s.ksrndkehqnwntyxlhgto.com/176490.js" defer></script>', html, slug)
+            self.assertIn('class="top top-slim"', html, slug)
+            self.assertIn('class="btn btn-o hd-jump" href="#offer">Get your offer</a>', html, slug)
+            self.assertNotIn('class="mnav"', html, slug)
+            self.assertIn('class="ft ft-slim"', html, slug)
+            foot = html.split('<footer', 1)[1]
+            self.assertIn('href="/how-it-works/">How It Works</a>', foot, slug)
+            self.assertIn('href="/privacy/"', foot, slug)
+            self.assertIn('1971 E Beltline Ave NE Ste 106, Grand Rapids, MI 49525', foot, slug)
+            self.assertNotIn('Email offer@fsho.co', foot, slug)
+            self.assertNotIn('<nav>', html.split('<header', 1)[1].split('</header>', 1)[0], slug)
             self.assertIn('tracking:false', html, slug)
             self.assertIn('clickcease:""', html, slug)
             agent = next(b for b in ld_blocks(html) if b.get('@type') == 'LocalBusiness')
@@ -1536,7 +1568,13 @@ cta_label: "Page specific heading"
             if '<footer' not in doc:
                 continue
             footed += 1
-            self.assertIn(footer_bit, doc, str(path))
+            if 'class="ft ft-slim"' in doc:
+                self.assertIn(
+                    '<p class="contact"><a href="tel:+19106366669">(910) 636-6669</a> · call or text</p>',
+                    doc, str(path))
+                self.assertNotIn('Email offer@fsho.co', doc.split('<footer', 1)[1], str(path))
+            else:
+                self.assertIn(footer_bit, doc, str(path))
             blocks = ld_blocks(doc)
             agent = next(b for b in blocks if b.get('@type') == 'LocalBusiness')
             self.assertEqual(agent['email'], email, str(path))
@@ -1785,6 +1823,11 @@ faq:
             self.assertNotIn('RealEstateAgent', f.read_text(encoding='utf-8'), str(f))
         probate = (out / 'selling-a-house-in-probate' / 'index.html').read_text(encoding='utf-8')
         self.assertIn(g_text(pf).split('</b> ', 1)[1], probate)
+        phead, pbody = probate.split('</head>', 1)
+        self.assertIn('.hrate{min-height:50px', phead)
+        self.assertIn('.hero.compact{padding:36px 0}', phead)
+        self.assertNotIn('.hrate{', pbody)
+        self.assertNotIn('.hero.compact{padding', pbody)
 
 
     def test_inherited_landing_matches_the_ad_group(self):
@@ -1859,7 +1902,8 @@ faq:
             self.assertIn('w.__fshoLate=function', head, slug)
             self.assertIn("fbq('init', '959620977142967');fbq('track', 'PageView');", head, slug)
             self.assertIn('oaiq("init", { pixelId: "AMsRexCaeaxScDiV9SGJcP" });', head, slug)
-            self.assertIn('window.__fshoLate(function(){t.src=v;', head, slug)
+            self.assertIn('window.__fshoDelay(function(){t.src=v;', head, slug)
+            self.assertIn('w.__fshoLate(function(){var f=d.getElementsByTagName(s)[0];', head, slug)
             self.assertIn('https://www.clickcease.com/monitor/stat.js', head, slug)
             # GTM loader and WhatConverts are untouched.
             self.assertIn('GTM-TM6JSDLB', head, slug)
@@ -1941,10 +1985,12 @@ faq:
         faq_ld = next(b for b in ld_blocks(cash) if b.get('@type') == 'FAQPage')
         qa = {e['name']: e['acceptedAnswer']['text'] for e in faq_ld['mainEntity']}
         self.assertEqual(qa['What if I already have another cash offer?'], "We beat any cash offer by $2,000.")
-        # Other pages keep the original synchronous loaders and the clickcease preconnect.
+        # Other pages delay Facebook and ClickCease the same way, and do not use the OpenAI late scheduler.
         home = (out / 'index.html').read_text(encoding='utf-8').split('</head>', 1)[0]
         self.assertNotIn('__fshoLate', home)
-        self.assertIn('rel="preconnect" href="https://www.clickcease.com"', home)
+        self.assertIn('__fshoDelay', home)
+        self.assertIn('setTimeout(run,4000)', home)
+        self.assertNotIn('rel="preconnect" href="https://www.clickcease.com"', home)
         # Companies page: the "Watch a seller's story" link left the hero.
         comp = (out / 'companies-that-buy-houses' / 'index.html').read_text(encoding='utf-8')
         self.assertNotIn("Watch a seller", comp)
