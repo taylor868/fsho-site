@@ -57,6 +57,20 @@ FORM1_NAMES = {'address': 1, 'first': 2, 'phone': 2, 'email': 2}  # names the he
 # Stay out of sitemap.xml even if noindex or sitemap frontmatter changes.
 # Absolute URLs use site.json "domain" (the canonical origin). Never a deploy or preview hostname.
 SITEMAP_SKIP = {'test-intake', 'step-2', 'thank-you', 'next-steps'}
+# Paid ad landing pages. Not in the header nav. Slim header (logo, phone, jump to the
+# form) and a short footer (address, phone, privacy links, and one How It Works link).
+PAID_LANDINGS = {
+    'companies-that-buy-houses',
+    'sell-your-house-as-is',
+    'sell-your-house-fast',
+    'sell-your-house-for-cash',
+    'sell-your-house-without-a-realtor',
+    'selling-a-house-in-divorce',
+    'selling-a-house-in-pre-foreclosure',
+    'selling-a-house-in-probate',
+    'selling-a-house-with-tenants',
+    'selling-an-inherited-house',
+}
 # Self-hosted video for the post-submit /next-steps/ page: content/video/ -> dist/video/.
 VIDEO_EXT = {'.mp4', '.webm', '.vtt'}
 MAX_VIDEO = 6 * 1024 * 1024
@@ -398,9 +412,10 @@ ADS_CALL_SEND_TO = 'AW-16781895992/YrLzCKa9g4sdELjSncI-'
 META_PIXEL_ID = '959620977142967'
 OPENAI_PIXEL_ID = 'AMsRexCaeaxScDiV9SGJcP'
 OPENAI_SRC = 'https://bzrcdn.openai.com/sdk/oaiq.min.js'
-CC_PRECONNECT = 'https://www.clickcease.com'
-CC_DNS = '//www.clickcease.com'
 CC_MONITOR = 'https://www.clickcease.com/monitor/stat.js'
+# Facebook fbevents.js and ClickCease stat.js wait this long after window load.
+# The fbq stub and PageView stay in the head and queue. WhatConverts and GTM are not delayed here.
+PIXEL_DELAY_MS = 4000
 CC_CONVERSION = 'https://www.clickcease.com/monitor/cccontrack.js'
 CC_STATS_IMG = 'https://monitor.clickcease.com/stats/stats.aspx'
 
@@ -435,29 +450,29 @@ def pixels_on(site):
         return False
     return True
 
-def clickcease_visitor(late=False):
-    inject = 'script.src=target;var elem=document.head;elem.appendChild(script);'
-    if late: inject = 'window.__fshoLate(function(){' + inject + '});'
+def clickcease_visitor():
+    # stat.js itself waits. The noscript image is for browsers with JS off.
     return (
         '<script>var script=document.createElement("script");'
         'script.async=true;script.type="text/javascript";'
         'var target="' + CC_MONITOR + '";'
-        + inject +
+        'window.__fshoDelay(function(){script.src=target;document.head.appendChild(script)});'
         '</script>'
         '<noscript><a href="https://www.clickcease.com" rel="nofollow">'
         '<img src="' + CC_STATS_IMG + '" alt="ClickCease"></a></noscript>'
     )
 
-def meta_pixel(pid, late=False):
-    inject = "t.src=v;s=b.getElementsByTagName(e)[0];s.parentNode.insertBefore(t,s)"
-    if late: inject = "window.__fshoLate(function(){" + inject + "})"
+def meta_pixel(pid):
+    # The stub and PageView run while the HTML parses, so a later Lead stays queued.
+    # fbevents.js itself waits until __fshoDelay fires.
     return (
         "<script>!function(f,b,e,v,n,t,s)"
         "{if(f.fbq)return;n=f.fbq=function(){n.callMethod?"
         "n.callMethod.apply(n,arguments):n.queue.push(arguments)};"
         "if(!f._fbq)f._fbq=n;n.push=n;n.loaded=!0;n.version='2.0';"
         "n.queue=[];t=b.createElement(e);t.async=!0;"
-        + inject + "}(window,document,'script',"
+        "window.__fshoDelay(function(){t.src=v;s=b.getElementsByTagName(e)[0];s.parentNode.insertBefore(t,s)})"
+        "}(window,document,'script',"
         "'https://connect.facebook.net/en_US/fbevents.js');"
         "fbq('init', '" + pid + "');"
         "fbq('track', 'PageView');"
@@ -481,6 +496,14 @@ def openai_pixel(pid, late=False):
         '</script>'
     )
 
+DELAY_SCHED = (
+    '<script>(function(w,d){var q=[],on=0;w.__fshoDelay=function(f){on?f():q.push(f)};'
+    'function run(){if(on)return;on=1;while(q.length)try{q.shift()()}catch(e){}}'
+    'function arm(){setTimeout(run,' + str(PIXEL_DELAY_MS) + ')}'
+    'if(d.readyState==="complete")arm();else w.addEventListener("load",arm,{once:true})'
+    '})(window,document)</script>'
+)
+
 LATE_SCHED = (
     '<script>(function(w,d){var q=[],on=0;w.__fshoLate=function(f){on?f():q.push(f)};'
     'function run(){if(on)return;on=1;while(q.length)try{q.shift()()}catch(e){}}'
@@ -492,17 +515,19 @@ LATE_SCHED = (
 
 def approved_head(site, late=False):
     """ClickCease visitor, Meta PageView, and OpenAI init. No conversion on parse.
-    late=True (page frontmatter late_third_party: true) keeps every init/queue call in the head but
-    injects the three vendor files after window load (idle, 2 s cap) or at the first tap/keypress.
-    The Google tag, GTM loader and WhatConverts are not touched by this."""
+    stat.js and fbevents.js load PIXEL_DELAY_MS after window load. The fbq stub and PageView
+    stay in the head so a Lead that happens first is queued. No preconnect: that would open
+    the connection during first paint. late=True (late_third_party) still delays only the
+    OpenAI file, after window load (idle, 2 s cap) or at the first tap or keypress.
+    The GTM loader and WhatConverts are not touched by this."""
     if not pixels_on(site):
         return ''
     px = site['pixels']
     return (
-        (LATE_SCHED if late else '<link rel="preconnect" href="' + CC_PRECONNECT + '">'
-        '<link rel="dns-prefetch" href="' + CC_DNS + '">')
-        + clickcease_visitor(late)
-        + meta_pixel(px['meta_pixel_id'], late)
+        DELAY_SCHED
+        + clickcease_visitor()
+        + meta_pixel(px['meta_pixel_id'])
+        + (LATE_SCHED if late else '')
         + openai_pixel(px['openai_pixel_id'], late)
     )
 
@@ -1173,7 +1198,8 @@ def check(site, pages, markets, redirects, errs):
         if p.get('hero_video') is not None and not isinstance(p.get('hero_video'), bool): E.append(f'{p["_src"]}: hero_video must be true/false')
         if p.get('hero_trust_line') is not None and (not isinstance(p.get('hero_trust_line'), str) or not p['hero_trust_line'].strip()):
             E.append(f'{p["_src"]}: hero_trust_line must be a non-empty string when set')
-        if p.get('hero_review_top') and not p.get('hero_proof_lite'): E.append(f'{p["_src"]}: hero_review_top needs hero_proof_lite: true')
+        if p.get('hero_review_top') and p.get('hero_proof'):
+            E.append(f'{p["_src"]}: hero_review_top repeats the review already shown by hero_proof')
         # The $2,000 line is its own element, never inside .lede: hero-pre.js replaces the lede
         # text when a keyword matches, and that swap must not remove this sentence.
         if 'hero_beat' in p and p.get('hero_beat') != 'We beat any cash offer by $2,000.':
@@ -1552,10 +1578,13 @@ def build(site, pages, markets, redirects, live):
                 f'<a href="{esc(r["url"])}" target="_blank" rel="noopener noreferrer">{r["source"]}'
                 '<span class="sr-only"> (opens in a new tab)</span></a></cite></blockquote>')
     def review_below(top=False):
-        # top=True (hero_review_top pages): the same review renders in the headline column, right under
-        # the rating pill, instead of below the form. It is still the one site.json proof.review, word for word.
+        # top=True (hero_review_top pages): the same review renders in the headline column, above the
+        # form, instead of below it. It is still the one site.json proof.review, word for word.
+        # The quote rules live here so a page can show the review without the lite proof CSS.
         r = PF['review']
-        css = ('<style data-head>.hq.hq-top{margin:12px 0 0;max-width:none}'
+        css = ('<style data-head>.hq blockquote{margin:0;padding:0 0 0 14px;border-left:3px solid #ffd2b8;font-size:17px;line-height:1.45;color:#fff;font-style:italic}'
+               '.hq cite{display:block;font-style:normal;font-size:14px;margin-top:6px;color:#e8eef4}.hq cite a{color:#ffd2b8}'
+               '.hq.hq-top{margin:12px 0 0;max-width:none}'
                '@media(max-width:860px){.hq.hq-top{margin:8px 0 0}.hq.hq-top blockquote{font-size:14px;line-height:1.4}}</style>') if top else ''
         return (css + f'<div class="hq{" hq-top" if top else ""}"><blockquote>&ldquo;{esc(r["quote"])}&rdquo;<cite>&mdash; {esc(r["name"])}, <a href="{esc(r["url"])}" target="_blank" rel="noopener noreferrer">{r["source"]}<span class="sr-only"> (opens in a new tab)</span></a></cite></blockquote></div>')
     def video_lite():
@@ -1683,12 +1712,15 @@ def build(site, pages, markets, redirects, live):
         if lite: cls += ' hlite'
         badges = (PROOF_CSS + proof_lite(trust_line)) if lite else (proof_block(pvideo) if proof else trust)
         below = review_below() if lite else ''
-        if lite and review_top:
+        if review_top and lite:
             badges, below = badges + review_below(top=True), ''
+        elif review_top and not proof:
+            # Homepage: keep the trust badges, and put the same review in the headline column.
+            badges = badges + review_below(top=True)
         # Sibling of .lede, not a child: a keyword swap sets .lede textContent and would erase
         # a sentence that lived inside it. Pages without hero_beat emit nothing here.
         beat_html = ('<style data-head>.hbeat{font-size:20px;font-weight:800;line-height:1.35;margin:.4em 0 0}'
-                     '@media(max-width:860px){.hero.hasproof .hbeat{font-size:15px}}</style>'
+                     '@media(max-width:860px){.hero .hbeat{font-size:15px}}</style>'
                      f'<p class="hbeat"><strong>{esc(beat)}</strong></p>') if beat else ''
         return f'<section class="{cls}" id="offer"><div class="wrap hg"><div><p class="eyebrow">{eyebrow or S["hero_eyebrow"]}</p><h1>{h}</h1><p class="lede">{sub}</p>{beat_html}{hero_slots(personalize) if intake else ""}{badges}</div>{panel}{below}</div></section>'
     sits = '<div class="grid3">' + ''.join(f'<div class="card"><div class="ic">{x["icon"]}</div><h3>{x["title"]}</h3><p>{x["text"]}</p></div>' for x in S['situations']) + '</div>'
@@ -1869,7 +1901,7 @@ def build(site, pages, markets, redirects, live):
         if src.startswith('http://') or src.startswith('https://'): return src
         if not src.startswith('/'): src = '/' + src
         return S['domain'] + src
-    def page(path, title, desc, body, noindex, canonical=None, og_title=None, og_image=None, faq_ld=None, file_rel=None, offer_href='#offer', crumbs=None, service=None, late=False):
+    def page(path, title, desc, body, noindex, canonical=None, og_title=None, og_image=None, faq_ld=None, file_rel=None, offer_href='#offer', crumbs=None, service=None, late=False, slim=False):
         canon = canonical or (S['domain'] + path)
         robots = '<meta name="robots" content="noindex,nofollow">' if (preview or noindex) else ''
         banner = '<div style="background:#c00;color:#fff;text-align:center;font:700 13px system-ui;padding:4px">PREVIEW: not the live site. Form data is only logged, never sent.</div>' if preview else ''
@@ -1930,6 +1962,21 @@ def build(site, pages, markets, redirects, live):
         gtm_ns = gtm_noscript(S) if public else ''
         px = pixels_script(S, call_conversion=not (ns_slug and path.strip('/') == ns_slug)) if public else ''
         foot_addr = f'<div class="contact"><address style="font-style:normal">{address_line(S)}</address></div>' if address_line(S) and public else ''
+        legal_links = ''.join(f'<a href="{n["href"]}">{n["label"]}</a>' for n in S["footer"]["legal"])
+        company_extra = ''.join(f'<a href="{n["href"]}">{n["label"]}</a>' for n in S["footer"]["company_extra"])
+        if slim:
+            header = (f'<header class="top top-slim"><div class="wrap hd"><a href="/" class="logo"><img src="{S["logo"]}" alt="{logo_alt}" fetchpriority="high"></a>'
+                      f'<a class="btn btn-o hd-jump" href="{offer_href}">Get your offer</a><a class="btn btn-call" href="tel:{TEL}">📞 {PH}</a></div></header>')
+            footer = (f'<footer class="ft ft-slim"><div class="wrap fg"><div><p class="contact"><a href="tel:{TEL}">{PH}</a> · call or text</p>{foot_addr}'
+                      f'<a href="/how-it-works/">How It Works</a></div><div><strong>Privacy</strong>{legal_links}</div></div>'
+                      f'<p class="wrap copy">{S["footer"]["copyright"]}</p></footer>')
+        else:
+            header = (f'<header class="top"><div class="wrap hd"><a href="/" class="logo"><img src="{S["logo"]}" alt="{logo_alt}" fetchpriority="high"></a><nav>{navl}</nav>'
+                      f'<a class="btn btn-call" href="tel:{TEL}">📞 {PH}</a></div><nav class="mnav" aria-label="Sections"><a href="/how-it-works/">How It Works</a><a href="/reviews/">Reviews</a><a href="/faq/">FAQ</a></nav></header>')
+            footer = (f'<footer class="ft"><div class="wrap fg"><div><img src="{S["logo"]}" alt="" class="inv" loading="lazy"><p>{S["footer"]["about"]}</p>'
+                      f'<p class="contact"><a href="tel:{TEL}">{PH}</a> · call or text · <a class="mail" href="mailto:{EMAIL}">Email {EMAIL}</a></p>{foot_addr}</div>'
+                      f'<div><strong>Company</strong>{navl}{company_extra}</div>'
+                      f'<div><strong>Legal</strong>{legal_links}</div></div><p class="wrap copy">{S["footer"]["copyright"]}</p></footer>')
         # Hero/video <style data-head> blocks are emitted next to their markup; hoist them into the head so the
         # rules are in place at first paint (a <style> mid-body re-lays out the hero after paint = layout shift).
         hoisted = ''.join(dict.fromkeys(re.findall(r'<style data-head>.*?</style>', body, re.S)))
@@ -1937,11 +1984,9 @@ def build(site, pages, markets, redirects, live):
         hoisted = hoisted.replace('<style data-head>', '<style>')
         doc = f'''<!doctype html><html lang="en"><head>{robots}<meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">{wc}{extra}{gtml}<title>{esc(title)}</title><meta name="description" content="{esc(desc)}"><link rel="icon" href="/favicon.png"><link rel="canonical" href="{esc(canon)}">{''.join(og)}<style>{CSS}</style>{hoisted}
 {scripts}</head><body>{gtm_ns}{px}{banner}
-<header class="top"><div class="wrap hd"><a href="/" class="logo"><img src="{S["logo"]}" alt="{logo_alt}" fetchpriority="high"></a><nav>{navl}</nav><a class="btn btn-call" href="tel:{TEL}">📞 {PH}</a></div><nav class="mnav" aria-label="Sections"><a href="/how-it-works/">How It Works</a><a href="/reviews/">Reviews</a><a href="/faq/">FAQ</a></nav></header>
+{header}
 <main>{body}</main>
-<footer class="ft"><div class="wrap fg"><div><img src="{S["logo"]}" alt="" class="inv" loading="lazy"><p>{S["footer"]["about"]}</p><p class="contact"><a href="tel:{TEL}">{PH}</a> · call or text · <a class="mail" href="mailto:{EMAIL}">Email {EMAIL}</a></p>{foot_addr}</div>
-<div><strong>Company</strong>{navl}{''.join(f'<a href="{n["href"]}">{n["label"]}</a>' for n in S["footer"]["company_extra"])}</div>
-<div><strong>Legal</strong>{''.join(f'<a href="{n["href"]}">{n["label"]}</a>' for n in S["footer"]["legal"])}</div></div><p class="wrap copy">{S["footer"]["copyright"]}</p></footer>
+{footer}
 <div class="mbar" id="mbar"><div class="mbar-b"><a class="sticky" href="tel:{TEL}"><span aria-hidden="true">📞 </span>Call or text<span class="sr-only"> {PH}</span></a><a class="sticky s2b" href="{offer_href}">Get Offer</a></div></div>{MBAR if public else ""}
 <script>{JS}</script></body></html>'''
         rel = file_rel or ('index.html' if path == '/' else path.strip('/') + '/index.html')
@@ -1967,7 +2012,7 @@ def build(site, pages, markets, redirects, live):
             body = hero(p['hero_headline'], p['hero_sub'], intake=True, compact=bool(p.get('hero_compact')), rating=bool(p.get('hero_rating')), proof=bool(p.get('hero_proof')), personalize=bool(p.get('personalize')), eyebrow=p.get('hero_eyebrow') or None, lite=bool(p.get('hero_proof_lite')), trust_line=p.get('hero_trust_line') or '', pvideo=p.get('hero_video', True) is not False, review_top=bool(p.get('hero_review_top')), beat=p.get('hero_beat') or '') + body
         page(path, p['title'], (p.get('meta_description') or '').replace('{{phone}}', PH), body, bool(p.get('noindex', False) or p.get('draft')),
              canonical=p.get('canonical') or None, og_title=p.get('og_title') or None, og_image=p.get('og_image') or None,
-             faq_ld=faq_ld_items(body, p.get('faq'), p.get('body'), p['slug']), file_rel=file_rel, offer_href=offer, late=bool(p.get('late_third_party')),
+             faq_ld=faq_ld_items(body, p.get('faq'), p.get('body'), p['slug']), file_rel=file_rel, offer_href=offer, late=bool(p.get('late_third_party')), slim=p['slug'] in PAID_LANDINGS,
              service=[] if (p['template'] in ('home', 'situation') and p['slug'] not in ('contact-us', '404')) else None)
         built += 1
         if p.get('sitemap', True) and not p.get('noindex') and not p.get('draft') and p['slug'] not in SITEMAP_SKIP and p['slug'] != '404':
@@ -1995,8 +2040,11 @@ def build(site, pages, markets, redirects, live):
                         + (f'<h3>How a sale closes in {s}</h3><ul class="sit-list">' + ''.join(f'<li><strong>{a}</strong> {b}</li>' for a, b in loc['process']) + '</ul>' if loc.get('process') else '')
                         + (f'<h3>{s} seller questions</h3>' + faqh(loc_faq) if loc_faq else '')
                         + '<p class="fine">General information about selling in ' + s + ', not legal advice. Laws and timelines change, so check with a local attorney in ' + s + ' about your situation.</p></div></section>')
-        body = (hero(m['headline'], m['hero_sub'], intake=True, bias=state_bias(m['state'])) + f'<section class="wrap pad"><div class="qual">{S["qualifier"].replace("from the owner.", "from the owner in " + s + ".")}</div><h2 class="c">Common reasons {s} homeowners call us</h2>{sit_links(s)}{cities_txt}{city_links_html}</section>'
+        # Quick check sits after the steps, not directly under the form, so Step 1 stays the address on a phone.
+        qual = S["qualifier"].replace("from the owner.", "from the owner in " + s + ".")
+        body = (hero(m['headline'], m['hero_sub'], intake=True, bias=state_bias(m['state'])) + f'<section class="wrap pad"><h2 class="c">Common reasons {s} homeowners call us</h2>{sit_links(s)}{cities_txt}{city_links_html}</section>'
                 + f'<section class="alt"><div class="wrap pad"><h2 class="c">How it works in {s}</h2>{state_steps(s)}<p class="c"><a href="/faq/">Questions about selling in {s}? Read the FAQ.</a></p><p class="c">Weighing a cash sale? See how to <a href="/sell-your-house-for-cash/">sell your house for cash</a> in {s}, or what to look for in <a href="/companies-that-buy-houses/">companies that buy houses</a>.</p></div></section>'
+                + f'<section class="wrap pad"><div class="qual">{qual}</div></section>'
                 + loc_html
                 + yt_page(m['slug'], path)
                 + f'<section class="wrap pad">{testis(m.get("testimonials") or S["testimonials"])}{local_html}</section>' + cta(m.get('cta_label'), '#offer'))

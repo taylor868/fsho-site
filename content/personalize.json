@@ -1,5 +1,5 @@
 {
-  "_note": "Search-matched hero copy (homepage + general ad landers with personalize: true). First match wins; no match keeps the page's own H1. Claims must stay word-for-word with what the site and ads already say ('fair cash offer in 24 hours', as-is, no repairs, no agent commission). H1s write as-is with a non-breaking hyphen (\\u2011) so it never wraps as 'as- / is'. Matched against utm_term, keyword and utm_campaign. ?fsho_intent=<id> forces a bucket for demos.",
+  "_note": "Search-matched hero copy (homepage + general ad landers with personalize: true). First match wins; no match keeps the page's own H1. Situation buckets come before the general ones (no-realtor, buyers, fast, cash) so a foreclosure or probate term still wins when the campaign also says cash. cash is last so a term that also says fast keeps the fast headline. Claims must stay word-for-word with what the site and ads already say ('fair cash offer in 24 hours', as-is, no repairs, no agent commission). H1s write as-is with a non-breaking hyphen (\\u2011) so it never wraps as 'as- / is'. Matched against utm_term, keyword and utm_campaign. ?fsho_intent=<id> forces a bucket for demos.",
   "sources": [
     "utm_term",
     "keyword",
@@ -47,11 +47,32 @@
       "sub": "Get a fair cash offer in 24 hours. No repairs, no cleaning, no agent commission, and we cover closing costs."
     },
     {
+      "id": "no-realtor",
+      "label": "Without a realtor or agent",
+      "match": "without (a |an )?(realtor|agent)|no realtor|no agent",
+      "h1": "Sell your house without a realtor.",
+      "sub": "Get a fair cash offer in 24 hours, or a market sale with no agent commission. Sell as-is with no repairs, and we cover closing costs."
+    },
+    {
+      "id": "buyers",
+      "label": "Cash home buyers / we buy houses",
+      "match": "cash home buyers?|companies that buy|we buy houses|company that buys",
+      "h1": "Cash home buyers: a fair cash offer in 24 hours.",
+      "sub": "Get a fair cash offer in 24 hours. Sell as-is with no repairs, no agent commission, and we cover closing costs."
+    },
+    {
       "id": "fast",
       "label": "Relocation / sell fast",
       "match": "relocat|moving|job transfer|transferr|military|pcs|out of state|downsiz|new job|fast|quick|asap|urgent",
       "h1": "Need to sell fast? Sell on your timeline.",
       "sub": "Get a fair cash offer in 24 hours and pick the closing date that works for you. Sell as-is with no agent commission, and we cover closing costs."
+    },
+    {
+      "id": "cash",
+      "label": "Sell for cash",
+      "match": "sell(ing)?( my| your| a)?( house| home)? for cash|for cash",
+      "h1": "Sell your house for cash.",
+      "sub": "Get a fair cash offer in 24 hours. Sell as-is with no repairs, no agent commission, and we cover closing costs."
     }
   ]
 }

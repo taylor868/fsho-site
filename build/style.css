@@ -62,3 +62,11 @@ button.vid{border:0;padding:0;cursor:pointer;background:#000;width:100%;aspect-r
 #ts-s2 label.consent{margin:12px 0 0}
 @media(max-width:480px){#ts-s2 .row{grid-template-columns:1fr;gap:0}}
 .pband{background:var(--n);color:#fff}.pband h2{color:#fff}.pband-row{display:flex;flex-wrap:wrap;justify-content:center;align-items:center;gap:12px 18px}.pband .gpill{display:inline-block;background:#fff;color:var(--n);text-decoration:none;font-weight:600;font-size:15px;padding:8px 14px;border-radius:999px}.pband .gpill .stars{color:#A35F00;letter-spacing:1px}.pband a.bbb{line-height:0}.pband a.bbb img{height:46px;width:auto}.pband .testi{color:#fff}.pband .testi cite,.pband .testi cite a,.pband-c a{color:#ffd2b8}.pband-c{margin:0}.nrf{font-size:20px;font-weight:800;color:var(--n);margin:0 0 .6em}
+.hd-jump{margin-left:auto;padding:10px 14px;font-size:15px;white-space:nowrap}
+.top-slim .hd{flex-wrap:wrap;row-gap:8px}
+/* Probate rating pill: size is reserved in the first stylesheet so the hero does not jump after paint. */
+.hrate{min-height:50px;margin:0 0 10px;text-align:center}
+.hrate a{display:inline-block;box-sizing:border-box;min-height:40px;background:#fff;color:#1F3C56!important;text-decoration:none;font-weight:600;font-size:15px;line-height:1.3;padding:8px 14px;border-radius:999px}
+.hrate .stars{color:#f5a623;letter-spacing:1px}.hrate b{font-weight:800}
+.hero.compact{padding:36px 0}.hero.compact h1{margin:0 0 8px}.hero.compact .lede{font-size:18px;margin:0}
+@media(max-width:860px){.top-slim .hd-jump{margin-left:0;padding:8px 10px;font-size:14px}.hero.compact{padding:14px 0}.hero.compact .eyebrow{display:none}.hero.compact h1{font-size:26px;margin:0 0 6px}.hero.compact .lede{font-size:15px}.hero.compact .trust{display:none}.hero.compact .hg{gap:10px}.hrate{min-height:42px;margin:0 0 8px}.hrate a{min-height:34px;font-size:14px;padding:6px 12px;white-space:nowrap}.hero.compact#offer{padding-bottom:96px}}
