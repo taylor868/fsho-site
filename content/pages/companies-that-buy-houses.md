@@ -7,7 +7,7 @@ late_third_party: true
 hero_review_top: true
 hero_trust_line: "As-is, no repairs or fees, close on your timeline."
 hero_headline: "Cash Home Buyers: Get a Fair Cash Offer in 24 Hours"
-hero_sub: "If you are comparing companies that buy houses, here is what that kind of sale is, what to look for, and how Fair and Simple works."
+hero_sub: "We buy houses for cash, as-is. Get your fair cash offer in 24 hours, and we'll cover the closing costs."
 hero_beat: "We beat any cash offer by $2,000."
 personalize: true
 cta_label: "Want to see how we would handle your house?"

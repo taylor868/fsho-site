@@ -63,10 +63,12 @@ AD_LANDINGS = (
     {
         'slug': 'companies-that-buy-houses',
         # Andrew, Dec 8: main headline.
+        # Andrew, Dec 10: the hero lede is a cash-offer line. The old uniqueness token
+        # ("what to look for") lived only in that lede, so the marker is the section that stays.
         'h1': 'Cash Home Buyers: Get a Fair Cash Offer in 24 Hours',
         'title': 'Companies Who Buy Houses | Fair & Simple Home Offer',
         'meta': 'Comparing companies that buy houses? See what that sale means, what to look for, and how Fair and Simple works. Call (910) 636-6669.',
-        'only': 'what to look for',
+        'only': 'What it means to sell to a buying company',
     },
     {
         'slug': 'sell-your-house-fast',
@@ -1946,6 +1948,8 @@ faq:
             else:
                 lede = hero.split('<p class="lede">', 1)[1].split('</p>', 1)[0]
                 self.assertNotIn('$2,000', lede, slug)
+                # Andrew, Dec 10: ready-to-sell subhead. The $2,000 line stays in .hbeat, not here.
+                self.assertEqual(lede, "We buy houses for cash, as-is. Get your fair cash offer in 24 hours, and we'll cover the closing costs.")
                 self.assertIn('<p class="hbeat"><strong>We beat any cash offer by $2,000.</strong></p>', hero, slug)
                 self.assertLess(hero.index('class="hbeat"'), hero.index('id="ts-form"'), slug)
                 self.assertLess(hero.index('</h1>'), hero.index('class="hbeat"'), slug)
