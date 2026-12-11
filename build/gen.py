@@ -878,6 +878,11 @@ def check_media(site, pages, markets, E, W):
         photo = str(member.get('photo') or '').strip()
         if re.fullmatch(r'[A-Za-z0-9-]+', photo):
             drop_in.add(photo + '.webp')
+    # Photos saved for a person whose card is not up yet (team "held_photos": list of stems).
+    for photo in team.get('held_photos') or []:
+        photo = str(photo or '').strip()
+        if re.fullmatch(r'[A-Za-z0-9-]+', photo):
+            drop_in.add(photo + '.webp')
     for fp in glob.glob(os.path.join(C, 'media', '*.webp')):
         n = os.path.basename(fp)
         if n not in by_file and n not in missing and n not in drop_in:

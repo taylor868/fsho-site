@@ -1114,7 +1114,7 @@ cta_label: "Page specific heading"
         def team_cards(about, preview=False):
             self.assertEqual(about.count('id="team"'), 1)
             team = about.split('<div id="team">', 1)[1].split('</figure></section></div>', 1)[0]
-            self.assertEqual(team.count('<section '), 4)
+            self.assertEqual(team.count('<section '), 3)
             self.assertIn('<h2>Meet Koa</h2><p class="tm-role">Head of Acquisitions</p>', team)
             for para in koa:
                 self.assertIn(f'<p>{para}</p>', team)
@@ -1137,29 +1137,12 @@ cta_label: "Page specific heading"
             self.assertLess(team.index('Meet Koa'), team.index('Meet Kalyn'))
             self.assertLess(team.index('Meet Kalyn'), team.index('Meet Jordan'))
             self.assertNotIn('Kaylin', about)
-            for n in ('Taylor', 'Sarah'):
+            # Connor's card stays off until he sends a bio (Taylor, 2026-12-11); his photo is kept for then.
+            for n in ('Taylor', 'Connor', 'Sarah'):
                 self.assertNotIn(n, team)
-            # Connor: heading and photo only. His title and bio are pending, so none is ever invented.
-            self.assertLess(team.index('Meet Jordan'), team.index('Meet Connor'))
-            self.assertEqual(team.count('Meet Connor'), 1)
-            connor = team.split('id="team-connor"', 1)[1]
-            self.assertIn('<h2>Meet Connor</h2>', connor)
-            self.assertIn('<img src="/connor-headshot.webp" ', connor)
-            self.assertIn('width="768" height="960" alt="Connor, smiling, in a navy suit and navy bow tie"', connor)
-            self.assertNotIn('tm-role', connor)
-            self.assertNotIn('<p></p>', connor)
-            self.assertNotIn('data:image/svg+xml', connor)
-            if preview:
-                # Non-production builds only: one dashed, clearly marked box in Connor's card.
-                self.assertEqual(team.count('class="tm-ph"'), 1)
-                self.assertIn('<h2>Meet Connor</h2><p class="tm-ph">PLACEHOLDER (preview only): Connor\u2019s title and bio pending</p></div><figure', connor)
-                self.assertIn('.tm-ph{border:2px dashed', about)
-            else:
-                self.assertIn('<h2>Meet Connor</h2></div><figure', connor)
-                self.assertNotIn('tm-ph', about)
-            self.assertNotIn('Needed from Andrew', about)
-            self.assertNotIn('tm-ini', about)
-            self.assertEqual('placeholder' in team.lower(), preview)
+            self.assertNotIn('tm-ph', about)
+            self.assertNotIn('PLACEHOLDER', about)
+            self.assertNotIn('placeholder', team.lower())
             # Koa sits right under Meet Andrew, and Andrew's section is untouched.
             self.assertLess(about.index('Meet Andrew'), about.index('Meet Koa'))
             self.assertIn('/andrew-family-beach-768.webp', about.split('id="team"', 1)[0])
@@ -1230,9 +1213,12 @@ cta_label: "Page specific heading"
             finally:
                 os.environ.pop('CONTEXT', None)
         site = json.loads((self.root / 'content' / 'site.json').read_text(encoding='utf-8'))
-        connor = next(m for m in site['team']['members'] if m['name'] == 'Connor')
-        self.assertNotIn('role', connor)
-        self.assertNotIn('bio', connor)
+        # Connor is not on the live team yet. Add him here, photo only, to exercise optional role and bio.
+        self.assertFalse(any(m['name'] == 'Connor' for m in site['team']['members']))
+        self.assertTrue((self.root / 'content' / 'media' / 'connor-headshot.webp').is_file())
+        site['team']['members'].append({'name': 'Connor', 'heading': 'Meet Connor', 'photo': 'connor-headshot',
+                                        'photo_alt': 'Connor, smiling, in a navy suit and navy bow tie'})
+        self.write('content/site.json', json.dumps(site))
         # Production, via Netlify CONTEXT or --live: name and photo only. No empty elements, no schema entry.
         for ctx, live in (('production', False), (None, True)):
             build_ctx(ctx, live)
