@@ -1097,7 +1097,7 @@ cta_label: "Page specific heading"
             if 'http-equiv="refresh"' in html or '</main>' not in html:
                 continue
             self.assertIn('id="state-notes"', html, d.name)
-        # Team: only real people with a full bio. Koa, Kalyn, and Jordan each have a photo.
+        # Team: only real people with a full bio (plus Sarah). Koa, Kalyn, Jordan, Connor, and Sarah each have a photo.
         # The hidden internal "Step trace" heading is gone from every built page.
         for f in out.rglob('*.html'):
             self.assertNotIn('Step trace', f.read_text(encoding='utf-8'), str(f))
@@ -1111,10 +1111,14 @@ cta_label: "Page specific heading"
             "I believe selling a home doesn't have to be complicated. My goal is to help homeowners confidently navigate their options and find a solution that allows them to move forward on their own terms.",
             "Outside of work, I enjoy spending time with my wife and three children. I love being actively involved in my kids' youth sports and supporting their growth and development both on and off the field.",
         ]
+        connor = [
+            "Connor runs Fair and Simple Home Offer's marketing from start to finish. Once we're working on your property, he builds the plan, manages the contractors and agents involved, pulls together the photos and details, and keeps every step on track through closing. Nothing gets tossed out there and forgotten, because Connor owns the whole process.",
+            "He's a family guy at heart. When he's not working, you'll find him with his family and his fiancée, Kaylen, or chasing golf balls on the course (and watching it when he can't get out to play). He brings that same down-to-earth, honest approach to his work, so you'll always know exactly where things stand.",
+        ]
         def team_cards(about, preview=False):
             self.assertEqual(about.count('id="team"'), 1)
             team = about.split('<div id="team">', 1)[1].split('</figure></section></div>', 1)[0]
-            self.assertEqual(team.count('<section '), 4)
+            self.assertEqual(team.count('<section '), 5)
             self.assertIn('<h2>Meet Koa</h2><p class="tm-role">Head of Acquisitions</p>', team)
             for para in koa:
                 self.assertIn(f'<p>{para}</p>', team)
@@ -1138,9 +1142,21 @@ cta_label: "Page specific heading"
             self.assertLess(team.index('Meet Kalyn'), team.index('Meet Jordan'))
             self.assertNotIn('Kaylin', about)
             self.assertNotIn('Kaylin', (out / 'faq' / 'index.html').read_text(encoding='utf-8'))
-            # Connor's card stays off until he sends a bio (Taylor, 2026-12-11); his photo is kept for then.
-            # Sarah, the AI assistant, right after Jordan (Taylor, 2026-12-11): role and bio word for word.
-            self.assertLess(team.index('Meet Jordan'), team.index('Meet Sarah'))
+            # Connor (Taylor, 2026-12-11): title and bio word for word as Connor approved them, after Jordan.
+            # His fiancée is Kaylen (her spelling, kept on purpose; not the FAQ's Kalyn, and never Kaylin).
+            self.assertEqual(team.count('Meet Connor'), 1)
+            connor_card = team.split('id="team-connor"', 1)[1].split('</section>', 1)[0]
+            self.assertIn('<h2>Meet Connor</h2><p class="tm-role">Marketing Coordinator</p>', connor_card)
+            self.assertEqual(connor_card.count('<p>'), 2)
+            for para in connor:
+                self.assertIn(f'<p>{para}</p>', connor_card)
+            self.assertIn('Kaylen', connor_card)
+            self.assertIn('<img src="/connor-headshot.webp" ', connor_card)
+            self.assertIn('width="768" height="960" alt="Connor, smiling, in a blue suit, white shirt, and blue bow tie"', connor_card)
+            self.assertNotIn('data:image/svg+xml,', connor_card)
+            self.assertLess(team.index('Meet Jordan'), team.index('Meet Connor'))
+            # Sarah, the AI assistant, last (Taylor, 2026-12-11): role and bio word for word.
+            self.assertLess(team.index('Meet Connor'), team.index('Meet Sarah'))
             self.assertEqual(team.count('Meet Sarah'), 1)
             sarah_card = team.split('id="team-sarah"', 1)[1]
             self.assertIn('<h2>Meet Sarah</h2><p class="tm-role">Our AI Assistant</p>', sarah_card)
@@ -1149,9 +1165,9 @@ cta_label: "Page specific heading"
             self.assertIn('<img src="/sarah-headshot.webp" ', sarah_card)
             self.assertIn('width="768" height="960"', sarah_card)
             self.assertNotIn('data:image/svg+xml,', sarah_card)
-            self.assertTrue(about.index('id="team-jordan"') < about.index('id="team-sarah"'))
-            for n in ('Taylor', 'Connor'):
-                self.assertNotIn(n, team)
+            self.assertTrue(about.index('id="team-jordan"') < about.index('id="team-connor"') < about.index('id="team-sarah"'))
+            self.assertEqual(re.findall(r'id="team-([a-z]+)"', team), ['koa', 'kalyn', 'jordan', 'connor', 'sarah'])
+            self.assertNotIn('Taylor', team)
             self.assertNotIn('tm-ph', about)
             self.assertNotIn('PLACEHOLDER', about)
             self.assertNotIn('placeholder', team.lower())
@@ -1167,6 +1183,7 @@ cta_label: "Page specific heading"
         self.assertTrue((out / 'koa-family-400.webp').is_file())
         self.assertTrue((out / 'koa-family-768.webp').is_file())
         self.assertTrue((out / 'jordan-headshot.webp').is_file())
+        self.assertTrue((out / 'connor-headshot.webp').is_file())
         # Taking the one file away brings the monogram back. Putting the same file back
         # is the whole change: the photo returns, with no other edit.
         photo = self.root / 'content' / 'media' / 'jordan-headshot.webp'
@@ -1225,11 +1242,10 @@ cta_label: "Page specific heading"
             finally:
                 os.environ.pop('CONTEXT', None)
         site = json.loads((self.root / 'content' / 'site.json').read_text(encoding='utf-8'))
-        # Connor is not on the live team yet. Add him here, photo only, to exercise optional role and bio.
-        self.assertFalse(any(m['name'] == 'Connor' for m in site['team']['members']))
-        self.assertTrue((self.root / 'content' / 'media' / 'connor-headshot.webp').is_file())
-        site['team']['members'].append({'name': 'Connor', 'heading': 'Meet Connor', 'photo': 'connor-headshot',
-                                        'photo_alt': 'Connor, smiling, in a navy suit and navy bow tie'})
+        # Test-only copy: take Connor's role and bio off his real card (photo only) to exercise optional role and bio.
+        c = next(m for m in site['team']['members'] if m['name'] == 'Connor')
+        c.pop('role', None)
+        c.pop('bio', None)
         self.write('content/site.json', json.dumps(site))
         # Production, via Netlify CONTEXT or --live: name and photo only. No empty elements, no schema entry.
         for ctx, live in (('production', False), (None, True)):
