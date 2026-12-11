@@ -63,10 +63,12 @@ AD_LANDINGS = (
     {
         'slug': 'companies-that-buy-houses',
         # Andrew, Dec 8: main headline.
+        # Andrew, Dec 10: the hero lede is a cash-offer line. The old uniqueness token
+        # ("what to look for") lived only in that lede, so the marker is the section that stays.
         'h1': 'Cash Home Buyers: Get a Fair Cash Offer in 24 Hours',
         'title': 'Companies Who Buy Houses | Fair & Simple Home Offer',
         'meta': 'Comparing companies that buy houses? See what that sale means, what to look for, and how Fair and Simple works. Call (910) 636-6669.',
-        'only': 'what to look for',
+        'only': 'What it means to sell to a buying company',
     },
     {
         'slug': 'sell-your-house-fast',
@@ -709,7 +711,7 @@ cta_label: "Page specific heading"
         home = (Path(gen.OUT) / 'index.html').read_text(encoding='utf-8')
         self.assertIn('id="ts-form"', home)
         self.assertIn('<label>Name<input name="name" autocomplete="name" required></label>', home)
-        self.assertIn('<label>Property address<input name="address" autocomplete="address-line1" required></label>', home)
+        self.assertIn('<label>Address of the property you want to sell<input name="address" autocomplete="address-line1" required></label>', home)
         self.assertNotIn('autocomplete="street-address"', home)
         self.assertIn('<label>Phone<input name="phone" type="tel" autocomplete="tel" inputmode="tel" required></label>', home)
         self.assertIn('<label>Email<input name="email" type="email" autocomplete="email" required></label>', home)
@@ -1095,7 +1097,7 @@ cta_label: "Page specific heading"
             if 'http-equiv="refresh"' in html or '</main>' not in html:
                 continue
             self.assertIn('id="state-notes"', html, d.name)
-        # Team: only real people with a full bio and photo, never a placeholder. Today that is Koa only.
+        # Team: only real people with a full bio. Koa, Kalyn, and Jordan each have a photo.
         # The hidden internal "Step trace" heading is gone from every built page.
         for f in out.rglob('*.html'):
             self.assertNotIn('Step trace', f.read_text(encoding='utf-8'), str(f))
@@ -1104,43 +1106,89 @@ cta_label: "Page specific heading"
             'Many sellers who reach out to us are dealing with something big, like an inherited home, a move, or a house that needs more work than they can take on. We listen first. Then we lay out every option plainly, whether that’s a fast cash offer or our RetailMax program, which aims for top dollar. You’ll know your numbers up front, and if another path is better for you, we’ll tell you.',
             'Outside of work, my faith and my family come first. I’m a husband and a dad of three, and I bring the same values to every conversation with a seller: honesty, respect, and treating people the way I’d want my own family treated.',
         ]
-        def team_only_koa(about):
+        jordan = [
+            "As an Acquisition Manager, I'm passionate about helping homeowners simplify the home-selling process and find solutions tailored to their unique circumstances. I take pride in building genuine relationships, understanding each homeowner's needs, and providing a straightforward, transparent, and stress-free experience.",
+            "I believe selling a home doesn't have to be complicated. My goal is to help homeowners confidently navigate their options and find a solution that allows them to move forward on their own terms.",
+            "Outside of work, I enjoy spending time with my wife and three children. I love being actively involved in my kids' youth sports and supporting their growth and development both on and off the field.",
+        ]
+        def team_cards(about, preview=False):
             self.assertEqual(about.count('id="team"'), 1)
             team = about.split('<div id="team">', 1)[1].split('</figure></section></div>', 1)[0]
-            self.assertEqual(team.count('<section '), 2)
+            self.assertEqual(team.count('<section '), 3)
             self.assertIn('<h2>Meet Koa</h2><p class="tm-role">Head of Acquisitions</p>', team)
             for para in koa:
                 self.assertIn(f'<p>{para}</p>', team)
             self.assertIn('<img src="/koa-family-768.webp" srcset="/koa-family-400.webp 400w, /koa-family-768.webp 768w"', team)
             self.assertIn('width="768" height="960" alt="Koa with his wife and their three children" loading="lazy" decoding="async"', team)
-            # Kalyn (Dec 7): her own bio word for word and her headshot, right after Koa. Taylor, Jordan, Connor and Sarah stay pending.
+            # Kalyn (Dec 7): her own bio word for word and her headshot, right after Koa.
             self.assertIn('<h2>Meet Kalyn</h2>', team)
             self.assertIn('<p>With 10 years of experience in real estate, Kalyn has worked across residential, commercial, and investment real estate', team)
             self.assertIn('<img src="/kalyn-headshot-768.webp" srcset="/kalyn-headshot-400.webp 400w, /kalyn-headshot-768.webp 768w"', team)
+            # Jordan (Dec 2026): bio word for word, card after Kalyn, with his family photo.
+            self.assertIn('<h2>Meet Jordan</h2><p class="tm-role">Acquisition Manager</p>', team)
+            self.assertEqual(team.count('Meet Jordan'), 1)
+            for para in jordan:
+                self.assertIn(f'<p>{para}</p>', team)
+            jordan_card = team.split('id="team-jordan"', 1)[1]
+            self.assertIn('<img src="/jordan-headshot.webp"', jordan_card)
+            self.assertIn('width="768" height="960" alt="Jordan with his wife and their three children"', jordan_card)
+            self.assertNotIn('data:image/svg+xml,', jordan_card.split('</figure>', 1)[0])
+            self.assertNotIn('src=""', jordan_card)
             self.assertLess(team.index('Meet Koa'), team.index('Meet Kalyn'))
+            self.assertLess(team.index('Meet Kalyn'), team.index('Meet Jordan'))
             self.assertNotIn('Kaylin', about)
-            for n in ('Taylor', 'Jordan', 'Connor', 'Sarah'):
+            # Connor's card stays off until he sends a bio (Taylor, 2026-12-11); his photo is kept for then.
+            for n in ('Taylor', 'Connor', 'Sarah'):
                 self.assertNotIn(n, team)
-            self.assertNotIn('Needed from Andrew', about)
-            self.assertNotIn('tm-ini', about)
+            self.assertNotIn('tm-ph', about)
+            self.assertNotIn('PLACEHOLDER', about)
+            self.assertNotIn('placeholder', team.lower())
             # Koa sits right under Meet Andrew, and Andrew's section is untouched.
             self.assertLess(about.index('Meet Andrew'), about.index('Meet Koa'))
             self.assertIn('/andrew-family-beach-768.webp', about.split('id="team"', 1)[0])
+            # No team employee list in JSON-LD. The only Person is the founder, Andrew.
+            biz = next(b for b in ld_blocks(about) if b.get('@type') == 'LocalBusiness')
+            self.assertEqual(biz.get('founder'), {'@type': 'Person', 'name': 'Andrew Collier'})
+            self.assertNotIn('employee', biz)
         about = (out / 'our-company' / 'index.html').read_text(encoding='utf-8')
-        team_only_koa(about)
+        team_cards(about)
         self.assertTrue((out / 'koa-family-400.webp').is_file())
         self.assertTrue((out / 'koa-family-768.webp').is_file())
+        self.assertTrue((out / 'jordan-headshot.webp').is_file())
+        # Taking the one file away brings the monogram back. Putting the same file back
+        # is the whole change: the photo returns, with no other edit.
+        photo = self.root / 'content' / 'media' / 'jordan-headshot.webp'
+        held = photo.read_bytes()
+        photo.unlink()
+        try:
+            _, warns = self.build(live=False)
+            self.assertFalse(any('jordan-headshot.webp' in w for w in warns), warns)
+            missing = (out / 'our-company' / 'index.html').read_text(encoding='utf-8')
+            card = missing.split('id="team-jordan"', 1)[1].split('</section>', 1)[0]
+            self.assertIn('data:image/svg+xml,', card)
+            self.assertNotIn('/jordan-headshot.webp', card)
+            self.assertIn("I'm passionate about helping homeowners", card)
+        finally:
+            photo.write_bytes(held)
+        self.build(live=False)
+        team_cards((out / 'our-company' / 'index.html').read_text(encoding='utf-8'), preview=True)
+        os.environ['CONTEXT'] = 'production'
+        try:
+            self.build(live=False)
+            team_cards((out / 'our-company' / 'index.html').read_text(encoding='utf-8'))
+        finally:
+            os.environ.pop('CONTEXT', None)
         os.environ['CONTEXT'] = 'deploy-preview'
         try:
-            # Previews show exactly what production shows: no empty slots.
+            # Previews show what production shows, plus the dashed placeholder where words are pending.
             self.build(live=False)
-            team_only_koa((out / 'our-company' / 'index.html').read_text(encoding='utf-8'))
+            team_cards((out / 'our-company' / 'index.html').read_text(encoding='utf-8'), preview=True)
             site = json.loads((self.root / 'content' / 'site.json').read_text(encoding='utf-8'))
             # A member missing any field (here: the photo) is never shown, not even as a placeholder.
             site['team']['members'].append({'name': 'Jordan', 'heading': 'Meet Jordan', 'role': 'Role', 'bio': ['Bio.'], 'photo': '', 'photo_alt': 'x'})
             self.write('content/site.json', json.dumps(site))
             self.build(live=False)
-            team_only_koa((out / 'our-company' / 'index.html').read_text(encoding='utf-8'))
+            team_cards((out / 'our-company' / 'index.html').read_text(encoding='utf-8'), preview=True)
             # The master switch hides the whole section.
             site['team']['show'] = False
             self.write('content/site.json', json.dumps(site))
@@ -1150,6 +1198,57 @@ cta_label: "Page specific heading"
             self.assertNotIn('Meet Koa', about)
         finally:
             os.environ.pop('CONTEXT', None)
+
+    def test_team_role_and_bio_are_optional_with_a_preview_only_placeholder(self):
+        out = Path(gen.OUT)
+        def about_html():
+            return (out / 'our-company' / 'index.html').read_text(encoding='utf-8')
+        def connor_card(h):
+            return h.split('id="team-connor"', 1)[1].split('</section>', 1)[0]
+        def build_ctx(ctx, live=False):
+            os.environ.pop('CONTEXT', None)
+            if ctx: os.environ['CONTEXT'] = ctx
+            try:
+                self.build(live=live)
+            finally:
+                os.environ.pop('CONTEXT', None)
+        site = json.loads((self.root / 'content' / 'site.json').read_text(encoding='utf-8'))
+        # Connor is not on the live team yet. Add him here, photo only, to exercise optional role and bio.
+        self.assertFalse(any(m['name'] == 'Connor' for m in site['team']['members']))
+        self.assertTrue((self.root / 'content' / 'media' / 'connor-headshot.webp').is_file())
+        site['team']['members'].append({'name': 'Connor', 'heading': 'Meet Connor', 'photo': 'connor-headshot',
+                                        'photo_alt': 'Connor, smiling, in a navy suit and navy bow tie'})
+        self.write('content/site.json', json.dumps(site))
+        # Production, via Netlify CONTEXT or --live: name and photo only. No empty elements, no schema entry.
+        for ctx, live in (('production', False), (None, True)):
+            build_ctx(ctx, live)
+            h = about_html()
+            card = connor_card(h)
+            self.assertNotIn('tm-role', card)
+            self.assertNotIn('tm-ph', h)
+            self.assertNotIn('PLACEHOLDER', h)
+            self.assertNotIn('<p></p>', card)
+            self.assertNotIn('jobTitle', h)
+        # Every non-production build shows the dashed placeholder, and only on the card with a gap.
+        for ctx in (None, 'deploy-preview', 'branch-deploy'):
+            build_ctx(ctx)
+            h = about_html()
+            self.assertEqual(h.count('PLACEHOLDER (preview only)'), 1, ctx)
+            self.assertIn('PLACEHOLDER (preview only): Connor\u2019s title and bio pending', connor_card(h))
+            self.assertNotIn('tm-role', connor_card(h))
+            self.assertNotIn('jobTitle', h)
+        # A role alone: the role shows and the placeholder asks only for the bio. A bio alone: only for the title.
+        for field, val, want in (('role', 'Acquisition Manager', 'Connor\u2019s bio pending'), ('bio', ['One real paragraph.'], 'Connor\u2019s title pending')):
+            s2 = json.loads(json.dumps(site))
+            next(m for m in s2['team']['members'] if m['name'] == 'Connor')[field] = val
+            self.write('content/site.json', json.dumps(s2))
+            build_ctx(None)
+            card = connor_card(about_html())
+            self.assertIn(want, card)
+            self.assertEqual(('tm-role' in card), field == 'role')
+            build_ctx('production')
+            self.assertNotIn('tm-ph', about_html())
+            self.assertNotIn('PLACEHOLDER', about_html())
 
     def test_andrew_fixes_faq_meta_email_and_idle_gtm(self):
         self.build(live=False)
@@ -1946,6 +2045,8 @@ faq:
             else:
                 lede = hero.split('<p class="lede">', 1)[1].split('</p>', 1)[0]
                 self.assertNotIn('$2,000', lede, slug)
+                # Andrew, Dec 10: ready-to-sell subhead. The $2,000 line stays in .hbeat, not here.
+                self.assertEqual(lede, "We buy houses for cash, as-is. Get your fair cash offer in 24 hours, and we'll cover the closing costs.")
                 self.assertIn('<p class="hbeat"><strong>We beat any cash offer by $2,000.</strong></p>', hero, slug)
                 self.assertLess(hero.index('class="hbeat"'), hero.index('id="ts-form"'), slug)
                 self.assertLess(hero.index('</h1>'), hero.index('class="hbeat"'), slug)

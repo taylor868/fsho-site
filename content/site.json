@@ -261,8 +261,9 @@
     "vSytu6IDw6s"
   ],
   "team": {
-    "_note": "About page team ({{team}} on our-company.md, right under Meet Andrew). Real people only, words exactly as sent: never fill a field with a guess and never add placeholder people. A member shows (previews and production alike) only when heading, role, bio (list of paragraphs), photo and photo_alt are all set. photo = a stem in content/media with both <stem>-400.webp and <stem>-768.webp listed in media.json (4:5, like Andrew's). Koa's bio and family photo: from Taylor, 2026-12-01. Kalyn's bio and headshot: her own email, forwarded by Andrew to Taylor on 2026-12-01 (bio word for word; name spelled Kalyn per her signature); her role is from FSHO's TC operating manual, pending Andrew's confirmation. Names that still need a role, bio and photo before they get a section: Taylor, Jordan, Connor, Sarah. show = master switch.",
+    "_note": "About page team ({{team}} on our-company.md, right under Meet Andrew). Real people only, words exactly as sent: never fill a field with a guess and never add people who are not on the team. A member shows (previews and production alike) once heading, photo and photo_alt are set. role and bio (list of paragraphs) are optional: when missing, production shows just the name and photo, and any non-production build (deploy preview, branch deploy, local) adds a dashed PLACEHOLDER box so the gap is obvious. Never fill them with a guess. photo = a stem. The portrait is the usual pair content/media/<stem>-400.webp and <stem>-768.webp listed in media.json (4:5, like Andrew's). Until that pair exists, one file is enough: content/media/<stem>.webp, 768 by 960, 4:5, under 200 KB. If neither file is there yet, the card still renders and the portrait is a monogram in that same frame, so the photo is a file drop with no other edit. Koa's bio and family photo: from Taylor, 2026-12-01. Kalyn's bio and headshot: her own email, forwarded by Andrew to Taylor on 2026-12-01 (bio word for word; name spelled Kalyn per her signature); her role is from FSHO's TC operating manual, pending Andrew's confirmation. Jordan's bio is word for word from the Dec 2026 team brief. Photo: content/media/jordan-headshot.webp (768 by 960). Connor: his photo is saved at content/media/connor-headshot.webp (his own headshot, sent to Taylor 2026-12-01, upscaled to 768 by 960) for when his bio arrives (listed in held_photos so the media check knows it is kept on purpose); per Taylor (2026-12-11) his card stays off until he sends a bio. To add him then: a member with name Connor, heading Meet Connor, role, bio, photo connor-headshot, photo_alt Connor, smiling, in a navy suit and navy bow tie. Names that still need a role, bio and photo before they get a section: Taylor, Sarah. show = master switch.",
     "show": true,
+    "held_photos": ["connor-headshot"],
     "members": [
       {
         "name": "Koa",
@@ -287,6 +288,18 @@
         ],
         "photo": "kalyn-headshot",
         "photo_alt": "Kalyn, smiling, in a gray sweater and a navy floral head wrap"
+      },
+      {
+        "name": "Jordan",
+        "heading": "Meet Jordan",
+        "role": "Acquisition Manager",
+        "bio": [
+          "As an Acquisition Manager, I'm passionate about helping homeowners simplify the home-selling process and find solutions tailored to their unique circumstances. I take pride in building genuine relationships, understanding each homeowner's needs, and providing a straightforward, transparent, and stress-free experience.",
+          "I believe selling a home doesn't have to be complicated. My goal is to help homeowners confidently navigate their options and find a solution that allows them to move forward on their own terms.",
+          "Outside of work, I enjoy spending time with my wife and three children. I love being actively involved in my kids' youth sports and supporting their growth and development both on and off the field."
+        ],
+        "photo": "jordan-headshot",
+        "photo_alt": "Jordan with his wife and their three children"
       }
     ]
   },
