@@ -1111,10 +1111,10 @@ cta_label: "Page specific heading"
             "I believe selling a home doesn't have to be complicated. My goal is to help homeowners confidently navigate their options and find a solution that allows them to move forward on their own terms.",
             "Outside of work, I enjoy spending time with my wife and three children. I love being actively involved in my kids' youth sports and supporting their growth and development both on and off the field.",
         ]
-        def team_cards(about):
+        def team_cards(about, preview=False):
             self.assertEqual(about.count('id="team"'), 1)
             team = about.split('<div id="team">', 1)[1].split('</figure></section></div>', 1)[0]
-            self.assertEqual(team.count('<section '), 3)
+            self.assertEqual(team.count('<section '), 4)
             self.assertIn('<h2>Meet Koa</h2><p class="tm-role">Head of Acquisitions</p>', team)
             for para in koa:
                 self.assertIn(f'<p>{para}</p>', team)
@@ -1137,11 +1137,29 @@ cta_label: "Page specific heading"
             self.assertLess(team.index('Meet Koa'), team.index('Meet Kalyn'))
             self.assertLess(team.index('Meet Kalyn'), team.index('Meet Jordan'))
             self.assertNotIn('Kaylin', about)
-            for n in ('Taylor', 'Connor', 'Sarah'):
+            for n in ('Taylor', 'Sarah'):
                 self.assertNotIn(n, team)
+            # Connor: heading and photo only. His title and bio are pending, so none is ever invented.
+            self.assertLess(team.index('Meet Jordan'), team.index('Meet Connor'))
+            self.assertEqual(team.count('Meet Connor'), 1)
+            connor = team.split('id="team-connor"', 1)[1]
+            self.assertIn('<h2>Meet Connor</h2>', connor)
+            self.assertIn('<img src="/connor-headshot.webp" ', connor)
+            self.assertIn('width="768" height="960" alt="Connor, smiling, in a navy suit and navy bow tie"', connor)
+            self.assertNotIn('tm-role', connor)
+            self.assertNotIn('<p></p>', connor)
+            self.assertNotIn('data:image/svg+xml', connor)
+            if preview:
+                # Non-production builds only: one dashed, clearly marked box in Connor's card.
+                self.assertEqual(team.count('class="tm-ph"'), 1)
+                self.assertIn('<h2>Meet Connor</h2><p class="tm-ph">PLACEHOLDER (preview only): Connor\u2019s title and bio pending</p></div><figure', connor)
+                self.assertIn('.tm-ph{border:2px dashed', about)
+            else:
+                self.assertIn('<h2>Meet Connor</h2></div><figure', connor)
+                self.assertNotIn('tm-ph', about)
             self.assertNotIn('Needed from Andrew', about)
             self.assertNotIn('tm-ini', about)
-            self.assertNotIn('placeholder', team.lower())
+            self.assertEqual('placeholder' in team.lower(), preview)
             # Koa sits right under Meet Andrew, and Andrew's section is untouched.
             self.assertLess(about.index('Meet Andrew'), about.index('Meet Koa'))
             self.assertIn('/andrew-family-beach-768.webp', about.split('id="team"', 1)[0])
@@ -1170,18 +1188,24 @@ cta_label: "Page specific heading"
         finally:
             photo.write_bytes(held)
         self.build(live=False)
-        team_cards((out / 'our-company' / 'index.html').read_text(encoding='utf-8'))
-        os.environ['CONTEXT'] = 'deploy-preview'
+        team_cards((out / 'our-company' / 'index.html').read_text(encoding='utf-8'), preview=True)
+        os.environ['CONTEXT'] = 'production'
         try:
-            # Previews show exactly what production shows: no empty slots.
             self.build(live=False)
             team_cards((out / 'our-company' / 'index.html').read_text(encoding='utf-8'))
+        finally:
+            os.environ.pop('CONTEXT', None)
+        os.environ['CONTEXT'] = 'deploy-preview'
+        try:
+            # Previews show what production shows, plus the dashed placeholder where words are pending.
+            self.build(live=False)
+            team_cards((out / 'our-company' / 'index.html').read_text(encoding='utf-8'), preview=True)
             site = json.loads((self.root / 'content' / 'site.json').read_text(encoding='utf-8'))
             # A member missing any field (here: the photo) is never shown, not even as a placeholder.
             site['team']['members'].append({'name': 'Jordan', 'heading': 'Meet Jordan', 'role': 'Role', 'bio': ['Bio.'], 'photo': '', 'photo_alt': 'x'})
             self.write('content/site.json', json.dumps(site))
             self.build(live=False)
-            team_cards((out / 'our-company' / 'index.html').read_text(encoding='utf-8'))
+            team_cards((out / 'our-company' / 'index.html').read_text(encoding='utf-8'), preview=True)
             # The master switch hides the whole section.
             site['team']['show'] = False
             self.write('content/site.json', json.dumps(site))
@@ -1191,6 +1215,54 @@ cta_label: "Page specific heading"
             self.assertNotIn('Meet Koa', about)
         finally:
             os.environ.pop('CONTEXT', None)
+
+    def test_team_role_and_bio_are_optional_with_a_preview_only_placeholder(self):
+        out = Path(gen.OUT)
+        def about_html():
+            return (out / 'our-company' / 'index.html').read_text(encoding='utf-8')
+        def connor_card(h):
+            return h.split('id="team-connor"', 1)[1].split('</section>', 1)[0]
+        def build_ctx(ctx, live=False):
+            os.environ.pop('CONTEXT', None)
+            if ctx: os.environ['CONTEXT'] = ctx
+            try:
+                self.build(live=live)
+            finally:
+                os.environ.pop('CONTEXT', None)
+        site = json.loads((self.root / 'content' / 'site.json').read_text(encoding='utf-8'))
+        connor = next(m for m in site['team']['members'] if m['name'] == 'Connor')
+        self.assertNotIn('role', connor)
+        self.assertNotIn('bio', connor)
+        # Production, via Netlify CONTEXT or --live: name and photo only. No empty elements, no schema entry.
+        for ctx, live in (('production', False), (None, True)):
+            build_ctx(ctx, live)
+            h = about_html()
+            card = connor_card(h)
+            self.assertNotIn('tm-role', card)
+            self.assertNotIn('tm-ph', h)
+            self.assertNotIn('PLACEHOLDER', h)
+            self.assertNotIn('<p></p>', card)
+            self.assertNotIn('jobTitle', h)
+        # Every non-production build shows the dashed placeholder, and only on the card with a gap.
+        for ctx in (None, 'deploy-preview', 'branch-deploy'):
+            build_ctx(ctx)
+            h = about_html()
+            self.assertEqual(h.count('PLACEHOLDER (preview only)'), 1, ctx)
+            self.assertIn('PLACEHOLDER (preview only): Connor\u2019s title and bio pending', connor_card(h))
+            self.assertNotIn('tm-role', connor_card(h))
+            self.assertNotIn('jobTitle', h)
+        # A role alone: the role shows and the placeholder asks only for the bio. A bio alone: only for the title.
+        for field, val, want in (('role', 'Acquisition Manager', 'Connor\u2019s bio pending'), ('bio', ['One real paragraph.'], 'Connor\u2019s title pending')):
+            s2 = json.loads(json.dumps(site))
+            next(m for m in s2['team']['members'] if m['name'] == 'Connor')[field] = val
+            self.write('content/site.json', json.dumps(s2))
+            build_ctx(None)
+            card = connor_card(about_html())
+            self.assertIn(want, card)
+            self.assertEqual(('tm-role' in card), field == 'role')
+            build_ctx('production')
+            self.assertNotIn('tm-ph', about_html())
+            self.assertNotIn('PLACEHOLDER', about_html())
 
     def test_andrew_fixes_faq_meta_email_and_idle_gtm(self):
         self.build(live=False)

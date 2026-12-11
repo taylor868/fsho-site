@@ -1855,8 +1855,7 @@ def build(site, pages, markets, redirects, live):
         return ''.join(out)
     def team_grid():
         # About page team (content/site.json "team"). Nothing is guessed. A member is shown, on
-        # previews and production alike, once heading, role, bio paragraphs, a photo stem and
-        # photo_alt are set. Each one renders like the "Meet Andrew" section above it: text on
+        # previews and production alike, once heading, a photo stem and photo_alt are set (role and bio are optional). Each one renders like the "Meet Andrew" section above it: text on
         # the left, a 4:5 portrait on the right, stacked on phones.
         # The portrait is the usual pair (<stem>-400.webp + <stem>-768.webp in media.json).
         # Until that pair exists, one file is enough: content/media/<stem>.webp. If that file
@@ -1869,12 +1868,18 @@ def build(site, pages, markets, redirects, live):
         letter = '#ffd2b8'
         sizes = 'sizes="(max-width: 860px) calc(100vw - 40px), calc((min(100vw, 1160px) - 68px) / 2)" '
         out = []
+        is_prod = deploy_context(live) == 'production'
+        any_ph = False
         for t in T.get('members') or []:
             name, role = (t.get('name') or '').strip(), (t.get('role') or '').strip()
             head = (t.get('heading') or '').strip()
             bio = [x.strip() for x in (t.get('bio') or []) if isinstance(x, str) and x.strip()] if isinstance(t.get('bio'), list) else []
             photo, alt = (t.get('photo') or '').strip(), (t.get('photo_alt') or '').strip()
-            if not (name and head and role and bio and photo and alt): continue
+            # role and bio are optional (a person can go up with just a name and photo while the
+            # words are pending). Nothing is ever invented for them. Production leaves them out
+            # with no empty elements. Any other build (deploy preview, branch deploy, local)
+            # shows one dashed, clearly marked placeholder so the gap cannot be missed.
+            if not (name and head and photo and alt): continue
             if not re.fullmatch(r'[A-Za-z0-9-]+', photo): continue
             big, small = media_idx.get(f'{photo}-768.webp'), media_idx.get(f'{photo}-400.webp')
             single = os.path.join(C, 'media', f'{photo}.webp')
@@ -1899,10 +1904,18 @@ def build(site, pages, markets, redirects, live):
                 src = 'data:image/svg+xml,' + urllib.parse.quote(svg, safe='')
                 pic = (f'<figure class="portrait"><img src="{src}" ' + sizes +
                        f'width="768" height="960" alt="{esc(alt)}" loading="lazy" decoding="async"></figure>')
-            out.append(f'<section class="wrap pad grid2 tm" id="team-{esc(name.lower())}"><div><h2>{esc(head)}</h2><p class="tm-role">{esc(role)}</p>'
-                       + ''.join(f'<p>{esc(x)}</p>' for x in bio) + f'</div>{pic}</section>')
+            gap = ' and '.join(w for w, have in (('title', role), ('bio', bio)) if not have)
+            ph = ''
+            if gap and not is_prod:
+                ph = f'<p class="tm-ph">PLACEHOLDER (preview only): {esc(name)}\u2019s {gap} pending</p>'
+                any_ph = True
+            out.append(f'<section class="wrap pad grid2 tm" id="team-{esc(name.lower())}"><div><h2>{esc(head)}</h2>'
+                       + (f'<p class="tm-role">{esc(role)}</p>' if role else '')
+                       + ''.join(f'<p>{esc(x)}</p>' for x in bio) + ph + f'</div>{pic}</section>')
         if not out: return ''
-        return ('<style data-head>.tm{padding-top:0}.tm-role{font-weight:700;color:var(--n);margin:-6px 0 12px}</style>'
+        ph_css = ('.tm-ph{border:2px dashed #9a3412;background:#fff7ed;color:#7c2d12;border-radius:8px;padding:14px 16px;font-weight:600}'
+                  if any_ph else '')
+        return ('<style data-head>.tm{padding-top:0}.tm-role{font-weight:700;color:var(--n);margin:-6px 0 12px}' + ph_css + '</style>'
                 '<div id="team">' + ''.join(out) + '</div>')
     shown_markets = [m for m in markets if include_drafts or not m.get('draft')]
     states = '<div class="states">' + ''.join(f'<a href="/{m["slug"]}/">{m["state"]}</a>' for m in shown_markets) + '</div>'
