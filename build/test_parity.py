@@ -1137,6 +1137,7 @@ cta_label: "Page specific heading"
             self.assertLess(team.index('Meet Koa'), team.index('Meet Kalyn'))
             self.assertLess(team.index('Meet Kalyn'), team.index('Meet Jordan'))
             self.assertNotIn('Kaylin', about)
+            self.assertNotIn('Kaylin', (out / 'faq' / 'index.html').read_text(encoding='utf-8'))
             # Connor's card stays off until he sends a bio (Taylor, 2026-12-11); his photo is kept for then.
             for n in ('Taylor', 'Connor', 'Sarah'):
                 self.assertNotIn(n, team)
