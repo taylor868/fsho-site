@@ -1097,8 +1097,7 @@ cta_label: "Page specific heading"
             if 'http-equiv="refresh"' in html or '</main>' not in html:
                 continue
             self.assertIn('id="state-notes"', html, d.name)
-        # Team: only real people with a full bio. Koa and Kalyn have photos. Jordan's photo
-        # is a later file drop, so the card shows a monogram in the same portrait frame.
+        # Team: only real people with a full bio. Koa, Kalyn, and Jordan each have a photo.
         # The hidden internal "Step trace" heading is gone from every built page.
         for f in out.rglob('*.html'):
             self.assertNotIn('Step trace', f.read_text(encoding='utf-8'), str(f))
@@ -1154,21 +1153,24 @@ cta_label: "Page specific heading"
         team_cards(about)
         self.assertTrue((out / 'koa-family-400.webp').is_file())
         self.assertTrue((out / 'koa-family-768.webp').is_file())
-        self.assertFalse((out / 'jordan-headshot.webp').exists())
-        # One file, no other edit: the monogram becomes that portrait on the next build.
-        shutil.copy(self.root / 'content' / 'media' / 'kalyn-headshot-768.webp', self.root / 'content' / 'media' / 'jordan-headshot.webp')
+        self.assertTrue((out / 'jordan-headshot.webp').is_file())
+        # Taking the one file away brings the monogram back. Putting the same file back
+        # is the whole change: the photo returns, with no other edit.
+        photo = self.root / 'content' / 'media' / 'jordan-headshot.webp'
+        held = photo.read_bytes()
+        photo.unlink()
         try:
             _, warns = self.build(live=False)
             self.assertFalse(any('jordan-headshot.webp' in w for w in warns), warns)
-            swapped = (out / 'our-company' / 'index.html').read_text(encoding='utf-8')
-            card = swapped.split('id="team-jordan"', 1)[1].split('</section>', 1)[0]
-            self.assertIn('<img src="/jordan-headshot.webp" ', card)
-            self.assertIn('width="768" height="960" alt="Jordan"', card)
-            self.assertNotIn('data:image/svg+xml', card)
+            missing = (out / 'our-company' / 'index.html').read_text(encoding='utf-8')
+            card = missing.split('id="team-jordan"', 1)[1].split('</section>', 1)[0]
+            self.assertIn('data:image/svg+xml,', card)
+            self.assertNotIn('/jordan-headshot.webp', card)
             self.assertIn("I'm passionate about helping homeowners", card)
-            self.assertTrue((out / 'jordan-headshot.webp').is_file())
         finally:
-            (self.root / 'content' / 'media' / 'jordan-headshot.webp').unlink()
+            photo.write_bytes(held)
+        self.build(live=False)
+        team_cards((out / 'our-company' / 'index.html').read_text(encoding='utf-8'))
         os.environ['CONTEXT'] = 'deploy-preview'
         try:
             # Previews show exactly what production shows: no empty slots.
