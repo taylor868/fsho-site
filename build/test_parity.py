@@ -1125,15 +1125,15 @@ cta_label: "Page specific heading"
             self.assertIn('<h2>Meet Kalyn</h2>', team)
             self.assertIn('<p>With 10 years of experience in real estate, Kalyn has worked across residential, commercial, and investment real estate', team)
             self.assertIn('<img src="/kalyn-headshot-768.webp" srcset="/kalyn-headshot-400.webp 400w, /kalyn-headshot-768.webp 768w"', team)
-            # Jordan (Dec 2026): bio word for word, card after Kalyn. No photo file yet.
+            # Jordan (Dec 2026): bio word for word, card after Kalyn, with his family photo.
             self.assertIn('<h2>Meet Jordan</h2><p class="tm-role">Acquisition Manager</p>', team)
             self.assertEqual(team.count('Meet Jordan'), 1)
             for para in jordan:
                 self.assertIn(f'<p>{para}</p>', team)
             jordan_card = team.split('id="team-jordan"', 1)[1]
-            self.assertIn('width="768" height="960" alt="Jordan"', jordan_card)
-            self.assertIn('data:image/svg+xml,', jordan_card)
-            self.assertNotIn('/jordan-headshot', jordan_card)
+            self.assertIn('<img src="/jordan-headshot.webp"', jordan_card)
+            self.assertIn('width="768" height="960" alt="Jordan with his wife and their three children"', jordan_card)
+            self.assertNotIn('data:image/svg+xml,', jordan_card.split('</figure>', 1)[0])
             self.assertNotIn('src=""', jordan_card)
             self.assertLess(team.index('Meet Koa'), team.index('Meet Kalyn'))
             self.assertLess(team.index('Meet Kalyn'), team.index('Meet Jordan'))
