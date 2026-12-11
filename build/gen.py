@@ -597,6 +597,28 @@ def decorate_imgs(html_text, idx):
         return tag[:-1] + extra + '>' if extra else tag
     return re.sub(r'<img\b[^>]*>', repl, html_text, flags=re.I)
 
+def webp_size(path):
+    """Canvas size of a WebP file, or None when the header is not one we can read."""
+    try:
+        data = open(path, 'rb').read(64)
+    except OSError:
+        return None
+    if len(data) < 30 or data[0:4] != b'RIFF' or data[8:12] != b'WEBP':
+        return None
+    if data[12:16] == b'VP8X' and len(data) >= 30:
+        return 1 + int.from_bytes(data[24:27], 'little'), 1 + int.from_bytes(data[27:30], 'little')
+    if data[12:16] == b'VP8L' and len(data) >= 25 and data[20] == 0x2f:
+        bits = int.from_bytes(data[21:25], 'little')
+        return (bits & 0x3fff) + 1, ((bits >> 14) & 0x3fff) + 1
+    if data[12:16] == b'VP8 ':
+        i = data.find(b'\x9d\x01\x2a')
+        if i >= 0 and i + 7 <= len(data):
+            w = int.from_bytes(data[i + 3:i + 5], 'little') & 0x3fff
+            h = int.from_bytes(data[i + 5:i + 7], 'little') & 0x3fff
+            if w and h:
+                return w, h
+    return None
+
 def load_media(errs):
     fp = os.path.join(C, 'media', 'media.json')
     if not os.path.exists(fp):
@@ -847,9 +869,18 @@ def check_media(site, pages, markets, E, W):
             missing.add(name)
             where = ', '.join(labels[:4])
             E.append(f'{src}: missing entry for referenced image "{name}" ({where})')
+    # A team portrait may be one unlisted file, content/media/<photo>.webp. Adding that
+    # file is the whole photo drop-in, so it is not a missing manifest entry.
+    drop_in = set()
+    team = site.get('team') if isinstance(site.get('team'), dict) else {}
+    for member in team.get('members') or []:
+        if not isinstance(member, dict): continue
+        photo = str(member.get('photo') or '').strip()
+        if re.fullmatch(r'[A-Za-z0-9-]+', photo):
+            drop_in.add(photo + '.webp')
     for fp in glob.glob(os.path.join(C, 'media', '*.webp')):
         n = os.path.basename(fp)
-        if n not in by_file and n not in missing:
+        if n not in by_file and n not in missing and n not in drop_in:
             W.append(f'content/media/{n}: not listed in media.json')
 
 def load_test_form_guard():
@@ -1823,23 +1854,51 @@ def build(site, pages, markets, redirects, live):
             out.append(ld_script(o))
         return ''.join(out)
     def team_grid():
-        # About page team (content/site.json "team"). Nothing is guessed and there are no placeholder people:
-        # a member is shown, on previews and production alike, only once heading, role, bio paragraphs and a
-        # photo in content/media are all filled. Each one renders like the "Meet Andrew" section above it:
-        # text on the left, a 4:5 family photo (400w + 768w WebP) on the right, stacked on phones.
+        # About page team (content/site.json "team"). Nothing is guessed. A member is shown, on
+        # previews and production alike, once heading, role, bio paragraphs, a photo stem and
+        # photo_alt are set. Each one renders like the "Meet Andrew" section above it: text on
+        # the left, a 4:5 portrait on the right, stacked on phones.
+        # The portrait is the usual pair (<stem>-400.webp + <stem>-768.webp in media.json).
+        # Until that pair exists, one file is enough: content/media/<stem>.webp. If that file
+        # is not there yet, the same frame shows a monogram so the card is up and the photo is
+        # a later file drop, with no other edit.
         T = S.get('team') or {}
         if not T.get('show'): return ''  # master switch
+        navy = S['brand']['navy']
+        # On-navy letter color already used for hero text. Orange on navy is about 2.3:1.
+        letter = '#ffd2b8'
+        sizes = 'sizes="(max-width: 860px) calc(100vw - 40px), calc((min(100vw, 1160px) - 68px) / 2)" '
         out = []
         for t in T.get('members') or []:
             name, role = (t.get('name') or '').strip(), (t.get('role') or '').strip()
             head = (t.get('heading') or '').strip()
             bio = [x.strip() for x in (t.get('bio') or []) if isinstance(x, str) and x.strip()] if isinstance(t.get('bio'), list) else []
             photo, alt = (t.get('photo') or '').strip(), (t.get('photo_alt') or '').strip()
+            if not (name and head and role and bio and photo and alt): continue
+            if not re.fullmatch(r'[A-Za-z0-9-]+', photo): continue
             big, small = media_idx.get(f'{photo}-768.webp'), media_idx.get(f'{photo}-400.webp')
-            if not (name and head and role and bio and alt and big and small): continue
-            pic = (f'<figure class="portrait"><img src="/{photo}-768.webp" srcset="/{photo}-400.webp 400w, /{photo}-768.webp 768w" '
-                   'sizes="(max-width: 860px) calc(100vw - 40px), calc((min(100vw, 1160px) - 68px) / 2)" '
-                   f'width="{big["width"]}" height="{big["height"]}" alt="{esc(alt)}" loading="lazy" decoding="async"></figure>')
+            single = os.path.join(C, 'media', f'{photo}.webp')
+            if big and small:
+                pic = (f'<figure class="portrait"><img src="/{photo}-768.webp" srcset="/{photo}-400.webp 400w, /{photo}-768.webp 768w" '
+                       + sizes +
+                       f'width="{big["width"]}" height="{big["height"]}" alt="{esc(alt)}" loading="lazy" decoding="async"></figure>')
+            elif os.path.isfile(single):
+                w, h = webp_size(single) or (768, 960)
+                pic = (f'<figure class="portrait"><img src="/{photo}.webp" ' + sizes +
+                       f'width="{w}" height="{h}" alt="{esc(alt)}" loading="lazy" decoding="async"></figure>')
+            else:
+                initial = next((ch.upper() for ch in name if ch.isalpha()), '')
+                if not initial: continue
+                svg = (
+                    '<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 768 960" width="768" height="960">'
+                    f'<rect width="768" height="960" fill="{navy}"/>'
+                    '<text x="420" y="422" text-anchor="middle" dominant-baseline="central" '
+                    'font-family="system-ui,Segoe UI,Roboto,Helvetica,Arial,sans-serif" font-size="440" font-weight="700" '
+                    f'fill="{letter}">{esc(initial)}</text></svg>'
+                )
+                src = 'data:image/svg+xml,' + urllib.parse.quote(svg, safe='')
+                pic = (f'<figure class="portrait"><img src="{src}" ' + sizes +
+                       f'width="768" height="960" alt="{esc(alt)}" loading="lazy" decoding="async"></figure>')
             out.append(f'<section class="wrap pad grid2 tm" id="team-{esc(name.lower())}"><div><h2>{esc(head)}</h2><p class="tm-role">{esc(role)}</p>'
                        + ''.join(f'<p>{esc(x)}</p>' for x in bio) + f'</div>{pic}</section>')
         if not out: return ''

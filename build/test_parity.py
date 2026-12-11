@@ -1097,7 +1097,8 @@ cta_label: "Page specific heading"
             if 'http-equiv="refresh"' in html or '</main>' not in html:
                 continue
             self.assertIn('id="state-notes"', html, d.name)
-        # Team: only real people with a full bio and photo, never a placeholder. Today that is Koa only.
+        # Team: only real people with a full bio. Koa and Kalyn have photos. Jordan's photo
+        # is a later file drop, so the card shows a monogram in the same portrait frame.
         # The hidden internal "Step trace" heading is gone from every built page.
         for f in out.rglob('*.html'):
             self.assertNotIn('Step trace', f.read_text(encoding='utf-8'), str(f))
@@ -1106,43 +1107,79 @@ cta_label: "Page specific heading"
             'Many sellers who reach out to us are dealing with something big, like an inherited home, a move, or a house that needs more work than they can take on. We listen first. Then we lay out every option plainly, whether that’s a fast cash offer or our RetailMax program, which aims for top dollar. You’ll know your numbers up front, and if another path is better for you, we’ll tell you.',
             'Outside of work, my faith and my family come first. I’m a husband and a dad of three, and I bring the same values to every conversation with a seller: honesty, respect, and treating people the way I’d want my own family treated.',
         ]
-        def team_only_koa(about):
+        jordan = [
+            "As an Acquisition Manager, I'm passionate about helping homeowners simplify the home-selling process and find solutions tailored to their unique circumstances. I take pride in building genuine relationships, understanding each homeowner's needs, and providing a straightforward, transparent, and stress-free experience.",
+            "I believe selling a home doesn't have to be complicated. My goal is to help homeowners confidently navigate their options and find a solution that allows them to move forward on their own terms.",
+            "Outside of work, I enjoy spending time with my wife and three children. I love being actively involved in my kids' youth sports and supporting their growth and development both on and off the field.",
+        ]
+        def team_cards(about):
             self.assertEqual(about.count('id="team"'), 1)
             team = about.split('<div id="team">', 1)[1].split('</figure></section></div>', 1)[0]
-            self.assertEqual(team.count('<section '), 2)
+            self.assertEqual(team.count('<section '), 3)
             self.assertIn('<h2>Meet Koa</h2><p class="tm-role">Head of Acquisitions</p>', team)
             for para in koa:
                 self.assertIn(f'<p>{para}</p>', team)
             self.assertIn('<img src="/koa-family-768.webp" srcset="/koa-family-400.webp 400w, /koa-family-768.webp 768w"', team)
             self.assertIn('width="768" height="960" alt="Koa with his wife and their three children" loading="lazy" decoding="async"', team)
-            # Kalyn (Dec 7): her own bio word for word and her headshot, right after Koa. Taylor, Jordan, Connor and Sarah stay pending.
+            # Kalyn (Dec 7): her own bio word for word and her headshot, right after Koa.
             self.assertIn('<h2>Meet Kalyn</h2>', team)
             self.assertIn('<p>With 10 years of experience in real estate, Kalyn has worked across residential, commercial, and investment real estate', team)
             self.assertIn('<img src="/kalyn-headshot-768.webp" srcset="/kalyn-headshot-400.webp 400w, /kalyn-headshot-768.webp 768w"', team)
+            # Jordan (Dec 2026): bio word for word, card after Kalyn. No photo file yet.
+            self.assertIn('<h2>Meet Jordan</h2><p class="tm-role">Acquisition Manager</p>', team)
+            self.assertEqual(team.count('Meet Jordan'), 1)
+            for para in jordan:
+                self.assertIn(f'<p>{para}</p>', team)
+            jordan_card = team.split('id="team-jordan"', 1)[1]
+            self.assertIn('width="768" height="960" alt="Jordan"', jordan_card)
+            self.assertIn('data:image/svg+xml,', jordan_card)
+            self.assertNotIn('/jordan-headshot', jordan_card)
+            self.assertNotIn('src=""', jordan_card)
             self.assertLess(team.index('Meet Koa'), team.index('Meet Kalyn'))
+            self.assertLess(team.index('Meet Kalyn'), team.index('Meet Jordan'))
             self.assertNotIn('Kaylin', about)
-            for n in ('Taylor', 'Jordan', 'Connor', 'Sarah'):
+            for n in ('Taylor', 'Connor', 'Sarah'):
                 self.assertNotIn(n, team)
             self.assertNotIn('Needed from Andrew', about)
             self.assertNotIn('tm-ini', about)
+            self.assertNotIn('placeholder', team.lower())
             # Koa sits right under Meet Andrew, and Andrew's section is untouched.
             self.assertLess(about.index('Meet Andrew'), about.index('Meet Koa'))
             self.assertIn('/andrew-family-beach-768.webp', about.split('id="team"', 1)[0])
+            # No team employee list in JSON-LD. The only Person is the founder, Andrew.
+            biz = next(b for b in ld_blocks(about) if b.get('@type') == 'LocalBusiness')
+            self.assertEqual(biz.get('founder'), {'@type': 'Person', 'name': 'Andrew Collier'})
+            self.assertNotIn('employee', biz)
         about = (out / 'our-company' / 'index.html').read_text(encoding='utf-8')
-        team_only_koa(about)
+        team_cards(about)
         self.assertTrue((out / 'koa-family-400.webp').is_file())
         self.assertTrue((out / 'koa-family-768.webp').is_file())
+        self.assertFalse((out / 'jordan-headshot.webp').exists())
+        # One file, no other edit: the monogram becomes that portrait on the next build.
+        shutil.copy(self.root / 'content' / 'media' / 'kalyn-headshot-768.webp', self.root / 'content' / 'media' / 'jordan-headshot.webp')
+        try:
+            _, warns = self.build(live=False)
+            self.assertFalse(any('jordan-headshot.webp' in w for w in warns), warns)
+            swapped = (out / 'our-company' / 'index.html').read_text(encoding='utf-8')
+            card = swapped.split('id="team-jordan"', 1)[1].split('</section>', 1)[0]
+            self.assertIn('<img src="/jordan-headshot.webp" ', card)
+            self.assertIn('width="768" height="960" alt="Jordan"', card)
+            self.assertNotIn('data:image/svg+xml', card)
+            self.assertIn("I'm passionate about helping homeowners", card)
+            self.assertTrue((out / 'jordan-headshot.webp').is_file())
+        finally:
+            (self.root / 'content' / 'media' / 'jordan-headshot.webp').unlink()
         os.environ['CONTEXT'] = 'deploy-preview'
         try:
             # Previews show exactly what production shows: no empty slots.
             self.build(live=False)
-            team_only_koa((out / 'our-company' / 'index.html').read_text(encoding='utf-8'))
+            team_cards((out / 'our-company' / 'index.html').read_text(encoding='utf-8'))
             site = json.loads((self.root / 'content' / 'site.json').read_text(encoding='utf-8'))
             # A member missing any field (here: the photo) is never shown, not even as a placeholder.
             site['team']['members'].append({'name': 'Jordan', 'heading': 'Meet Jordan', 'role': 'Role', 'bio': ['Bio.'], 'photo': '', 'photo_alt': 'x'})
             self.write('content/site.json', json.dumps(site))
             self.build(live=False)
-            team_only_koa((out / 'our-company' / 'index.html').read_text(encoding='utf-8'))
+            team_cards((out / 'our-company' / 'index.html').read_text(encoding='utf-8'))
             # The master switch hides the whole section.
             site['team']['show'] = False
             self.write('content/site.json', json.dumps(site))
