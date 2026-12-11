@@ -1114,7 +1114,7 @@ cta_label: "Page specific heading"
         def team_cards(about, preview=False):
             self.assertEqual(about.count('id="team"'), 1)
             team = about.split('<div id="team">', 1)[1].split('</figure></section></div>', 1)[0]
-            self.assertEqual(team.count('<section '), 3)
+            self.assertEqual(team.count('<section '), 4)
             self.assertIn('<h2>Meet Koa</h2><p class="tm-role">Head of Acquisitions</p>', team)
             for para in koa:
                 self.assertIn(f'<p>{para}</p>', team)
@@ -1139,7 +1139,18 @@ cta_label: "Page specific heading"
             self.assertNotIn('Kaylin', about)
             self.assertNotIn('Kaylin', (out / 'faq' / 'index.html').read_text(encoding='utf-8'))
             # Connor's card stays off until he sends a bio (Taylor, 2026-12-11); his photo is kept for then.
-            for n in ('Taylor', 'Connor', 'Sarah'):
+            # Sarah, the AI assistant, right after Jordan (Taylor, 2026-12-11): role and bio word for word.
+            self.assertLess(team.index('Meet Jordan'), team.index('Meet Sarah'))
+            self.assertEqual(team.count('Meet Sarah'), 1)
+            sarah_card = team.split('id="team-sarah"', 1)[1]
+            self.assertIn('<h2>Meet Sarah</h2><p class="tm-role">Our AI Assistant</p>', sarah_card)
+            self.assertEqual(sarah_card.count('<p>'), 1)
+            self.assertIn("<p>Sarah is Fair and Simple Home Offer's AI assistant. She's often the first voice you'll hear from us. She follows up when you reach out, answers your quick questions, and gets you on the phone with one of our acquisition specialists, live or at a time that works for you. Sarah works around the clock so no call or message slips through the cracks. Every offer and every decision comes from a real person on our team. If you'd rather talk to a human, just tell Sarah and she'll connect you.</p>", sarah_card)
+            self.assertIn('<img src="/sarah-headshot.webp" ', sarah_card)
+            self.assertIn('width="768" height="960"', sarah_card)
+            self.assertNotIn('data:image/svg+xml,', sarah_card)
+            self.assertTrue(about.index('id="team-jordan"') < about.index('id="team-sarah"'))
+            for n in ('Taylor', 'Connor'):
                 self.assertNotIn(n, team)
             self.assertNotIn('tm-ph', about)
             self.assertNotIn('PLACEHOLDER', about)
