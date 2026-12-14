@@ -1227,6 +1227,25 @@ def check_next_steps(site, pages, E):
     pg = next((x for x in pages if x.get('slug') == slug), None)
     if pg is not None and not pg.get('noindex'): E.append(f'{pg["_src"]}: the next-steps page must be noindex: true')
 
+def check_before_call_video(site, E):
+    """content/site.json "before_call_video": the pop-up after a Calendly booking on the next-steps page. Optional."""
+    bc = site.get('before_call_video')
+    if bc is None: return
+    src = 'content/site.json before_call_video'
+    if not isinstance(bc, dict): E.append(f'{src} must be an object'); return
+    if not isinstance(bc.get('enabled'), bool): E.append(f'{src}.enabled must be true or false')
+    if not str(bc.get('title') or '').strip(): E.append(f'{src}.title is required')
+    if not bc.get('mp4'): E.append(f'{src}.mp4 is required')
+    for k in ('mp4', 'webm', 'vtt'):
+        f = bc.get(k)
+        if f and not (str(f).startswith('/video/') and os.path.isfile(os.path.join(C, 'video', str(f)[len('/video/'):]))):
+            E.append(f'{src}.{k}: {f} is not in content/video/')
+    p = bc.get('poster')
+    if p and not (re.fullmatch(r'/[A-Za-z0-9._-]+\.webp', str(p)) and os.path.isfile(os.path.join(C, 'media', str(p)[1:]))):
+        E.append(f'{src}.poster: {p} must be a .webp in content/media/')
+    for k in ('width', 'height', 'duration_s'):
+        if not pos_int(bc.get(k)): E.append(f'{src}.{k} must be a positive whole number')
+
 def check(site, pages, markets, redirects, errs):
     E = list(errs) + check_qualifier(site.get('_qualifier'))
     W = []
@@ -1234,6 +1253,7 @@ def check(site, pages, markets, redirects, errs):
         if k not in site: E.append(f'content/site.json: missing "{k}"')
     check_whatconverts(site, E)
     check_next_steps(site, pages, E)
+    check_before_call_video(site, E)
     check_places(site, E)
     cg = site.get('consent_google')
     if not isinstance(cg, str) or GOOGLE_TERMS not in cg or GOOGLE_PRIVACY not in cg or 'Google Maps' not in cg:
@@ -1695,6 +1715,14 @@ def build(site, pages, markets, redirects, live):
             ls = [l for l in blk.strip().split('\n') if l and '-->' not in l and not l.startswith('WEBVTT') and not l.strip().isdigit()]
             if ls: out.append(' '.join(x.strip() for x in ls))
         return out
+    BCV = S.get('before_call_video') or {}
+    def before_call_js():
+        """The "Before your call" pop-up rides with the Calendly embed: it opens on calendly.event_scheduled.
+        before_call_video.enabled false leaves it out of the page entirely."""
+        if BCV.get('enabled') is not True: return ''
+        cfg = {k: BCV.get(k) or '' for k in ('title', 'lede', 'mp4', 'webm', 'vtt', 'poster')}
+        cfg.update(width=int(BCV.get('width') or 1280), height=int(BCV.get('height') or 720), duration_s=int(BCV.get('duration_s') or 0))
+        return re.sub(r'\n\s*\n', '\n', inline_js('before-call.js', '__BCV_CFG__', cfg))
     def next_steps_block():
         v = NS.get('video') or {}
         ph, tel = esc(NS.get('call_from') or ''), esc(NS.get('call_from_tel') or '')
@@ -1757,7 +1785,8 @@ def build(site, pages, markets, redirects, live):
             + f'<p class="ns-alt">Calendar not loading? <a href="{esc(link)}" target="_blank" rel="noopener">Open it in a new tab<span class="sr-only"> (opens in a new tab)</span></a> or call <a href="tel:{tel}">{ph}</a>.</p>'
             + '</div></section>'
             # md() splits the page body on blank lines, so the inlined script must not contain any.
-            + re.sub(r'\n\s*\n', '\n', inline_js('next-steps.js', '__NEXT_STEPS_CFG__', cfg)))
+            + re.sub(r'\n\s*\n', '\n', inline_js('next-steps.js', '__NEXT_STEPS_CFG__', cfg))
+            + before_call_js())
     PZ = json.load(open(os.path.join(C, 'personalize.json'), encoding='utf-8'))
     def inline_js(name, token, data):
         src = open(os.path.join(B, name), encoding='utf-8').read().strip()
