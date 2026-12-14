@@ -17,10 +17,14 @@
   SECRETS_SCAN_SMART_DETECTION_OMIT_VALUES = "AIzaSyBZkUIlqx9UjVap-EajykaYaGIXAm2Odoo"
 
 # Post-submit page (SL-39): never indexed, even if its noindex meta is removed by mistake.
+# Referrer-Policy strict-origin: Calendly's redirect lands here with invitee params in the URL. booked-head.js
+# strips them right away, but the browser's preload scanner can fetch images before that; this keeps those
+# (and any later request) to the bare origin as the Referer.
 [[headers]]
   for = "/next-steps/*"
   [headers.values]
     X-Robots-Tag = "noindex, nofollow"
+    Referrer-Policy = "strict-origin"
 
 [[headers]]
   for = "/video/*"

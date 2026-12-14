@@ -80,14 +80,14 @@
     }
   },
   "before_call_video": {
-    "_note": "Andrew's 'Before your call' video (Dec 11). Opens in a pop-up right after a seller books on the /next-steps/ Calendly embed (calendly.event_scheduled), muted autoplay with Tap for sound. Nothing loads before the booking. enabled false removes it from the page. Pushes only before_call_video_open / _play / _complete to the shared dataLayer (no personal data, no GTM tag listens for them today). vtt is empty until Andrew sends the .vtt (the video already has burned-in captions); drop it in content/video/ and set the path. poster is a frame from the video (placeholder until Andrew's poster arrives). Bookings made through the 'Open in a new tab' link happen on calendly.com, so no pop-up there.",
+    "_note": "Andrew's 'Before your call' video (Dec 11). Opens in a pop-up right after a seller books: on the /next-steps/ Calendly embed (calendly.event_scheduled), or on page load when Calendly redirects to https://fsho.co/next-steps/?booked=1 after a booking on calendly.com (build/booked-head.js strips Calendly's invitee params from the URL first). Muted autoplay with Tap for sound. Nothing loads before the booking. enabled false removes it from the page. Pushes only before_call_video_open / _play / _complete with bcv_source embed|redirect (no personal data, no GTM tag listens for them today). vtt is Andrew's captions file (Dec 14); off by default under CC because the video has burned-in captions. poster is Andrew's poster (Dec 14).",
     "enabled": true,
     "title": "Before your call",
     "lede": "A quick 2-minute look at what we'll cover on the call.",
     "mp4": "/video/before-your-call-v1-720.mp4",
     "webm": "",
-    "vtt": "",
-    "poster": "/before-your-call-poster-v1.webp",
+    "vtt": "/video/before-your-call-v1.vtt",
+    "poster": "/before-your-call-poster-v2.webp",
     "width": 1280,
     "height": 720,
     "duration_s": 138

@@ -70,6 +70,7 @@ function makeDom(opts) {
   const win = { listeners: {}, innerWidth: 1280, dataLayer: [{ event: "gtm.js" }],
     addEventListener(t, fn) { (this.listeners[t] = this.listeners[t] || []).push(fn); },
     matchMedia() { return { matches: !!opts.reduce }; } };
+  if (opts.booked) win.FSHO_BOOKED = opts.booked;
   const ctx = vm.createContext({ window: win, document: doc });
   vm.runInContext(popupScript(), ctx);
   const post = (origin, data) => (win.listeners.message || []).forEach((f) => f({ origin, data }));
@@ -127,7 +128,7 @@ test("booking opens an accessible dialog that plays muted, with Tap for sound", 
   assert.equal(v.children.find((n) => n.tagName === "SOURCE").getAttribute("src"), BCV.mp4);
   assert.equal(v.children.some((n) => n.tagName === "TRACK"), !!BCV.vtt);
   assert.equal(d.pageVideo.paused, true, "Sarah's page video is paused");
-  assert.equal(JSON.stringify(d.win.dataLayer.slice(1)), JSON.stringify([{ event: "before_call_video_open" }]));
+  assert.equal(JSON.stringify(d.win.dataLayer.slice(1)), JSON.stringify([{ event: "before_call_video_open", bcv_source: "embed" }]));
   await tick();
   const snd = d.find("bcv-b");
   assert.equal(snd.hidden, false); assert.ok(snd.innerHTML.includes("Tap for sound"));
@@ -143,7 +144,7 @@ test("booking opens an accessible dialog that plays muted, with Tap for sound", 
   d.find("bcv-i bcv-pp").click(); assert.equal(v.paused, false);
   v.fire("playing"); v.fire("ended"); v.fire("ended");
   assert.equal(JSON.stringify(d.win.dataLayer.slice(1).map((x) => x.event)), JSON.stringify(["before_call_video_open", "before_call_video_play", "before_call_video_complete"]));
-  for (const x of d.win.dataLayer.slice(1)) assert.equal(Object.keys(x).join(), "event", "no extra (personal) data");
+  for (const x of d.win.dataLayer.slice(1)) { assert.equal(Object.keys(x).join(), "event,bcv_source", "no extra (personal) data"); assert.equal(x.bcv_source, "embed"); }
 });
 
 test("Esc closes, pauses, unlocks, returns focus, offers a replay, and a second booking event does not reopen", async () => {
@@ -226,4 +227,52 @@ test("enabled false removes the pop-up, and a missing video file fails the build
     fs.writeFileSync(sj, orig);
     assert.equal(gen().status, 0);
   }
+});
+
+// ---- Calendly redirect path (Dec 14): window.FSHO_BOOKED comes from build/booked-head.js ----
+const REDIRECT = { source: "redirect", seen: false, framed: false, start: "2026-12-15T17:00:00Z" };
+
+test("captions: Andrew's .vtt as an English captions track with no default (off), CC toggle starts off", () => {
+  assert.equal(BCV.vtt, "/video/before-your-call-v1.vtt");
+  assert.equal(BCV.poster, "/before-your-call-poster-v2.webp");
+  const vtt = fs.readFileSync(path.join(ROOT, "content", BCV.vtt), "utf8");
+  assert.ok(vtt.startsWith("WEBVTT"));
+  assert.ok(!/@|https?:\/\//.test(vtt), "no emails or links in the captions");
+  assert.ok(fs.existsSync(path.join(ROOT, "dist", BCV.vtt.slice(1))));
+  const d = makeDom();
+  d.post("https://calendly.com", BOOKED);
+  const v = d.dialog().all().find((n) => n.tagName === "VIDEO");
+  const tr = v.children.find((n) => n.tagName === "TRACK");
+  assert.deepEqual([tr.getAttribute("kind"), tr.getAttribute("srclang"), tr.getAttribute("label"), tr.getAttribute("src")], ["captions", "en", "English", BCV.vtt]);
+  assert.equal(tr.hasAttribute("default"), false, "captions off by default (burned in)");
+  assert.equal(d.find("bcv-i bcv-cc").getAttribute("aria-pressed"), "false");
+});
+
+test("redirect: opens on load, muted autoplay with Tap for sound, events tagged redirect, a later embed event does not reopen", async () => {
+  const d = makeDom({ booked: REDIRECT });
+  d.booked.hidden = false;
+  const dlg = d.dialog();
+  assert.ok(dlg, "opened without any Calendly message");
+  const v = dlg.all().find((n) => n.tagName === "VIDEO");
+  assert.equal(v.muted, true); assert.equal(v.plays, 1);
+  await tick();
+  assert.equal(d.find("bcv-b").hidden, false); assert.ok(d.find("bcv-b").innerHTML.includes("Tap for sound"));
+  v.fire("playing");
+  assert.equal(JSON.stringify(d.win.dataLayer.slice(1)), JSON.stringify([{ event: "before_call_video_open", bcv_source: "redirect" }, { event: "before_call_video_play", bcv_source: "redirect" }]));
+  key(d, { key: "Escape" });
+  assert.equal(d.doc.activeElement, d.booked, "focus lands on the booked note");
+  assert.ok(d.doc.getElementById("bcv-re"));
+  d.post("https://calendly.com", BOOKED);
+  assert.equal(d.doc.getElementById("bcv").hidden, true, "no second pop-up");
+});
+
+test("redirect after the embed already opened it: no auto-open, just the replay link; framed: nothing", () => {
+  let d = makeDom({ booked: Object.assign({}, REDIRECT, { seen: true }) });
+  assert.equal(d.dialog(), undefined);
+  assert.ok(d.doc.getElementById("bcv-re"), "replay link offered");
+  assert.equal(JSON.stringify(d.win.dataLayer), JSON.stringify([{ event: "gtm.js" }]));
+  d.doc.getElementById("bcv-re").click();
+  assert.ok(d.dialog()); assert.equal(d.win.dataLayer[1].bcv_source, "redirect");
+  d = makeDom({ booked: Object.assign({}, REDIRECT, { framed: true }) });
+  assert.equal(d.dialog(), undefined); assert.equal(d.doc.getElementById("bcv-re"), null);
 });
