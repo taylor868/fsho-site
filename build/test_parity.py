@@ -1434,7 +1434,7 @@ cta_label: "Page specific heading"
             self.assertIn('})(window,document,"GTM-TM6JSDLB")</script>', head, name)
             self.assertNotIn('GTM-WWPBQGDZ', doc, name)
             self.assertEqual(doc.count('ns.html?id=GTM-TM6JSDLB'), 1, name)
-            # The only gtag.js is the Ads remarketing loader (own dataLayer, AW-16781895992). See test_ads_remarketing_*.
+            # The only gtag.js is the Ads remarketing loader (shared dataLayer, AW-16781895992). See test_ads_remarketing_*.
             self.assertEqual(doc.count('googletagmanager.com/gtag/js?id='), 1, name)
             self.assertNotIn("gtag('config'", doc, name)
             self.assertNotIn('gtag("config"', doc, name)
@@ -1563,7 +1563,7 @@ cta_label: "Page specific heading"
             pages[rel] = doc
         return pages
 
-    def test_ads_remarketing_loads_on_every_public_page_type_with_its_own_data_layer(self):
+    def test_ads_remarketing_loads_on_every_public_page_type_without_touching_gtm(self):
         pages = self.ads_remarketing_pages()
         # Landing pages, state pages, situation pages, /next-steps/, /privacy/, forms, 404, the homepage.
         for rel in ('index.html', 'privacy/index.html', 'next-steps/index.html', 'sell-your-house-for-cash/index.html',
@@ -1575,34 +1575,35 @@ cta_label: "Page specific heading"
         self.assertGreater(len(public), 50)
         for rel, doc in public.items():
             head = doc.split('</head>', 1)[0]
-            self.assertEqual(doc.count('fshoAdsLayer'), 1, rel)
-            self.assertEqual(head.count('(function(w,d,id,ln){var L=w[ln]=w[ln]||[];function g(){L.push(arguments)}'), 1, rel)
-            self.assertIn('g("js",new Date());g("config",id);', head, rel)
-            self.assertIn('})(window,document,"AW-16781895992","fshoAdsLayer")</script>', head, rel)
-            # One gtag.js request, for the Ads tag only, on its own layer (&l=), never GTM's dataLayer.
+            self.assertEqual(doc.count('__fshoAds'), 2, rel)
+            self.assertEqual(head.count('<script>(function(w,d,id){function go(){if(w.__fshoAds)return;w.__fshoAds=1;'), 1, rel)
+            self.assertIn('var L=w.dataLayer=w.dataLayer||[];function g(){L.push(arguments)}g("js",new Date());g("config",id);', head, rel)
+            self.assertIn('})(window,document,"AW-16781895992")</script>', head, rel)
+            # One gtag.js request for the Ads tag, on the shared dataLayer (no &l=: a separate layer stops the GTM call tag).
             self.assertEqual(doc.count('googletagmanager.com/gtag/js?id='), 1, rel)
-            self.assertIn('"&l="+encodeURIComponent(ln)', head, rel)
+            self.assertIn('s.src="https://www.googletagmanager.com/gtag/js?id="+encodeURIComponent(id);', head, rel)
+            self.assertNotIn('&l=', head, rel)
             # Same timing as the GTM loader: idle after load, or the first tap or key press. Never on parse.
             self.assertIn('requestIdleCallback(go,{timeout:2000})', head, rel)
             self.assertIn('w.addEventListener("load",idle,{once:true})', head, rel)
-            self.assertIn('if(w.__fshoAds)return;w.__fshoAds=1;', head, rel)
-            # It must not use GTM's queue, define window.gtag (that would turn on the direct click-to-call
-            # conversion in pixels.js next to the GTM call tag), or push any event.
-            loader = head.split('(function(w,d,id,ln){', 1)[1].split('</script>', 1)[0]
-            self.assertNotIn('dataLayer', loader, rel)
+            loader = head.split('<script>(function(w,d,id){function go(){if(w.__fshoAds)', 1)[1].split('</script>', 1)[0]
+            # Only the two setup commands are pushed, once, and never an event or a conversion.
+            self.assertEqual(loader.count('g("'), 2, rel)
+            self.assertNotIn('.push({', loader, rel)
+            self.assertNotIn('"event"', loader, rel)
+            self.assertNotIn('conversion', loader, rel)
+            self.assertNotIn('YrLzCKa9g4sdELjSncI-', loader, rel)
+            self.assertNotIn('click_to_call', loader, rel)
+            # gtag stays a local function: no window.gtag, or pixels.js would add a direct call conversion next to GTM's.
             self.assertNotIn('window.gtag', doc, rel)
             self.assertNotIn('w.gtag', loader, rel)
             self.assertNotIn('function gtag', doc, rel)
-            self.assertNotIn('"event"', loader, rel)
-            self.assertNotIn("'event'", loader, rel)
-            self.assertNotIn('conversion', loader, rel)
-            self.assertNotIn('YrLzCKa9g4sdELjSncI-', loader, rel)
-            # GTM still loads once, from its own loader, and WhatConverts once.
+            # GTM still loads once from its own loader, before ours, and WhatConverts once.
             self.assertEqual(head.count('<script>window.dataLayer=window.dataLayer||[];(function(w,d,id){'), 1, rel)
             self.assertEqual(head.count('176490.js'), 1, rel)
-            self.assertLess(head.index('window.dataLayer=window.dataLayer'), head.index('fshoAdsLayer'), rel)
+            self.assertLess(head.index('window.dataLayer=window.dataLayer'), head.index('__fshoAds'), rel)
             self.assertNotIn('__fshoDelay', loader, rel)
-        self.assertNotIn('fshoAdsLayer', pages['test-intake/index.html'])
+        self.assertNotIn('__fshoAds', pages['test-intake/index.html'])
         self.assertNotIn('googletagmanager.com/gtag/js', pages['test-intake/index.html'])
 
     def test_ads_remarketing_is_locked_and_can_be_switched_off(self):
@@ -1622,7 +1623,7 @@ cta_label: "Page specific heading"
         self.save_site(data, path)
         pages = self.ads_remarketing_pages()
         for rel, doc in pages.items():
-            self.assertNotIn('fshoAdsLayer', doc, rel)
+            self.assertNotIn('__fshoAds', doc, rel)
             self.assertNotIn('googletagmanager.com/gtag/js', doc, rel)
             if rel != 'test-intake/index.html':
                 self.assertIn('GTM-TM6JSDLB', doc, rel)
@@ -1631,13 +1632,13 @@ cta_label: "Page specific heading"
         data['pixels']['enabled'] = False
         self.save_site(data, path)
         pages = self.ads_remarketing_pages()
-        self.assertTrue(all('fshoAdsLayer' not in d for d in pages.values()))
+        self.assertTrue(all('__fshoAds' not in d for d in pages.values()))
 
     def test_pixels_js_still_has_no_gtag_so_calls_stay_gtm_only(self):
         src = (ROOT / 'build' / 'pixels.js').read_text(encoding='utf-8')
         code = re.sub(r'/\*.*?\*/', '', src, flags=re.S)
         self.assertNotIn('gtag/js', code)
-        self.assertNotIn('fshoAdsLayer', code)
+        self.assertNotIn('__fshoAds', code)
         self.assertIsNone(re.search(r'\b(window|win|globalThis|self)\.gtag\s*=(?!=)', code))
         self.assertIsNone(re.search(r'function\s+gtag\b', code))
 

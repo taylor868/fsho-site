@@ -410,11 +410,12 @@ def whatconverts_snippet(site):
 GTM_ID = 'GTM-TM6JSDLB'
 ADS_CALL_SEND_TO = 'AW-16781895992/YrLzCKa9g4sdELjSncI-'
 # Google Ads remarketing tag (Andrew Collier, Dec 4 and Dec 11, 2026). GTM-TM6JSDLB only carries the call-conversion
-# tag, and GTM is not edited from here, so the page loads gtag.js for the Ads account itself. It uses its own
-# dataLayer name so it never shares a queue with GTM's gtag.js or the container: nothing is re-pushed, and no
-# event is counted twice. window.gtag is never defined, so pixels.js click-to-call stays GTM-only.
+# tag, and GTM is not edited from here, so the page loads gtag.js for the Ads account itself. It MUST share GTM's
+# dataLayer: a standalone gtag.js on its own layer (&l=) registers AW-16781895992 first and the GTM call-conversion
+# tag then sends nothing (tested Dec 14: 4 conversion requests per tap with the shared layer, 0 with a separate one).
+# The loader pushes only the two setup commands, once, and never an event. window.gtag is never defined, so
+# pixels.js click-to-call stays GTM-only.
 ADS_REMARKETING_ID = 'AW-16781895992'
-ADS_REMARKETING_LAYER = 'fshoAdsLayer'
 META_PIXEL_ID = '959620977142967'
 OPENAI_PIXEL_ID = 'AMsRexCaeaxScDiV9SGJcP'
 OPENAI_SRC = 'https://bzrcdn.openai.com/sdk/oaiq.min.js'
@@ -577,9 +578,10 @@ def gtm_loader(site):
 def ads_remarketing_loader(site):
     """Google Ads remarketing tag (gtag.js config for AW-16781895992) on every public page.
     Same timing as the GTM loader: after window load on idle (2 s timeout, else 1.5 s), or at the first
-    pointerdown or keydown. The commands go to their own dataLayer (fshoAdsLayer, selected with &l= on the
-    gtag.js URL), never to GTM's dataLayer, so GTM's tags and gtag.js never see them. No window.gtag, no events:
-    config only sends the remarketing page view. window.__fshoAds makes the request happen once per page.
+    pointerdown or keydown, whichever comes first, once per page (window.__fshoAds). It shares GTM's dataLayer
+    on purpose (a separate layer silently stops the GTM call-conversion tag) and pushes only 'js' and
+    'config', never an event, so nothing is double counted. gtag() is a local function: window.gtag stays
+    undefined, so pixels.js does not send its direct click-to-call conversion next to the GTM call tag.
     pixels.ads_remarketing false turns it off, for example after the same tag is added inside GTM."""
     if not pixels_on(site):
         return ''
@@ -587,17 +589,17 @@ def ads_remarketing_loader(site):
     if px.get('ads_remarketing') is not True or px.get('ads_remarketing_id') != ADS_REMARKETING_ID:
         return ''
     return (
-        '<script>(function(w,d,id,ln){'
-        'var L=w[ln]=w[ln]||[];function g(){L.push(arguments)}'
-        'g("js",new Date());g("config",id);'
+        '<script>(function(w,d,id){'
         'function go(){if(w.__fshoAds)return;w.__fshoAds=1;'
+        'var L=w.dataLayer=w.dataLayer||[];function g(){L.push(arguments)}'
+        'g("js",new Date());g("config",id);'
         'var s=d.createElement("script");s.async=true;'
-        's.src="https://www.googletagmanager.com/gtag/js?id="+encodeURIComponent(id)+"&l="+encodeURIComponent(ln);d.head.appendChild(s)}'
+        's.src="https://www.googletagmanager.com/gtag/js?id="+encodeURIComponent(id);d.head.appendChild(s)}'
         'function idle(){if(w.requestIdleCallback)w.requestIdleCallback(go,{timeout:2000});else setTimeout(go,1500)}'
         'if(d.readyState==="complete")idle();else w.addEventListener("load",idle,{once:true});'
         'w.addEventListener("pointerdown",go,{once:true,passive:true});'
         'w.addEventListener("keydown",go,{once:true,passive:true})'
-        '})(window,document,' + json.dumps(ADS_REMARKETING_ID) + ',' + json.dumps(ADS_REMARKETING_LAYER) + ')</script>'
+        '})(window,document,' + json.dumps(ADS_REMARKETING_ID) + ')</script>'
     )
 
 def pixels_script(site, call_conversion=True):

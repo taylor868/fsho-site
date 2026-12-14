@@ -52,7 +52,7 @@ Fair, honest, simple. Write the way Andrew talks to a neighbor.
 
 ## Refuse or escalate to Taylor (don't just do it)
 
-- **Tracking:** any new container, pixel, call-tracking number, or WhatConverts profile other than the installed 176490 snippet and the approved pixels block. Leave `tracking` false. The Ads remarketing `gtag.js` (AW-16781895992, `pixels.ads_remarketing`, own data layer) is the only approved standalone gtag.js. Do not add another, and never define `window.gtag`.
+- **Tracking:** any new container, pixel, call-tracking number, or WhatConverts profile other than the installed 176490 snippet and the approved pixels block. Leave `tracking` false. The Ads remarketing `gtag.js` (AW-16781895992, `pixels.ads_remarketing`, shared dataLayer, config only) is the only approved standalone gtag.js. Do not add another, and never define `window.gtag`.
 - **Forms and lead routing:** form fields (they live in `site.json` as `form1_fields` and `step2_fields`), where leads go, the endpoint, SMS or CRM settings, consent text.
 - **Legal:** privacy, terms, SMS terms, TCPA wording, licensing or "not a brokerage" lines, Fair Housing questions.
 - **Money claims:** prices, offer amounts, "we pay X%", closing-cost promises, timelines stated as guarantees.
