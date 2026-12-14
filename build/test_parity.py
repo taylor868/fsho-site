@@ -494,6 +494,7 @@ draft: false
             {'file': 'sarah-next-steps-poster-v2.webp', 'alt': "Sarah, Fair and Simple Home Offer's AI assistant: thanks for reaching out", 'width': 1280, 'height': 720},
             {'file': 'kalyn-headshot-768.webp', 'alt': 'Kalyn, smiling, in a gray sweater and a navy floral head wrap', 'width': 768, 'height': 960},
             {'file': 'kalyn-headshot-400.webp', 'alt': 'Kalyn, smiling, in a gray sweater and a navy floral head wrap', 'width': 400, 'height': 500},
+            {'file': 'before-your-call-poster-v1.webp', 'alt': "Before your call: Sarah, Fair and Simple Home Offer's AI assistant", 'width': 1280, 'height': 720},
         ])
         self.assertEqual((width, height), (320, 122))
 
