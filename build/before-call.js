@@ -42,10 +42,10 @@
     + ".bcv-i:hover{background:#dde5ee}.bcv-i svg{width:22px;height:22px}.bcv-i[hidden]{display:none}.bcv-i[aria-pressed=true]{background:#1F3C56;color:#fff}"
     + ".bcv-pr{flex:1;height:6px;border-radius:3px;background:#dde5ee;overflow:hidden;margin:0 6px}.bcv-pr i{display:block;height:100%;width:0;background:#B8501C}"
     + ".bcv-t{flex:none;font:600 14px/1 system-ui,sans-serif;color:#3c4650;font-variant-numeric:tabular-nums;min-width:84px;text-align:right}"
-    + ".bcv-bar{min-height:56px;margin-top:8px}"
+    + ".bcv-sl{min-height:56px;margin-top:8px}"  /* the Tap for sound slot keeps its height, so the dialog never resizes (CLS 0) */
     + ".bcv-b{display:flex;justify-content:center;align-items:center;gap:10px;width:100%;min-height:56px;border:0;border-radius:12px;background:#B8501C;color:#fff;font:800 19px/1.1 system-ui,-apple-system,Segoe UI,Roboto,sans-serif;cursor:pointer}"
     + ".bcv-b:hover{background:#9c4317}.bcv-b svg{width:24px;height:24px;flex:none}.bcv-b[hidden]{display:none}"
-    + ".bcv-done{display:block;margin:0 auto;min-height:44px;padding:8px 18px;border:0;background:none;color:#1F3C56;font:700 16px/1.2 system-ui,sans-serif;text-decoration:underline;cursor:pointer}"
+    + ".bcv-done{display:block;margin:6px auto 0;min-height:44px;padding:8px 18px;border:0;background:none;color:#1F3C56;font:700 16px/1.2 system-ui,sans-serif;text-decoration:underline;cursor:pointer}"
     + ".bcv-re{display:inline-block;margin-left:6px;padding:0;border:0;background:none;color:#14532d;font:inherit;text-decoration:underline;cursor:pointer}"
     + "html.bcv-lock,html.bcv-lock body{overflow:hidden}"
     + "@media (max-width:380px){.bcv-t{display:none}}"
@@ -77,12 +77,12 @@
     var pr = el("div", { "class": "bcv-pr", "aria-hidden": "true" }, "<i></i>");
     var tm = el("span", { "class": "bcv-t", "aria-hidden": "true" }); tm.textContent = "0:00 / " + fmt(CFG.duration_s);
     c.appendChild(pr); c.appendChild(tm);
-    var bar = el("div", { "class": "bcv-bar" });
+    var bar = el("div", { "class": "bcv-sl" });
     var snd = el("button", { type: "button", "class": "bcv-b", hidden: "" });
     var fin = el("button", { type: "button", "class": "bcv-done" }); fin.textContent = "Close video";
-    bar.appendChild(snd); bar.appendChild(fin);
+    bar.appendChild(snd);
     var live = el("p", { "class": "sr-only", "aria-live": "polite" });
-    d.appendChild(x); d.appendChild(h); d.appendChild(p); d.appendChild(box); d.appendChild(c); d.appendChild(bar); d.appendChild(live);
+    d.appendChild(x); d.appendChild(h); d.appendChild(p); d.appendChild(box); d.appendChild(c); d.appendChild(bar); d.appendChild(fin); d.appendChild(live);
     o.appendChild(d); doc.body.appendChild(o);
     ui = { o: o, d: d, x: x, v: v, big: big, snd: snd, live: live, fin: fin, box: box, pp: pp, mu: mu, rs: rs, cc: cc, pr: pr, tm: tm };
     x.addEventListener("click", close); fin.addEventListener("click", close);
