@@ -409,6 +409,13 @@ def whatconverts_snippet(site):
 # conversion when it loads. pixels.js injects it after a reserved public completion.
 GTM_ID = 'GTM-TM6JSDLB'
 ADS_CALL_SEND_TO = 'AW-16781895992/YrLzCKa9g4sdELjSncI-'
+# Google Ads remarketing tag (Andrew Collier, Dec 4 and Dec 11, 2026). GTM-TM6JSDLB only carries the call-conversion
+# tag, and GTM is not edited from here, so the page loads gtag.js for the Ads account itself. It MUST share GTM's
+# dataLayer: a standalone gtag.js on its own layer (&l=) registers AW-16781895992 first and the GTM call-conversion
+# tag then sends nothing (tested Dec 14: 4 conversion requests per tap with the shared layer, 0 with a separate one).
+# The loader pushes only the two setup commands, once, and never an event. window.gtag is never defined, so
+# pixels.js click-to-call stays GTM-only.
+ADS_REMARKETING_ID = 'AW-16781895992'
 META_PIXEL_ID = '959620977142967'
 OPENAI_PIXEL_ID = 'AMsRexCaeaxScDiV9SGJcP'
 OPENAI_SRC = 'https://bzrcdn.openai.com/sdk/oaiq.min.js'
@@ -433,6 +440,10 @@ def check_pixels(site, E):
         E.append(f'{src}: pixels.gtm_id must be {GTM_ID}')
     if px.get('ads_call_send_to') != ADS_CALL_SEND_TO:
         E.append(f'{src}: pixels.ads_call_send_to must be {ADS_CALL_SEND_TO}')
+    if px.get('ads_remarketing_id') != ADS_REMARKETING_ID:
+        E.append(f'{src}: pixels.ads_remarketing_id must be {ADS_REMARKETING_ID}')
+    if not isinstance(px.get('ads_remarketing'), bool):
+        E.append(f'{src}: pixels.ads_remarketing must be true or false')
     if px.get('meta_pixel_id') != META_PIXEL_ID:
         E.append(f'{src}: pixels.meta_pixel_id must be {META_PIXEL_ID}')
     if px.get('openai_pixel_id') != OPENAI_PIXEL_ID:
@@ -562,6 +573,33 @@ def gtm_loader(site):
         'w.addEventListener("pointerdown",go,{once:true,passive:true});'
         'w.addEventListener("keydown",go,{once:true,passive:true})'
         '})(window,document,' + json.dumps(gid) + ')</script>'
+    )
+
+def ads_remarketing_loader(site):
+    """Google Ads remarketing tag (gtag.js config for AW-16781895992) on every public page.
+    Same timing as the GTM loader: after window load on idle (2 s timeout, else 1.5 s), or at the first
+    pointerdown or keydown, whichever comes first, once per page (window.__fshoAds). It shares GTM's dataLayer
+    on purpose (a separate layer silently stops the GTM call-conversion tag) and pushes only 'js' and
+    'config', never an event, so nothing is double counted. gtag() is a local function: window.gtag stays
+    undefined, so pixels.js does not send its direct click-to-call conversion next to the GTM call tag.
+    pixels.ads_remarketing false turns it off, for example after the same tag is added inside GTM."""
+    if not pixels_on(site):
+        return ''
+    px = site['pixels']
+    if px.get('ads_remarketing') is not True or px.get('ads_remarketing_id') != ADS_REMARKETING_ID:
+        return ''
+    return (
+        '<script>(function(w,d,id){'
+        'function go(){if(w.__fshoAds)return;w.__fshoAds=1;'
+        'var L=w.dataLayer=w.dataLayer||[];function g(){L.push(arguments)}'
+        'g("js",new Date());g("config",id);'
+        'var s=d.createElement("script");s.async=true;'
+        's.src="https://www.googletagmanager.com/gtag/js?id="+encodeURIComponent(id);d.head.appendChild(s)}'
+        'function idle(){if(w.requestIdleCallback)w.requestIdleCallback(go,{timeout:2000});else setTimeout(go,1500)}'
+        'if(d.readyState==="complete")idle();else w.addEventListener("load",idle,{once:true});'
+        'w.addEventListener("pointerdown",go,{once:true,passive:true});'
+        'w.addEventListener("keydown",go,{once:true,passive:true})'
+        '})(window,document,' + json.dumps(ADS_REMARKETING_ID) + ')</script>'
     )
 
 def pixels_script(site, call_conversion=True):
@@ -2037,7 +2075,7 @@ def build(site, pages, markets, redirects, live):
         if NS_ON and 'data-public="1"' in body:
             body += '<script>' + open(os.path.join(B, 'next-redirect.js'), encoding='utf-8').read().strip().replace('__NEXT_PATH__', NS['path']).replace('__GTM_ID__', S.get('gtm_id') or 'GTM-TM6JSDLB').replace('</script', '<\\/script') + '</script>'
         extra = approved_head(S, late) if public else ''
-        gtml = gtm_loader(S) if public else ''
+        gtml = (gtm_loader(S) + ads_remarketing_loader(S)) if public else ''
         gtm_ns = gtm_noscript(S) if public else ''
         px = pixels_script(S, call_conversion=not (ns_slug and path.strip('/') == ns_slug)) if public else ''
         foot_addr = f'<div class="contact"><address style="font-style:normal">{address_line(S)}</address></div>' if address_line(S) and public else ''

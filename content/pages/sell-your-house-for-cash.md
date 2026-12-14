@@ -8,7 +8,6 @@ late_third_party: true
 hero_trust_line: "As-is, no repairs or fees, close on your timeline."
 hero_headline: "Sell My House For Cash: Fair Offer In 24 Hours"
 hero_sub: "Want to sell my house for cash? Get a fair cash offer in 24 hours, <span style=\"white-space:nowrap\">as-is,</span> with no repairs and no fees. <strong>We beat any cash offer by $2,000.</strong>"
-personalize: true
 cta_label: "Ready to sell your house for cash?"
 noindex: false
 faq:

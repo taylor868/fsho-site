@@ -3,7 +3,9 @@ import json, os, re, subprocess, sys, unittest
 from pathlib import Path
 ROOT = Path(__file__).resolve().parent.parent
 PZ = json.loads((ROOT / 'content' / 'personalize.json').read_text(encoding='utf-8'))
-PERSONALIZED = ('', 'sell-your-house-fast', 'sell-your-house-for-cash', 'companies-that-buy-houses', 'sell-your-house-as-is')
+PERSONALIZED = ('', 'sell-your-house-fast', 'sell-your-house-as-is')
+# Taylor, Dec 14, 2026: these two pages keep their own tuned H1 and lede even when a search term matches.
+KEEP_OWN_H1 = {'sell-your-house-for-cash': 'Sell My House For Cash: Fair Offer In 24 Hours', 'companies-that-buy-houses': 'Cash Home Buyers: Get a Fair Cash Offer'}
 
 class PersonalizeTests(unittest.TestCase):
     @classmethod
@@ -108,6 +110,82 @@ class PersonalizeTests(unittest.TestCase):
         self.assertIn('class="ts-resume"', home)
         self.assertIn('class="tbl" tabindex="0" role="region" aria-label=', home)
         self.assertNotIn('Mobile Call / Get Offer bar', self.html('test-intake'))
+
+    def test_city_headline_reads_city_or_utm_city_on_every_intake_hero_page(self):
+        # The "Selling a house in {city}?" line is driven only by the URL (city= or utm_city=), a city already typed
+        # in this browser session, or the saved resume prompt. Nothing reads an IP address: no edge function, no fetch.
+        self.assertEqual(PZ['city_params'], ['city', 'utm_city'])
+        self.assertEqual(PZ['city_line'], 'Selling a house in {city}? Ask for a no-obligation cash offer.')
+        n = 0
+        for f in sorted(self.out.rglob('index.html')):
+            t = f.read_text(encoding='utf-8')
+            if 'id="ts-app"' not in t or 'class="hcity" hidden' not in t:
+                continue
+            n += 1
+            self.assertIn('"cp":["city","utm_city"]', t, str(f))
+            self.assertIn('"ct":"Selling a house in {city}? Ask for a no-obligation cash offer."', t, str(f))
+        self.assertGreater(n, 40)
+        src = (ROOT / 'build' / 'hero-pre.js').read_text(encoding='utf-8')
+        for needle in ('geo', 'ipapi', 'fetch(', 'XMLHttpRequest', 'x-nf-geo', 'navigator.geolocation'):
+            self.assertNotIn(needle, src, needle)
+        self.assertFalse((ROOT / 'netlify' / 'edge-functions').exists())
+
+    def test_privacy_policy_describes_approximate_location_accurately(self):
+        t = self.html('privacy')
+        self.assertEqual(t.count('<strong>Approximate location</strong>'), 1)
+        para = re.search(r'<p><strong>Approximate location</strong><br>(.*?)</p>', t, re.S).group(1)
+        self.assertIn('we may use your approximate location', para)
+        self.assertIn('from your IP address', para)
+        self.assertIn('personalize content like a headline', para)
+        self.assertIn('We do not store a location taken from your IP address, we do not set cookies for it, and we do not use it to identify you.', para)
+        # It sits before the Remarketing section and nothing else in the policy changed order.
+        self.assertLess(t.index('Approximate location'), t.index('<strong>Remarketing</strong>'))
+
+    def test_probate_rating_pill_space_is_reserved_in_the_first_stylesheet(self):
+        t = self.html('selling-a-house-in-probate')
+        head = t.split('</head>', 1)[0]
+        body = t.split('</head>', 1)[1]
+        self.assertIn('.hrate{min-height:50px', head)
+        self.assertIn('.hrate{min-height:42px', head)
+        # No late <style> in the body may restyle the pill after paint.
+        for block in re.findall(r'<style[^>]*>.*?</style>', body, re.S):
+            self.assertNotIn('.hrate', block)
+        self.assertIn('<div class="hrate"><a href="', t)
+        self.assertLess(t.index('class="hrate"'), t.index('id="ts-app"'))
+
+    def test_condo_box_is_below_the_hero_and_only_on_form_pages(self):
+        with_box = without_box = 0
+        for f in sorted(self.out.rglob('index.html')):
+            t = f.read_text(encoding='utf-8')
+            if 'Quick check before you start' not in t:
+                without_box += 1
+                continue
+            with_box += 1
+            main = t.split('<main>', 1)[1]
+            self.assertEqual(main.count('class="qual"'), 1, str(f))
+            hero_end = main.index('</section>', main.index('id="offer"'))
+            self.assertGreater(main.index('class="qual"'), hero_end, str(f))
+            between = main[hero_end:main.index('class="qual"')]
+            self.assertGreater(between.count('<h2'), 0, str(f))
+            # Not "right under the form": the first thing after the hero is real page content.
+            self.assertNotIn('class="qual"', main[:hero_end + 400], str(f))
+        self.assertGreater(with_box, 40)
+        for slug in ('privacy', 'faq', 'contact-us', 'how-it-works', 'reviews', 'our-company', 'terms-conditions', 'next-steps', 'thank-you', 'step-2'):
+            self.assertNotIn('Quick check before you start', self.html(slug), slug)
+
+    def test_cash_and_companies_pages_keep_their_own_h1_when_a_keyword_matches(self):
+        for slug, h1_start in KEEP_OWN_H1.items():
+            t = self.html(slug)
+            fm = (ROOT / 'content' / 'pages' / (slug + '.md')).read_text(encoding='utf-8').split('---', 2)[1]
+            self.assertNotIn('personalize: true', fm, slug)
+            # No keyword buckets ship, so hero-pre.js has nothing to swap in; the city line and resume prompt still work.
+            self.assertNotIn('"b":[{"id"', t, slug)
+            self.assertNotIn('"src":["utm_term"', t, slug)
+            self.assertIn('"cp":["city","utm_city"]', t, slug)
+            self.assertRegex(t, r'<h1>' + re.escape(h1_start), slug)
+        # The other keyword pages still swap.
+        for slug in PERSONALIZED:
+            self.assertIn('"b":[{"id":"foreclosure"', self.html(slug), slug)
 
 if __name__ == '__main__':
     unittest.main(verbosity=1)

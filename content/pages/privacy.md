@@ -71,6 +71,8 @@ noindex: false
 
 <p>Once you leave our store’s website or are redirected to a third-party website or application, you are no longer governed by this Privacy Policy or our website’s Terms of Service.</p>
 
+<p><strong>Approximate location</strong><br>To make a page more relevant to you, we may use your approximate location, such as your city or state, to personalize content like a headline. That location can come from your IP address, from a link you clicked that names a city, or from an address you already typed into our form in this browser. We do not store a location taken from your IP address, we do not set cookies for it, and we do not use it to identify you.</p>
+
 <p><strong>Remarketing</strong></p>
 
 <p>Fair &amp; Simple Home Offer also may use 3rd party vendor re-marketing tracking cookies, including but not limited to the Google Adwords tracking cookie. This means we will continue to show ads to you across the internet, specifically on the Google Content Network (GCN). As always we respect your privacy and are not collecting any identifiable information through the use of Google or any other 3rd party remarketing system.</p>
