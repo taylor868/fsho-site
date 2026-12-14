@@ -3,7 +3,9 @@ import json, os, re, subprocess, sys, unittest
 from pathlib import Path
 ROOT = Path(__file__).resolve().parent.parent
 PZ = json.loads((ROOT / 'content' / 'personalize.json').read_text(encoding='utf-8'))
-PERSONALIZED = ('', 'sell-your-house-fast', 'sell-your-house-for-cash', 'companies-that-buy-houses', 'sell-your-house-as-is')
+PERSONALIZED = ('', 'sell-your-house-fast', 'sell-your-house-as-is')
+# Taylor, Dec 14, 2026: these two pages keep their own tuned H1 and lede even when a search term matches.
+KEEP_OWN_H1 = {'sell-your-house-for-cash': 'Sell My House For Cash: Fair Offer In 24 Hours', 'companies-that-buy-houses': 'Cash Home Buyers: Get a Fair Cash Offer'}
 
 class PersonalizeTests(unittest.TestCase):
     @classmethod
@@ -170,6 +172,20 @@ class PersonalizeTests(unittest.TestCase):
         self.assertGreater(with_box, 40)
         for slug in ('privacy', 'faq', 'contact-us', 'how-it-works', 'reviews', 'our-company', 'terms-conditions', 'next-steps', 'thank-you', 'step-2'):
             self.assertNotIn('Quick check before you start', self.html(slug), slug)
+
+    def test_cash_and_companies_pages_keep_their_own_h1_when_a_keyword_matches(self):
+        for slug, h1_start in KEEP_OWN_H1.items():
+            t = self.html(slug)
+            fm = (ROOT / 'content' / 'pages' / (slug + '.md')).read_text(encoding='utf-8').split('---', 2)[1]
+            self.assertNotIn('personalize: true', fm, slug)
+            # No keyword buckets ship, so hero-pre.js has nothing to swap in; the city line and resume prompt still work.
+            self.assertNotIn('"b":[{"id"', t, slug)
+            self.assertNotIn('"src":["utm_term"', t, slug)
+            self.assertIn('"cp":["city","utm_city"]', t, slug)
+            self.assertRegex(t, r'<h1>' + re.escape(h1_start), slug)
+        # The other keyword pages still swap.
+        for slug in PERSONALIZED:
+            self.assertIn('"b":[{"id":"foreclosure"', self.html(slug), slug)
 
 if __name__ == '__main__':
     unittest.main(verbosity=1)
