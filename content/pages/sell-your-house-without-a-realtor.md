@@ -7,6 +7,7 @@ hero_review_top: true
 hero_trust_line: "No commission, and we cover closing costs."
 hero_headline: "Sell Your House Without a Realtor"
 hero_sub: "Get a cash offer now, or a market sale with no commission and closing costs covered. You can sell your house without a realtor."
+hero_beat: "We beat any cash offer by $2,000."
 cta_label: "Ready to sell without a realtor?"
 noindex: false
 faq:

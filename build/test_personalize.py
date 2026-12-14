@@ -94,13 +94,29 @@ class PersonalizeTests(unittest.TestCase):
         step1 = main.split('id="ts-s1"', 1)[1].split('</fieldset>', 1)[0]
         self.assertNotIn('Quick check', step1)
         self.assertNotIn('condo', step1)
-        for slug in ('sell-your-house-fast', 'companies-that-buy-houses', 'how-it-works'):
+        for slug in ('sell-your-house-fast', 'companies-that-buy-houses', 'how-it-works', 'sell-your-house-without-a-realtor'):
             hero = self.html(slug).split('<section class="hero', 1)[1].split('id="ts-form"', 1)[0]
             lede = hero.split('<p class="lede">', 1)[1].split('</p>', 1)[0]
             self.assertNotIn('$2,000', lede, slug)
             self.assertLess(hero.index('</h1>'), hero.index('class="hbeat"'), slug)
             self.assertLess(hero.index('class="hbeat"'), hero.index('class="hq hq-top"'), slug)
             self.assertIn('<p class="hbeat"><strong>We beat any cash offer by $2,000.</strong></p>', hero, slug)
+
+    def test_without_realtor_beat_line(self):
+        # Andrew, Dec 14: the Sell Without a Realtor Google ads move to this page, so it carries the
+        # homepage's exact $2,000 line, in the same .hbeat sibling, under the H1 and above the form.
+        home = self.html('').split('<section class="hero', 1)[1].split('id="ts-form"', 1)[0]
+        beat = home.split('<p class="hbeat">', 1)[1].split('</p>', 1)[0]
+        self.assertEqual(beat, '<strong>We beat any cash offer by $2,000.</strong>')
+        page = self.html('sell-your-house-without-a-realtor')
+        hero = page.split('<section class="hero', 1)[1].split('id="ts-form"', 1)[0]
+        self.assertEqual(hero.count('<p class="hbeat">' + beat + '</p>'), 1)
+        self.assertLess(hero.index('</h1>'), hero.index('class="hbeat"'))
+        self.assertLess(hero.index('class="hbeat"'), hero.index('class="hq hq-top"'))
+        lede = hero.split('<p class="lede">', 1)[1].split('</p>', 1)[0]
+        self.assertNotIn('$2,000', lede)
+        self.assertNotIn('$2,000', hero.split('</h1>', 1)[0])
+        self.assertNotIn('$2k', page)
 
     def test_mobile_bar_and_resume_slots(self):
         home = self.html('')
