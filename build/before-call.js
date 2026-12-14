@@ -1,17 +1,19 @@
 /* "Before your call" video pop-up (Andrew, Dec 11): right after a seller books on the Calendly
    embed, an accessible modal opens and plays the video muted with a Tap for sound button.
    Nothing loads until the booking event: no video, no poster, no styles. The only dataLayer pushes
-   are before_call_video_open / _play / _complete (no personal data); no GTM tag listens for them today.
+   are before_call_video_open / _play / _complete with bcv_source "embed" or "redirect" (no personal
+   data); no GTM tag listens for them today. It also opens on page load after a Calendly redirect
+   (window.FSHO_BOOKED from build/booked-head.js).
    Our own buttons instead of native video controls: Chrome's native controls swallow Esc and Tab,
    which would break closing the dialog from the keyboard.
    Config is injected by gen.py from content/site.json "before_call_video" (enabled: false removes it). */
 (function () {
   var CFG = __BCV_CFG__;
   var doc = document, win = window;
-  var opened = false, ui = null, lastFocus = null, played = false, done = false, mode = "";
+  var opened = false, ui = null, lastFocus = null, played = false, done = false, mode = "", src = "embed";
   var reduce = false;
   try { reduce = win.matchMedia("(prefers-reduced-motion: reduce)").matches; } catch (e) {}
-  function push(ev) { var dl = win.dataLayer = win.dataLayer || []; dl.push({ event: ev }); }
+  function push(ev) { var dl = win.dataLayer = win.dataLayer || []; dl.push({ event: ev, bcv_source: src }); }
   function el(tag, attrs, html) {
     var n = doc.createElement(tag);
     for (var k in attrs) if (attrs.hasOwnProperty(k)) n.setAttribute(k, attrs[k]);
@@ -182,17 +184,21 @@
     if (r && r.then) r.then(function () { if (v.muted) setMode("sound"); sync(); }, function () { setMode("play"); sync(); });
     else setMode("sound");
   }
+  function addReplay() {
+    var ok = doc.getElementById("ns-booked");
+    if (ok && !doc.getElementById("bcv-re")) {
+      var re = el("button", { type: "button", "class": "bcv-re", id: "bcv-re" }); re.textContent = "Watch the Before your call video";
+      re.addEventListener("click", open); ok.appendChild(doc.createTextNode(" ")); ok.appendChild(re);
+    }
+    return ok;
+  }
   function close() {
     if (!ui || ui.o.hidden) return;
     try { ui.v.pause(); } catch (e) {}
     ui.o.hidden = true; lock(false);
     doc.removeEventListener("focusin", onFocusIn, true);
     doc.removeEventListener("keydown", onKey, true);
-    var ok = doc.getElementById("ns-booked");
-    if (ok && !doc.getElementById("bcv-re")) {
-      var re = el("button", { type: "button", "class": "bcv-re", id: "bcv-re" }); re.textContent = "Watch the Before your call video";
-      re.addEventListener("click", open); ok.appendChild(doc.createTextNode(" ")); ok.appendChild(re);
-    }
+    var ok = addReplay();
     var t = lastFocus;
     /* Focus usually sat inside the Calendly iframe; land on the booked note instead. */
     if (!t || t === doc.body || (t.tagName && t.tagName.toLowerCase() === "iframe") || !doc.body.contains(t)) t = ok && !ok.hidden ? ok : null;
@@ -204,4 +210,11 @@
     opened = true;
     open();
   });
+  /* Booked on calendly.com (new tab or link) and redirected here: open the same way, once. Not inside a
+     frame, and not again if this tab already opened it from the embed (then only the replay link). */
+  var BK = win.FSHO_BOOKED;
+  if (BK && BK.source === "redirect" && !BK.framed && !opened) {
+    opened = true; src = "redirect";
+    if (BK.seen) addReplay(); else open();
+  }
 })();

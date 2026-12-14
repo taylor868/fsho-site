@@ -1240,6 +1240,9 @@ def check_before_call_video(site, E):
         f = bc.get(k)
         if f and not (str(f).startswith('/video/') and os.path.isfile(os.path.join(C, 'video', str(f)[len('/video/'):]))):
             E.append(f'{src}.{k}: {f} is not in content/video/')
+    v = bc.get('vtt')
+    if v and os.path.isfile(os.path.join(C, 'video', str(v)[len('/video/'):])) and not open(os.path.join(C, 'video', str(v)[len('/video/'):]), encoding='utf-8').read().lstrip('\ufeff').startswith('WEBVTT'):
+        E.append(f'{src}.vtt: {v} must start with WEBVTT')
     p = bc.get('poster')
     if p and not (re.fullmatch(r'/[A-Za-z0-9._-]+\.webp', str(p)) and os.path.isfile(os.path.join(C, 'media', str(p)[1:]))):
         E.append(f'{src}.poster: {p} must be a .webp in content/media/')
@@ -1759,12 +1762,15 @@ def build(site, pages, markets, redirects, live):
                '.ns-book{padding:34px 16px 44px}.ns-book h2{margin-top:0}.ns-cal{max-width:1000px;margin:16px auto 0;height:720px;border-radius:14px;background:#fff;border:1px solid #dde3e9;display:grid;place-items:center;overflow:hidden}'
                '.ns-cal.on{display:block}.ns-cal.on .ns-fb{display:none}.ns-frame{display:block;width:100%;height:100%;border:0}'
                '.ns-alt{text-align:center;font-size:15px;margin:12px 0 0}#ns-booked{max-width:820px;margin:14px auto 0;padding:14px 18px;border-radius:12px;background:#e9f6ee;border:1px solid #9fd3b3;color:#14532d;font-weight:700;text-align:center}'
+               # Booked state after a Calendly redirect (html.ns-bk set in <head> by booked-head.js, so first paint is right).
+               '.ns-bk-on{display:none}html.ns-bk .ns-bk-on{display:inline}html.ns-bk .ns-bk-off,html.ns-bk .ns-cal,html.ns-bk .ns-alt{display:none}'
+               'html.ns-bk #ns-booked[hidden]{display:block}html.ns-framed body>header,html.ns-framed body>footer,html.ns-framed .ns-hero,html.ns-framed .ns-main{display:none}'
                '@media (min-width:760px){.ns-hero{padding:40px 0 30px}.ns-main{padding-top:30px}}'
                '@media (max-width:520px){.ns-btn{font-size:16px;min-height:48px;padding:10px 16px}.ns-cal{height:1040px}}</style>')
         spk = '<svg viewBox="0 0 24 24" aria-hidden="true" focusable="false"><path fill="currentColor" d="M3 9v6h4l5 4V5L7 9H3zm13.5 3a4.5 4.5 0 0 0-2.5-4v8a4.5 4.5 0 0 0 2.5-4zM14 3.2v2.1a7 7 0 0 1 0 13.4v2.1a9 9 0 0 0 0-17.6z"/></svg>'
         tri = '<svg viewBox="0 0 24 24" aria-hidden="true" focusable="false"><path fill="currentColor" d="M8 5v14l11-7z"/></svg>'
         return (css
-            + '<section class="ns-hero"><div class="wrap"><p class="eyebrow">Got it. Your info is in.</p><h1>Here&rsquo;s what happens next</h1>'
+            + '<section class="ns-hero"><div class="wrap"><p class="eyebrow"><span class="ns-bk-off">Got it. Your info is in.</span><span class="ns-bk-on">You&rsquo;re booked.</span></p><h1>Here&rsquo;s what happens next</h1>'
             + '<p class="lede">Sarah, our AI assistant, explains it in about a minute.</p></div></section>'
             + '<section class="ns-main" aria-labelledby="ns-vt"><h2 id="ns-vt" class="sr-only">Video: what happens next</h2>'
             + f'<div class="ns-vbox" id="ns-vbox"><video id="ns-v" controls playsinline preload="metadata" width="{w}" height="{h}" poster="{esc(v["poster"])}" aria-label="Sarah explains what happens next">{srcs}{track}'
@@ -1778,8 +1784,8 @@ def build(site, pages, markets, redirects, live):
             + f'<div class="ns-call"><p>Watch for our call or text from</p><a class="ns-tel" href="tel:{tel}">{ph}</a>'
             + '<p class="fine">Save it in your phone so you know it&rsquo;s us.</p></div>'
             + tx_html + '</section>'
-            + '<section class="alt ns-book" id="book" aria-labelledby="ns-bt"><div class="wrap"><h2 class="c" id="ns-bt">Don&rsquo;t want to wait? Pick a time.</h2>'
-            + f'<p class="c">Choose a {mins}-minute phone call that works for you.</p>'
+            + '<section class="alt ns-book" id="book" aria-labelledby="ns-bt"><div class="wrap"><h2 class="c" id="ns-bt"><span class="ns-bk-off">Don&rsquo;t want to wait? Pick a time.</span><span class="ns-bk-on">You&rsquo;re on the calendar</span></h2>'
+            + f'<p class="c ns-bk-off">Choose a {mins}-minute phone call that works for you.</p>'
             + f'<div class="ns-cal" id="ns-cal"><a class="btn btn-o ns-fb" href="{esc(link)}" target="_blank" rel="noopener">Open the calendar<span class="sr-only"> (opens in a new tab)</span></a></div>'
             + '<p id="ns-booked" hidden>Your call is booked.</p>'
             + f'<p class="ns-alt">Calendar not loading? <a href="{esc(link)}" target="_blank" rel="noopener">Open it in a new tab<span class="sr-only"> (opens in a new tab)</span></a> or call <a href="tel:{tel}">{ph}</a>.</p>'
@@ -1788,6 +1794,9 @@ def build(site, pages, markets, redirects, live):
             + re.sub(r'\n\s*\n', '\n', inline_js('next-steps.js', '__NEXT_STEPS_CFG__', cfg))
             + before_call_js())
     PZ = json.load(open(os.path.join(C, 'personalize.json'), encoding='utf-8'))
+    def inline_head_js(name):
+        src = open(os.path.join(B, name), encoding='utf-8').read().strip()
+        return '<script>' + src.replace('</script', '<\\/script') + '</script>'
     def inline_js(name, token, data):
         src = open(os.path.join(B, name), encoding='utf-8').read().strip()
         blob = json.dumps(data, ensure_ascii=False, separators=(',', ':')).replace('</', '<\\/')
@@ -2103,6 +2112,8 @@ def build(site, pages, markets, redirects, live):
         # End of <main>, after the form markup, because the watcher looks up #ts-app when it runs.
         if NS_ON and 'data-public="1"' in body:
             body += '<script>' + open(os.path.join(B, 'next-redirect.js'), encoding='utf-8').read().strip().replace('__NEXT_PATH__', NS['path']).replace('__GTM_ID__', S.get('gtm_id') or 'GTM-TM6JSDLB').replace('</script', '<\\/script') + '</script>'
+        # Next-steps page only: the booked-state / PII-strip script runs first in <head>, before WhatConverts and GTM.
+        ns_head = inline_head_js('booked-head.js') if (NS_ON and BCV.get('enabled') is True and ns_slug and path.strip('/') == ns_slug) else ''
         extra = approved_head(S, late) if public else ''
         gtml = (gtm_loader(S) + ads_remarketing_loader(S)) if public else ''
         gtm_ns = gtm_noscript(S) if public else ''
@@ -2128,7 +2139,7 @@ def build(site, pages, markets, redirects, live):
         hoisted = ''.join(dict.fromkeys(re.findall(r'<style data-head>.*?</style>', body, re.S)))
         body = re.sub(r'<style data-head>.*?</style>', '', body, flags=re.S)
         hoisted = hoisted.replace('<style data-head>', '<style>')
-        doc = f'''<!doctype html><html lang="en"><head>{robots}<meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">{wc}{extra}{gtml}<title>{esc(title)}</title><meta name="description" content="{esc(desc)}"><link rel="icon" href="/favicon.png"><link rel="canonical" href="{esc(canon)}">{''.join(og)}<style>{CSS}</style>{hoisted}
+        doc = f'''<!doctype html><html lang="en"><head>{robots}<meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">{ns_head}{wc}{extra}{gtml}<title>{esc(title)}</title><meta name="description" content="{esc(desc)}"><link rel="icon" href="/favicon.png"><link rel="canonical" href="{esc(canon)}">{''.join(og)}<style>{CSS}</style>{hoisted}
 {scripts}</head><body>{gtm_ns}{px}{banner}
 {header}
 <main>{body}</main>
