@@ -154,3 +154,8 @@ test("embed path unchanged: calendar loads, booking pushes booking_source embed 
   assert.ok(Date.now() - Number(d.store.fsho_bcv_embed) < 5000);
   assert.equal(d.store.fsho_next_v1, undefined);
 });
+
+test("netlify.toml sends Referrer-Policy strict-origin on /next-steps/ (preload requests before the strip)", () => {
+  const toml = fs.readFileSync(path.join(ROOT, "netlify.toml"), "utf8");
+  assert.match(toml, /for = "\/next-steps\/\*"\s*\[headers\.values\]\s*X-Robots-Tag = "noindex, nofollow"\s*Referrer-Policy = "strict-origin"/);
+});
