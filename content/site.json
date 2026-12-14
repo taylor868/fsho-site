@@ -83,9 +83,11 @@
     "enabled": true,
     "gtm_id": "GTM-TM6JSDLB",
     "ads_call_send_to": "AW-16781895992/YrLzCKa9g4sdELjSncI-",
+    "ads_remarketing": true,
+    "ads_remarketing_id": "AW-16781895992",
     "meta_pixel_id": "959620977142967",
     "openai_pixel_id": "AMsRexCaeaxScDiV9SGJcP",
-    "_note": "Approved snippets. tracking stays false and clickcease_id stays empty so the footer demo does not load a second gtm.js or stat.js. ClickCease visitor monitoring is in the head. cccontrack.js loads only after a reserved public seller_form_completed, because that script records a conversion when it loads. The no-JS conversions image is not in the HTML: it would count a page view, and the form cannot finish without JS. Meta Lead and OpenAI lead_created / seller_form_completed fire on that same reserve path, once per lead id. They do not fire because the path is /step-2 or /thank-you. No second gtag.js and no gtag config."
+    "_note": "Approved snippets. tracking stays false and clickcease_id stays empty so the footer demo does not load a second gtm.js or stat.js. ClickCease visitor monitoring is in the head. cccontrack.js loads only after a reserved public seller_form_completed, because that script records a conversion when it loads. The no-JS conversions image is not in the HTML: it would count a page view, and the form cannot finish without JS. Meta Lead and OpenAI lead_created / seller_form_completed fire on that same reserve path, once per lead id. They do not fire because the path is /step-2 or /thank-you. Google Ads remarketing (ads_remarketing): the page loads gtag.js for AW-16781895992 once, on idle after load, with its own dataLayer name (fshoAdsLayer) so it never shares a queue with GTM. It sends the remarketing page view only. No window.gtag is defined, and no conversion event comes from it; the click-to-call conversion stays the GTM tag. Set ads_remarketing to false if the same tag is later added inside GTM."
   },
   "nav": [
     {

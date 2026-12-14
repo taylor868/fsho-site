@@ -42,6 +42,8 @@ content/
 | `pixels.enabled` | bool | **true.** Public pages get ClickCease visitor monitoring, the GTM noscript iframe, Meta Pixel init plus PageView, and OpenAI Pixel init. `/test-intake/` and redirect stubs do not. |
 | `pixels.gtm_id` | string | `GTM-TM6JSDLB` only. Same container as `gtm_id`. |
 | `pixels.ads_call_send_to` | string | `AW-16781895992/YrLzCKa9g4sdELjSncI-` only. Used when a `tel:` link is tapped and `gtag` is already a function. |
+| `pixels.ads_remarketing` | bool | **true** loads the Google Ads remarketing tag on every public page (see Pixels below). **false** removes it, for example if the same tag is later added inside GTM, so it is never counted twice. |
+| `pixels.ads_remarketing_id` | string | `AW-16781895992` only. |
 | `pixels.meta_pixel_id` | string | `959620977142967` only. |
 | `pixels.openai_pixel_id` | string | `AMsRexCaeaxScDiV9SGJcP` only. |
 | `nav[]` | `{label, href}` | Header nav and footer "Company" column. |
@@ -114,7 +116,8 @@ The inline script is the official snapshot and runs as the parser reaches it, be
 
 When `pixels.enabled` is true, those same public pages also get, after the WhatConverts pair and still in `<head>`:
 
-- There is no preconnect to clickcease.com or googletagmanager.com, and no second `gtag.js`.
+- There is no preconnect to clickcease.com or googletagmanager.com.
+- Google Ads remarketing (`pixels.ads_remarketing`, Andrew Collier's AW-16781895992 tag): one inline loader right after the GTM loader. It queues `js` and `config` for `AW-16781895992` on its own data layer, `fshoAdsLayer`, then requests `gtag/js?id=AW-16781895992&l=fshoAdsLayer` once, after window load on idle (2 s cap) or at the first tap or key press, the same timing as GTM. Because the layer is separate, GTM's `dataLayer`, its `gtag.js` (GA4) and the call-conversion tag never see these commands, nothing is re-pushed, and no event is double counted. `window.gtag` is never defined, so a `tel:` tap still counts as the Ads call conversion only through the GTM tag. The loader sends no events or conversions: `config` only sends the remarketing page view. It is on every public page type (not `/test-intake/` or redirect stubs).
 - ClickCease visitor monitoring: `stat.js` is requested 4 seconds after window load (`__fshoDelay`). A noscript image to `https://monitor.clickcease.com/stats/stats.aspx` stays for browsers with JavaScript off.
 - Meta Pixel `959620977142967`: the stub, init, and `PageView` run in the head and queue. `fbevents.js` is requested 4 seconds after window load. WhatConverts (`176490.js`) and the GTM loader are not part of this delay.
 - OpenAI Pixel `AMsRexCaeaxScDiV9SGJcP` from `https://bzrcdn.openai.com/sdk/oaiq.min.js`: init only. No `page_viewed` on load.

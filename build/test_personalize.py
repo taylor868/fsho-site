@@ -109,5 +109,67 @@ class PersonalizeTests(unittest.TestCase):
         self.assertIn('class="tbl" tabindex="0" role="region" aria-label=', home)
         self.assertNotIn('Mobile Call / Get Offer bar', self.html('test-intake'))
 
+    def test_city_headline_reads_city_or_utm_city_on_every_intake_hero_page(self):
+        # The "Selling a house in {city}?" line is driven only by the URL (city= or utm_city=), a city already typed
+        # in this browser session, or the saved resume prompt. Nothing reads an IP address: no edge function, no fetch.
+        self.assertEqual(PZ['city_params'], ['city', 'utm_city'])
+        self.assertEqual(PZ['city_line'], 'Selling a house in {city}? Ask for a no-obligation cash offer.')
+        n = 0
+        for f in sorted(self.out.rglob('index.html')):
+            t = f.read_text(encoding='utf-8')
+            if 'id="ts-app"' not in t or 'class="hcity" hidden' not in t:
+                continue
+            n += 1
+            self.assertIn('"cp":["city","utm_city"]', t, str(f))
+            self.assertIn('"ct":"Selling a house in {city}? Ask for a no-obligation cash offer."', t, str(f))
+        self.assertGreater(n, 40)
+        src = (ROOT / 'build' / 'hero-pre.js').read_text(encoding='utf-8')
+        for needle in ('geo', 'ipapi', 'fetch(', 'XMLHttpRequest', 'x-nf-geo', 'navigator.geolocation'):
+            self.assertNotIn(needle, src, needle)
+        self.assertFalse((ROOT / 'netlify' / 'edge-functions').exists())
+
+    def test_privacy_policy_describes_approximate_location_accurately(self):
+        t = self.html('privacy')
+        self.assertEqual(t.count('<strong>Approximate location</strong>'), 1)
+        para = re.search(r'<p><strong>Approximate location</strong><br>(.*?)</p>', t, re.S).group(1)
+        self.assertIn('we may use your approximate location', para)
+        self.assertIn('from your IP address', para)
+        self.assertIn('personalize content like a headline', para)
+        self.assertIn('We do not store a location taken from your IP address, we do not set cookies for it, and we do not use it to identify you.', para)
+        # It sits before the Remarketing section and nothing else in the policy changed order.
+        self.assertLess(t.index('Approximate location'), t.index('<strong>Remarketing</strong>'))
+
+    def test_probate_rating_pill_space_is_reserved_in_the_first_stylesheet(self):
+        t = self.html('selling-a-house-in-probate')
+        head = t.split('</head>', 1)[0]
+        body = t.split('</head>', 1)[1]
+        self.assertIn('.hrate{min-height:50px', head)
+        self.assertIn('.hrate{min-height:42px', head)
+        # No late <style> in the body may restyle the pill after paint.
+        for block in re.findall(r'<style[^>]*>.*?</style>', body, re.S):
+            self.assertNotIn('.hrate', block)
+        self.assertIn('<div class="hrate"><a href="', t)
+        self.assertLess(t.index('class="hrate"'), t.index('id="ts-app"'))
+
+    def test_condo_box_is_below_the_hero_and_only_on_form_pages(self):
+        with_box = without_box = 0
+        for f in sorted(self.out.rglob('index.html')):
+            t = f.read_text(encoding='utf-8')
+            if 'Quick check before you start' not in t:
+                without_box += 1
+                continue
+            with_box += 1
+            main = t.split('<main>', 1)[1]
+            self.assertEqual(main.count('class="qual"'), 1, str(f))
+            hero_end = main.index('</section>', main.index('id="offer"'))
+            self.assertGreater(main.index('class="qual"'), hero_end, str(f))
+            between = main[hero_end:main.index('class="qual"')]
+            self.assertGreater(between.count('<h2'), 0, str(f))
+            # Not "right under the form": the first thing after the hero is real page content.
+            self.assertNotIn('class="qual"', main[:hero_end + 400], str(f))
+        self.assertGreater(with_box, 40)
+        for slug in ('privacy', 'faq', 'contact-us', 'how-it-works', 'reviews', 'our-company', 'terms-conditions', 'next-steps', 'thank-you', 'step-2'):
+            self.assertNotIn('Quick check before you start', self.html(slug), slug)
+
 if __name__ == '__main__':
     unittest.main(verbosity=1)
