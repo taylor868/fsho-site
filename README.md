@@ -6,6 +6,7 @@ Lean static rebuild of fairandsimplehomeoffer.com (65 pages + 16 301 redirects).
 python3 build/gen.py --check   # validate content, exits 1 on errors
 python3 build/gen.py           # build dist/ (public while site.json "preview" is false; Netlify runs this with no --live flag)
 python3 build/test_parity.py   # regression tests for drafts, SEO, media, FAQ, 404, form 1, offer links, WhatConverts, pixels
+node --test build/test_ads_remarketing.js   # Google Ads remarketing loader: once per page, config only, shared dataLayer, no window.gtag
 ```
 
 - Content schema for editors (Sentinel console Website tab): [docs/CONTENT_SCHEMA.md](docs/CONTENT_SCHEMA.md)
