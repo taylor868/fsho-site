@@ -72,9 +72,9 @@ AD_LANDINGS = (
     },
     {
         'slug': 'sell-your-house-fast',
-        'h1': 'Sell your house fast, on your timeline',
-        'title': 'Sell My House Fast | Fair Cash Offer In 24 Hours',
-        'meta': 'Sell my house fast: a fair cash offer in 24 hours, close on your timeline. As-is, no repairs or fees, we cover closing costs. Call (910) 636-6669.',
+        'h1': 'Sell My House Fast for Cash: Fair Offer in 24 Hours',
+        'title': 'Sell My House Fast for Cash | Fair Offer in 24 Hours',
+        'meta': 'Sell my house fast for cash: a fair offer in 24 hours, close on your timeline. As-is, no repairs or fees, we cover closing costs. Call (910) 636-6669.',
         # Andrew, Dec 8: the old "not a copy of the homepage" line is gone. This heading is the unique marker.
         'only': 'How fast?',
     },
