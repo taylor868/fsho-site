@@ -3,9 +3,11 @@ import json, os, re, subprocess, sys, unittest
 from pathlib import Path
 ROOT = Path(__file__).resolve().parent.parent
 PZ = json.loads((ROOT / 'content' / 'personalize.json').read_text(encoding='utf-8'))
-PERSONALIZED = ('', 'sell-your-house-fast', 'sell-your-house-as-is')
+PERSONALIZED = ('', 'sell-your-house-as-is')
 # Taylor, Dec 14, 2026: these two pages keep their own tuned H1 and lede even when a search term matches.
-KEEP_OWN_H1 = {'sell-your-house-for-cash': 'Sell My House For Cash: Fair Offer In 24 Hours', 'companies-that-buy-houses': 'Cash Home Buyers: Get a Fair Cash Offer'}
+# Dec 14, 2026 (Andrew's Google Ads landing-page ask): /sell-your-house-fast/ joins them. Its H1 must read "Sell My House Fast for Cash" for the
+# priciest keywords, and no search term may swap it.
+KEEP_OWN_H1 = {'sell-your-house-for-cash': 'Sell My House For Cash: Fair Offer In 24 Hours', 'companies-that-buy-houses': 'Cash Home Buyers: Get a Fair Cash Offer', 'sell-your-house-fast': 'Sell My House Fast for Cash'}
 
 class PersonalizeTests(unittest.TestCase):
     @classmethod
@@ -202,6 +204,30 @@ class PersonalizeTests(unittest.TestCase):
         # The other keyword pages still swap.
         for slug in PERSONALIZED:
             self.assertIn('"b":[{"id":"foreclosure"', self.html(slug), slug)
+
+    def test_sell_fast_landing_page_for_google_ads(self):
+        t = self.html('sell-your-house-fast')
+        title = re.search(r'<title>(.*?)</title>', t).group(1)
+        self.assertTrue(title.startswith('Sell My House Fast for Cash'), title)
+        self.assertLessEqual(len(title), 60)
+        meta = re.search(r'<meta name="description" content="(.*?)"', t).group(1)
+        self.assertIn('sell my house fast for cash', meta.lower())
+        h1 = re.search(r'<h1>(.*?)</h1>', t).group(1)
+        self.assertTrue(h1.startswith('Sell My House Fast for Cash'), h1)
+        # Nothing client-side may rewrite that H1: no keyword buckets and no search-term sources ship on this page.
+        self.assertNotIn('"b":[{"id"', t)
+        self.assertNotIn('"src":["utm_term"', t)
+        # Trust points Andrew asked for, in the page's own list (no review count: proof.google_count is null on purpose).
+        ck = t.split('<ul class="ck">', 1)[1].split('</ul>', 1)[0]
+        for pt in ('A+ BBB rating', '5-star rated on Google', 'We beat any cash offer by $2,000', 'We cover closing costs', 'Cash offer in 24 hours'):
+            self.assertIn(pt, ck)
+        self.assertNotRegex(t.split('<main>', 1)[1], r'\b\d{2,}\s+(five-star\s+|5-star\s+)?(google\s+)?reviews', 'no invented review count')
+        ld = [json.loads(x) for x in re.findall(r'<script type="application/ld\+json">(.*?)</script>', t, re.S)]
+        faq = next(b for b in ld if b.get('@type') == 'FAQPage')
+        self.assertTrue(4 <= len(faq['mainEntity']) <= 6, len(faq['mainEntity']))
+        # Form above the fold on phones: the hero review quote (still above the form on desktop) is hidden on phones, the jump button leaves the header.
+        self.assertIn('.hero .hq-top{display:none}', t)
+        self.assertIn('.top-slim .hd-jump{display:none}', t)
 
 if __name__ == '__main__':
     unittest.main(verbosity=1)
