@@ -1479,6 +1479,14 @@ def build(site, pages, markets, redirects, live):
                   '.creviews{max-width:860px;margin:0 auto;padding:18px 20px;border:1px solid #d5dde5;border-radius:12px;background:#f6f8fa}'
                   '.creviews h2{margin:0 0 6px;font-size:20px}.creviews p{margin:0;font-size:16px;line-height:1.5}.creviews a{color:#1F3C56;font-weight:600;text-underline-offset:2px}'
                   '</style>')
+    # Pill in a plain trust row (Michigan page): same look and mobile sizing as the .hlite/.hproof Google pill.
+    CLEVER_PILL_CSS = ('<style data-head>'
+                       '.trust li:has(a.cpill){background:none;padding:0;border:0;box-shadow:none}'
+                       '.trust a.gpill.cpill{display:inline-block;background:#fff;color:#1F3C56!important;text-decoration:none;font-weight:600;font-size:15px;padding:8px 14px;border-radius:999px;line-height:1.3}'
+                       '.trust a.gpill.cpill .stars{color:#A35F00;letter-spacing:1px}'
+                       '.trust a.gpill.cpill:focus-visible{outline:3px solid #fff;outline-offset:3px}'
+                       '@media(max-width:860px){.trust a.gpill.cpill{font-size:13px;padding:6px 10px;white-space:nowrap}.trust a.gpill.cpill .stars{letter-spacing:0}}'
+                       '</style>')
     def clever_badge():
         # 160x91 fixed (width/height reserved in CSS, so no layout shift). Plain HTML/CSS, system font, no hosted image.
         # Visible text is kept inside the accessible name; "Ranked" and the new-tab note are screen-reader only.
@@ -1524,6 +1532,8 @@ def build(site, pages, markets, redirects, live):
         return '<ul class="trust">' + ''.join(parts) + '</ul>'
     trust = trust_list(S['trust_badges'])
     trust_clever = (CLEVER_CSS + trust_list([clever_badge()] + list(S['trust_badges']))) if CL_ON else trust
+    # Michigan page (Andrew, Dec 16): the same pill as the paid slim-header pages, in place of the 160x91 badge.
+    trust_clever_pill = (CLEVER_CSS + CLEVER_PILL_CSS + trust_list([clever_pill()] + list(S['trust_badges']))) if CL_ON else trust
     QC = S.get('_qualifier') or {}
     def consent_box():
         # Legacy hero form (#f): same required consent as every other form.
@@ -1901,7 +1911,7 @@ def build(site, pages, markets, redirects, live):
                 '<button type="button" class="ts-resume-over">Start over</button></div>'
                 + inline_js('hero-pre.js', '__FSHO_P__', data))
     def hero(h, sub, intake=False, bias='', compact=False, rating=False, proof=False, personalize=False, eyebrow=None, lite=False, trust_line='', pvideo=True, review_top=False, beat='', cl=()):
-        # cl: which Clever pieces this page shows: 'badge' (trust logos row), 'pill' (next to the Google pill), 'form' (line under the form).
+        # cl: which Clever pieces this page shows: 'badge' (trust logos row), 'pill' (next to the Google pill; on plain trust-row pages like Michigan, its own row above the logos), 'form' (line under the form).
         cl = cl if CL_ON else ()
         panel = public_intake(bias, cform='form' in cl) if intake else form()
         if rating:
@@ -1911,7 +1921,7 @@ def build(site, pages, markets, redirects, live):
         cls = 'hero compact' if compact else 'hero'
         if proof or lite: cls += ' hasproof'
         if lite: cls += ' hlite'
-        badges = (PROOF_CSS + proof_lite(trust_line, 'pill' in cl)) if lite else (proof_block(pvideo, 'pill' in cl) if proof else (trust_clever if 'badge' in cl else trust))
+        badges = (PROOF_CSS + proof_lite(trust_line, 'pill' in cl)) if lite else (proof_block(pvideo, 'pill' in cl) if proof else (trust_clever if 'badge' in cl else (trust_clever_pill if 'pill' in cl else trust)))
         below = review_below() if lite else ''
         if 'pill' in cl and (lite or proof): badges = CLEVER_CSS + badges
         if review_top and lite:
@@ -2297,7 +2307,7 @@ def build(site, pages, markets, redirects, live):
         # Quick check sits after the steps, not directly under the form, so Step 1 stays the address on a phone.
         qual = S["qualifier"].replace("from the owner.", "from the owner in " + s + ".")
         mi = CL_ON and m['state'] == 'Michigan'
-        body = (hero(m['headline'], m['hero_sub'], intake=True, bias=state_bias(m['state']), cl=('badge', 'form') if mi else ()) + (clever_note() if mi else '') + f'<section class="wrap pad"><h2 class="c">Common reasons {s} homeowners call us</h2>{sit_links(s)}{cities_txt}{city_links_html}</section>'
+        body = (hero(m['headline'], m['hero_sub'], intake=True, bias=state_bias(m['state']), cl=('pill', 'form') if mi else ()) + (clever_note() if mi else '') + f'<section class="wrap pad"><h2 class="c">Common reasons {s} homeowners call us</h2>{sit_links(s)}{cities_txt}{city_links_html}</section>'
                 + f'<section class="alt"><div class="wrap pad"><h2 class="c">How it works in {s}</h2>{state_steps(s)}<p class="c"><a href="/faq/">Questions about selling in {s}? Read the FAQ.</a></p><p class="c">Weighing a cash sale? See how to <a href="/sell-your-house-for-cash/">sell your house for cash</a> in {s}, or what to look for in <a href="/companies-that-buy-houses/">companies that buy houses</a>.</p></div></section>'
                 + f'<section class="wrap pad"><div class="qual">{qual}</div></section>'
                 + loc_html
