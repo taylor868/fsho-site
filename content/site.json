@@ -168,6 +168,19 @@
     ],
     "copyright": "© 2026 Fair &amp; Simple Home Offer. Not a licensed real estate brokerage unless stated; we buy property as principals. Submitting a form does not obligate you to sell."
   },
+  "clever": {
+    "_note": "Clever's Michigan cash-home-buyer ranking, verified on the live Clever page 2026-12-15: #1 of 59, overall score 90.2, 85 total reviews (Clever's own count, never mixed with the Google count in proof), list updated December 7, 2026. Michigan-only and always dated: never say #1 in the US. Every page that shows it is built from these fields. show=false removes it everywhere.",
+    "show": true,
+    "url": "https://listwithclever.com/cash-home-buyers/michigan/",
+    "rank": 1,
+    "total": 59,
+    "score": "90.2",
+    "reviews": 85,
+    "month": "December 2026",
+    "short_date": "Dec 2026",
+    "list_name": "Best Cash Home Buyers in Michigan",
+    "verified": "2026-12-15"
+  },
   "trust_badges": [
     "<a class=\"badge\" href=\"https://share.google/xhED38I3oGqYAQE21\" target=\"_blank\" rel=\"noopener noreferrer\"><img src=\"/google-ratings.webp\" alt=\"5-star rated on Google\" width=\"195\" height=\"91\"></a>",
     "<a class=\"badge\" href=\"https://www.bbb.org/us/mi/grand-rapids/profile/real-estate-investing/fair-and-simple-home-offer-0372-38321834\" target=\"_blank\" rel=\"noopener noreferrer\"><img src=\"/bbb-white.webp\" alt=\"A+ BBB rating\" width=\"160\" height=\"112\"></a>",
@@ -525,6 +538,10 @@
         "id": "trust",
         "title": "Legitimacy and trust",
         "items": [
+        {
+          "q": "Is Fair and Simple Home Offer legit?",
+          "a": "Yes. We're a Grand Rapids, Michigan company owned by Andrew Collier. In December 2026, Clever ranked us #1 of 59 cash home buyers in Michigan. You can read our reviews on Google, Facebook and BBB, and you're never obligated to accept an offer."
+        },
           {
             "q": "How can I tell a legitimate cash buyer from a scam?",
             "a": "<p>See who you are dealing with before you sign anything.</p><p>Fair &amp; Simple Home Offer is operated by Andrew Collier LLC. The footer says we buy as principals and are not a licensed brokerage unless stated. Use <a href=\"tel:+19106366669\">(910) 636-6669</a> and <a href=\"mailto:offer@fsho.co\">offer@fsho.co</a>. Read the contract, compare it with another option, and open the BBB profile linked from the site. This page does not claim star ratings.</p>"

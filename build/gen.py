@@ -267,6 +267,27 @@ def faq_ld_items(rendered, own, source_body, slug):
         items = items[:max(int(n) for n in renders)]
     return items
 
+CLEVER_URL = 'https://listwithclever.com/cash-home-buyers/michigan/'
+CLEVER_US_CLAIM = re.compile(r'#\s?1[^<>]{0,60}(?:in the (?:US|U\.S\.|USA|United States)|nationwide|in America|national(?:ly)?\b)', re.I)
+
+def check_clever(site, E):
+    """Clever Michigan ranking (Dec 2026). Facts live in site.json "clever"; every page text is built from them.
+    Michigan-only and always dated: the numbers must be real, the link must be Clever's canonical page."""
+    c = site.get('clever')
+    if c is None: return
+    if not isinstance(c, dict):
+        E.append('content/site.json: clever must be an object'); return
+    if c.get('url') != CLEVER_URL:
+        E.append('content/site.json: clever.url must be ' + CLEVER_URL)
+    for k in ('rank', 'total', 'reviews'):
+        if not isinstance(c.get(k), int) or isinstance(c.get(k), bool) or c.get(k) < 1:
+            E.append(f'content/site.json: clever.{k} must be a whole number')
+    for k in ('score', 'month', 'short_date', 'list_name', 'verified'):
+        if not isinstance(c.get(k), str) or not c.get(k).strip():
+            E.append(f'content/site.json: clever.{k} must be a non-empty string')
+    if not isinstance(c.get('show'), bool):
+        E.append('content/site.json: clever.show must be true or false')
+
 def check_faq_content(site, E):
     answers = site.get('faq_answers')
     page = site.get('faq_page')
@@ -1099,6 +1120,8 @@ def check_forms():
         raw = re.sub(r'<script(?![^>]*ld\+json)[^>]*>.*?</script>|<style[^>]*>.*?</style>', ' ', raw, flags=re.S)
         for h in consent_optional_hits(raw):
             bad.append(os.path.relpath(fp, OUT) + f': copy says consent is optional: "{h}"')
+        for h in CLEVER_US_CLAIM.finditer(raw):
+            bad.append(os.path.relpath(fp, OUT) + f': Clever ranking must stay Michigan-only, never a US claim: "{h.group(0)}"')
     if bad:
         raise SystemExit('consent guard failed:\n' + '\n'.join(bad))
 
@@ -1275,6 +1298,7 @@ def check(site, pages, markets, redirects, errs):
     for f in site.get('faq', []):
         if not isinstance(f, dict) or not f.get('q') or not f.get('a'): E.append('content/site.json: faq item needs q and a')
     check_faq_content(site, E)
+    check_clever(site, E)
     check_form1(site, E)
     check_reviews(site, E)
     check_entity(site, E)
@@ -1387,6 +1411,9 @@ def llms_text(S, pages=(), markets=(), cities=()):
     topic = [p for p in pub if p['slug'] not in key_slugs and p['slug'] not in legal_slugs]
     out = [f"# {S['company']}", '', f"> {desc}", '']
     if operator: out += [operator, '']
+    cl = S.get('clever') or {}
+    if cl.get('show'):
+        out += [f"Recognition: Ranked #{cl['rank']} of {cl['total']} in Clever's '{cl['list_name']}' ({cl['month']}): " + cl['url'].replace('https://', ''), '']
     out += ['## What we do', '',
             'Homeowners can ask for a no-obligation cash offer on a house, sold as-is, with no fees or commissions, closing on the seller\'s timeline. '
             'We can also walk sellers through selling on the market. Submitting a form does not obligate anyone to sell.', '',
@@ -1425,6 +1452,68 @@ def build(site, pages, markets, redirects, live):
     if not lead_on and not preview:
         JS = 'document.addEventListener("submit",function(e){var t=e.target;if(!t||t.id==="ts-form")return;e.preventDefault();e.stopImmediatePropagation();alert("Preview only, forms are off. Nothing was sent.")},true);' + JS
     navl = ''.join(f'<a href="{n["href"]}">{n["label"]}</a>' for n in S['nav'])
+    # ---- Clever Michigan ranking (Andrew Collier, Dec 2026) ----
+    # Facts: content/site.json "clever". Michigan-only and always dated. Never says "#1 in the US".
+    # Every piece carries data-clever, so page() adds the LocalBusiness "award" only where the ranking is visible.
+    CL = S.get('clever') or {}
+    CL_ON = bool(CL.get('show'))
+    CL_RANK = f"#{CL.get('rank')} of {CL.get('total')}" if CL else ''
+    CL_URL = esc(CL.get('url') or '')
+    CL_NEW = 'target="_blank" rel="noopener"'
+    CL_SR = '<span class="sr-only"> (opens in a new tab)</span>'
+    CLEVER_CSS = ('<style data-head>'
+                  '.trust a.badge[data-clever]{display:block;box-sizing:border-box;width:160px;height:91px;flex:0 0 160px;padding:8px 8px 6px;background:#fff;color:#1F3C56;'
+                  'border:2px solid #ffd2b8;border-radius:10px;overflow:hidden;text-align:center;text-decoration:none;line-height:1.15;'
+                  'font-family:system-ui,-apple-system,"Segoe UI",Roboto,Helvetica,Arial,sans-serif}'
+                  '.trust a.badge[data-clever]:hover{border-color:#fff;box-shadow:0 0 0 2px #fff}'
+                  '.trust a.badge[data-clever]:focus-visible{outline:3px solid #fff;outline-offset:3px}'
+                  '.cb-n{display:block;font-size:25px;font-weight:800;line-height:1.05;color:#1F3C56}'
+                  '.cb-n i{font-style:normal;color:#A35F00}'
+                  '.cb-t{display:block;font-size:11.5px;font-weight:700;line-height:1.2;margin-top:2px;color:#1F3C56}'
+                  '.cb-s{display:block;font-size:11.5px;font-weight:600;line-height:1.2;margin-top:3px;color:#3b4f63}'
+                  '.cform{margin:6px 0 0;text-align:center;font-size:13px;line-height:1.4}'
+                  '.cform a{display:inline-block;padding:6px 4px;color:#1F3C56;font-weight:600;text-decoration:underline;text-underline-offset:2px}'
+                  '.cnote{max-width:860px;margin:0 auto;padding:18px 20px 0;text-align:center;font-size:16px;line-height:1.5;color:#33475b}'
+                  '.cnote a{color:#1F3C56;font-weight:700;text-decoration:underline;text-underline-offset:2px}'
+                  '.crec{margin:0;font-size:17px;line-height:1.5}.crec a{color:#1F3C56;font-weight:600;text-underline-offset:2px}'
+                  '.creviews{max-width:860px;margin:0 auto;padding:18px 20px;border:1px solid #d5dde5;border-radius:12px;background:#f6f8fa}'
+                  '.creviews h2{margin:0 0 6px;font-size:20px}.creviews p{margin:0;font-size:16px;line-height:1.5}.creviews a{color:#1F3C56;font-weight:600;text-underline-offset:2px}'
+                  '</style>')
+    # Pill in a plain trust row (Michigan page): same look and mobile sizing as the .hlite/.hproof Google pill.
+    CLEVER_PILL_CSS = ('<style data-head>'
+                       '.trust li:has(a.cpill){background:none;padding:0;border:0;box-shadow:none}'
+                       '.trust a.gpill.cpill{display:inline-block;background:#fff;color:#1F3C56!important;text-decoration:none;font-weight:600;font-size:15px;padding:8px 14px;border-radius:999px;line-height:1.3}'
+                       '.trust a.gpill.cpill .stars{color:#A35F00;letter-spacing:1px}'
+                       '.trust a.gpill.cpill:focus-visible{outline:3px solid #fff;outline-offset:3px}'
+                       '@media(max-width:860px){.trust a.gpill.cpill{font-size:13px;padding:6px 10px;white-space:nowrap}.trust a.gpill.cpill .stars{letter-spacing:0}}'
+                       '</style>')
+    def clever_badge():
+        # 160x91 fixed (width/height reserved in CSS, so no layout shift). Plain HTML/CSS, system font, no hosted image.
+        # Visible text is kept inside the accessible name; "Ranked" and the new-tab note are screen-reader only.
+        return (f'<a class="badge" data-clever="badge" href="{CL_URL}" {CL_NEW}>'
+                f'<span class="sr-only">Ranked </span><span class="cb-n">{CL_RANK}</span> '
+                f'<span class="cb-t">Cash Home Buyers in Michigan</span> <span class="cb-s">Clever &middot; {esc(CL["short_date"])}</span>{CL_SR}</a>')
+    def clever_pill():
+        # Same .gpill class as the Google pill, so font, padding, line-height and mobile nowrap match and the heights are equal.
+        return (f'<a class="gpill cpill" data-clever="pill" href="{CL_URL}" {CL_NEW}><span class="stars" aria-hidden="true">&#9733;</span> '
+                f'#{CL["rank"]} in Michigan &middot; Clever, {esc(CL["short_date"])}{CL_SR}</a>')
+    def clever_form_line():
+        return (f'<p class="cform" data-clever="form"><a href="{CL_URL}" {CL_NEW}>Ranked #{CL["rank"]} cash home buyer in Michigan by Clever ({esc(CL["short_date"])}).{CL_SR}</a></p>')
+    def clever_note():
+        # Michigan page, under the hero. Only the last sentence is the link.
+        return (CLEVER_CSS + f'<p class="cnote" data-clever="note">In {esc(CL["month"])}, Clever ranked Fair and Simple Home Offer {CL_RANK} cash home buyers in Michigan, '
+                f'with an overall score of {esc(CL["score"])} based on customer reviews, recent activity and credibility. '
+                f'<a href="{CL_URL}" {CL_NEW}>See Clever&rsquo;s Michigan rankings.{CL_SR}</a></p>')
+    def clever_recognition():
+        if not CL_ON: return ''
+        return (CLEVER_CSS + '<section class="wrap pad" data-clever="recognition"><div style="max-width:860px;margin:0 auto"><p class="crec"><strong>Recognition:</strong> '
+                f'<a href="{CL_URL}" {CL_NEW}>Ranked {CL_RANK} cash home buyers in Michigan by Clever ({esc(CL["month"])}).{CL_SR}</a></p></div></section>')
+    def clever_reviews():
+        # Its own labelled region, apart from the Google/Facebook/BBB links. Clever's own review count, not ours.
+        if not CL_ON: return ''
+        return (CLEVER_CSS + '<section class="wrap pad" data-clever="reviews" aria-labelledby="clever-rank-h"><div class="creviews"><h2 id="clever-rank-h">Clever&rsquo;s Michigan ranking</h2>'
+                f'<p><a href="{CL_URL}" {CL_NEW}>Clever ranked us {CL_RANK} Michigan cash home buyers in {esc(CL["month"])}{CL_SR}</a>, '
+                f'based on {CL["reviews"]} reviews across platforms (Clever&rsquo;s count).</p></div></section>')
     def trust_list(items):
         # Official logo links share one centered row. Each text chip is its own
         # centered row, so a wide hero column cannot sit a chip beside the logos.
@@ -1442,6 +1531,9 @@ def build(site, pages, markets, redirects, live):
         flush()
         return '<ul class="trust">' + ''.join(parts) + '</ul>'
     trust = trust_list(S['trust_badges'])
+    trust_clever = (CLEVER_CSS + trust_list([clever_badge()] + list(S['trust_badges']))) if CL_ON else trust
+    # Michigan page (Andrew, Dec 16): the same pill as the paid slim-header pages, in place of the 160x91 badge.
+    trust_clever_pill = (CLEVER_CSS + CLEVER_PILL_CSS + trust_list([clever_pill()] + list(S['trust_badges']))) if CL_ON else trust
     QC = S.get('_qualifier') or {}
     def consent_box():
         # Legacy hero form (#f): same required consent as every other form.
@@ -1593,7 +1685,7 @@ def build(site, pages, markets, redirects, live):
     def cta(h=None, href='#offer'):
         # href is #offer on pages that render the hero form, and /#offer everywhere else.
         c = S['cta']; return f'<section class="band"><div class="wrap"><h2>{h or c["heading"]}</h2><p>{c["text"]}</p><a class="btn btn-o" href="{href}">{c["button"]}</a> <a class="btn btn-w" href="tel:{TEL}">Call {PH}</a></div></section>'
-    def public_intake(bias=''):
+    def public_intake(bias='', cform=False):
         ctx, real_flag, src = two_stage_assets()
         return (
             '<div class="lead" id="two-stage"><div id="ts-app" data-public="1"><form id="ts-form" action="#" method="post">'
@@ -1604,6 +1696,7 @@ def build(site, pages, markets, redirects, live):
             '<p id="ts-error" hidden role="alert"></p>'
             '<p id="ts-summary" hidden data-google="not-loaded" data-downstream="" data-priority=""></p>'
             '<p id="ts-events" hidden></p><ol id="ts-trace" hidden></ol></div>'
+            + ((CLEVER_CSS + clever_form_line()) if (cform and CL_ON) else '')
             + stage_boot(ctx, real_flag, src) + addr_boot(S, live, bias) + sticky_guard() + '</div>'
         )
     PF = S.get('proof') or {}
@@ -1626,7 +1719,7 @@ def build(site, pages, markets, redirects, live):
                  '.hero.hasproof .lede{font-size:15px;margin:0}.hero.hasproof .hg{gap:12px}.hproof{margin:10px 0 0}.hproof-row{gap:8px 10px}.hproof .gpill{font-size:13px;padding:6px 10px;white-space:nowrap}.hproof .gpill .stars{letter-spacing:0}'
                  '.hproof a.bbb img,.hproof a.badge img{height:38px}.hproof blockquote{font-size:14px;margin-top:8px}.hproof cite{font-size:13px}.hproof .hvid{font-size:13px;margin-top:4px}'
                  '.hero.hasproof#offer{padding-bottom:96px}}</style>')
-    def proof_block(video=True):
+    def proof_block(video=True, pill=False):
         # Google stars + BBB A+ seal + one real Google review, word for word, all linked to their sources.
         # The video opens on YouTube on click; nothing heavy loads above the fold.
         r, v = PF['review'], PF.get('video') or {}
@@ -1636,6 +1729,7 @@ def build(site, pages, markets, redirects, live):
         fb = ''.join(t for t in S['trust_badges'] if 'facebook.com' in t)
         return (PROOF_CSS + '<div class="hproof"><div class="hproof-row">'
                 f'<a class="gpill" href="{esc(PF["google_url"])}" target="_blank" rel="noopener noreferrer"><span class="stars" aria-hidden="true">&#9733;&#9733;&#9733;&#9733;&#9733;</span> {g_rating_text()}<span class="sr-only"> (opens in a new tab)</span></a>'
+                + (clever_pill() if pill else '') +
                 f'<a class="bbb" href="{esc(PF["bbb_url"])}" target="_blank" rel="noopener noreferrer"><img src="{PF["bbb_img"]}" alt="BBB Accredited Business, {PF["bbb_rating"]} rating" width="160" height="112"></a>'
                 + fb + '</div>'
                 f'<blockquote>&ldquo;{esc(r["quote"])}&rdquo;<cite>&mdash; {esc(r["name"])}, <a href="{esc(r["url"])}" target="_blank" rel="noopener noreferrer">{r["source"]}<span class="sr-only"> (opens in a new tab)</span></a></cite></blockquote>'
@@ -1663,11 +1757,12 @@ def build(site, pages, markets, redirects, live):
                 '.hq cite{display:block;font-style:normal;font-size:14px;margin-top:6px;color:#e8eef4}.hq cite a{color:#ffd2b8}'
                 '@media(max-width:860px){.hlite{margin:10px 0 0}.hlite .gpill{font-size:13px;padding:6px 10px;white-space:nowrap}.hlite .gpill .stars{letter-spacing:0}.hlite a.bbb img{height:36px}'
                 '.hline{font-size:14px;margin:8px 0 0}.hq blockquote{font-size:14px}.hq cite{font-size:13px}.hero.hlite .lede{margin:0}}</style>')
-    def proof_lite(line):
+    def proof_lite(line, pill=False):
         # Compact trust for the form: verified Google rating pill + BBB A+ seal + the "as-is" line.
         # The one real review (site.json proof.review, word for word) renders below the form via review_below().
         return (LITE_CSS + '<div class="hlite"><div class="hproof-row">'
                 f'<a class="gpill" href="{esc(PF["google_url"])}" target="_blank" rel="noopener noreferrer"><span class="stars" aria-hidden="true">&#9733;&#9733;&#9733;&#9733;&#9733;</span> {g_rating_text()}<span class="sr-only"> (opens in a new tab)</span></a>'
+                + (clever_pill() if pill else '') +
                 f'<a class="bbb" href="{esc(PF["bbb_url"])}" target="_blank" rel="noopener noreferrer"><img src="{PF["bbb_img"]}" alt="BBB Accredited Business, {PF["bbb_rating"]} rating" width="160" height="112"><span class="sr-only"> (opens in a new tab)</span></a>'
                 '</div>' + (f'<p class="hline">{line}</p>' if line else '') + '</div>')
     def proof_quote():
@@ -1815,8 +1910,10 @@ def build(site, pages, markets, redirects, live):
                 '<button type="button" class="btn btn-o ts-resume-go">Continue</button>'
                 '<button type="button" class="ts-resume-over">Start over</button></div>'
                 + inline_js('hero-pre.js', '__FSHO_P__', data))
-    def hero(h, sub, intake=False, bias='', compact=False, rating=False, proof=False, personalize=False, eyebrow=None, lite=False, trust_line='', pvideo=True, review_top=False, beat=''):
-        panel = public_intake(bias) if intake else form()
+    def hero(h, sub, intake=False, bias='', compact=False, rating=False, proof=False, personalize=False, eyebrow=None, lite=False, trust_line='', pvideo=True, review_top=False, beat='', cl=()):
+        # cl: which Clever pieces this page shows: 'badge' (trust logos row), 'pill' (next to the Google pill; on plain trust-row pages like Michigan, its own row above the logos), 'form' (line under the form).
+        cl = cl if CL_ON else ()
+        panel = public_intake(bias, cform='form' in cl) if intake else form()
         if rating:
             panel = (f'<div class="hrate"><a href="{esc(PF["google_url"])}" target="_blank" rel="noopener noreferrer">'
                      f'<span class="stars" aria-hidden="true">&#9733;&#9733;&#9733;&#9733;&#9733;</span> {g_rating_text()}</a></div>' + panel)
@@ -1824,8 +1921,9 @@ def build(site, pages, markets, redirects, live):
         cls = 'hero compact' if compact else 'hero'
         if proof or lite: cls += ' hasproof'
         if lite: cls += ' hlite'
-        badges = (PROOF_CSS + proof_lite(trust_line)) if lite else (proof_block(pvideo) if proof else trust)
+        badges = (PROOF_CSS + proof_lite(trust_line, 'pill' in cl)) if lite else (proof_block(pvideo, 'pill' in cl) if proof else (trust_clever if 'badge' in cl else (trust_clever_pill if 'pill' in cl else trust)))
         below = review_below() if lite else ''
+        if 'pill' in cl and (lite or proof): badges = CLEVER_CSS + badges
         if review_top and lite:
             badges, below = badges + review_below(top=True), ''
         elif review_top and not proof:
@@ -2014,6 +2112,8 @@ def build(site, pages, markets, redirects, live):
             if k == 'reviews': return reviewsh(S.get('reviews') or [])
             if k == 'trust': return trust
             if k == 'proof_band': return proof_band()
+            if k == 'clever_recognition': return clever_recognition()
+            if k == 'clever_reviews': return clever_reviews()
             if k == 'proof_review': return proof_quote()
             if k == 'video_lite': return video_lite()
             if k == 'faq': return faqh(faq_items, int(arg) if arg else 99)
@@ -2087,6 +2187,8 @@ def build(site, pages, markets, redirects, live):
             entity["founder"] = {"@type": "Person", "name": ent_cfg['founder'].strip()}
         if path.rstrip('/') != '/test-intake' and str(ent_cfg.get('founding_date') or '').strip():
             entity["foundingDate"] = str(ent_cfg['founding_date']).strip()
+        if CL_ON and ('data-clever=' in body or path == '/faq/'):  # /faq/ states the ranking in its Legit answer
+            entity["award"] = f"Ranked {CL_RANK}, Best Cash Home Buyers in Michigan ({CL['month']}), Clever Real Estate"
         scripts = ld_script(entity) + yt_schema(path, canon, body)
         body = yt_css(body)
         if faq_ld:
@@ -2165,8 +2267,13 @@ def build(site, pages, markets, redirects, live):
             path, file_rel = '/404.html', '404.html'
         faq_items = p.get('faq') or S['faq']
         body = md(shortcodes(p['body'], faq_items, p.get('cta_label'), offer))
+        cl = set()
+        if CL_ON and p['template'] in ('home', 'situation'):
+            cl.add('form')
+            if p['slug'] == '': cl.add('badge')
+            if p.get('hero_proof') or p.get('hero_proof_lite'): cl.add('pill')
         if p['template'] in ('home', 'situation'):
-            body = hero(p['hero_headline'], p['hero_sub'], intake=True, compact=bool(p.get('hero_compact')), rating=bool(p.get('hero_rating')), proof=bool(p.get('hero_proof')), personalize=bool(p.get('personalize')), eyebrow=p.get('hero_eyebrow') or None, lite=bool(p.get('hero_proof_lite')), trust_line=p.get('hero_trust_line') or '', pvideo=p.get('hero_video', True) is not False, review_top=bool(p.get('hero_review_top')), beat=p.get('hero_beat') or '') + body
+            body = hero(p['hero_headline'], p['hero_sub'], intake=True, compact=bool(p.get('hero_compact')), rating=bool(p.get('hero_rating')), proof=bool(p.get('hero_proof')), personalize=bool(p.get('personalize')), eyebrow=p.get('hero_eyebrow') or None, lite=bool(p.get('hero_proof_lite')), trust_line=p.get('hero_trust_line') or '', pvideo=p.get('hero_video', True) is not False, review_top=bool(p.get('hero_review_top')), beat=p.get('hero_beat') or '', cl=cl) + body
         page(path, p['title'], (p.get('meta_description') or '').replace('{{phone}}', PH), body, bool(p.get('noindex', False) or p.get('draft')),
              canonical=p.get('canonical') or None, og_title=p.get('og_title') or None, og_image=p.get('og_image') or None,
              faq_ld=faq_ld_items(body, p.get('faq'), p.get('body'), p['slug']), file_rel=file_rel, offer_href=offer, late=bool(p.get('late_third_party')), slim=p['slug'] in PAID_LANDINGS,
@@ -2199,7 +2306,8 @@ def build(site, pages, markets, redirects, live):
                         + '<p class="fine">General information about selling in ' + s + ', not legal advice. Laws and timelines change, so check with a local attorney in ' + s + ' about your situation.</p></div></section>')
         # Quick check sits after the steps, not directly under the form, so Step 1 stays the address on a phone.
         qual = S["qualifier"].replace("from the owner.", "from the owner in " + s + ".")
-        body = (hero(m['headline'], m['hero_sub'], intake=True, bias=state_bias(m['state'])) + f'<section class="wrap pad"><h2 class="c">Common reasons {s} homeowners call us</h2>{sit_links(s)}{cities_txt}{city_links_html}</section>'
+        mi = CL_ON and m['state'] == 'Michigan'
+        body = (hero(m['headline'], m['hero_sub'], intake=True, bias=state_bias(m['state']), cl=('pill', 'form') if mi else ()) + (clever_note() if mi else '') + f'<section class="wrap pad"><h2 class="c">Common reasons {s} homeowners call us</h2>{sit_links(s)}{cities_txt}{city_links_html}</section>'
                 + f'<section class="alt"><div class="wrap pad"><h2 class="c">How it works in {s}</h2>{state_steps(s)}<p class="c"><a href="/faq/">Questions about selling in {s}? Read the FAQ.</a></p><p class="c">Weighing a cash sale? See how to <a href="/sell-your-house-for-cash/">sell your house for cash</a> in {s}, or what to look for in <a href="/companies-that-buy-houses/">companies that buy houses</a>.</p></div></section>'
                 + f'<section class="wrap pad"><div class="qual">{qual}</div></section>'
                 + loc_html
