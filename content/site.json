@@ -179,7 +179,28 @@
     "month": "December 2026",
     "short_date": "Dec 2026",
     "list_name": "Best Cash Home Buyers in Michigan",
-    "verified": "2026-12-15"
+    "verified": "2026-12-15",
+    "badges": [
+      {
+        "market": "Michigan",
+        "file": "clever-top-cash-michigan-2026.webp",
+        "url": "https://listwithclever.com/cash-home-buyers/michigan/",
+        "caption": "Michigan: #1 of 59"
+      },
+      {
+        "market": "Lansing, MI",
+        "file": "clever-top-cash-lansing-mi-2026.webp",
+        "url": "https://listwithclever.com/cash-home-buyers/michigan/lansing/",
+        "caption": "Lansing, MI: top 5"
+      },
+      {
+        "market": "Grand Rapids, MI",
+        "file": "clever-top-cash-grand-rapids-mi-2026.webp",
+        "url": "https://listwithclever.com/cash-home-buyers/michigan/grand-rapids/",
+        "caption": "Grand Rapids, MI: top 5"
+      }
+    ],
+    "badges_note": "Official Clever 2026 Top Cash Home Buyer badges (Clever PR, sent Dec 17, 2026). Images are Clever's own renders from api.placid.app, self-hosted unchanged at 254x157. The link is the exact market_url Clever gave us: plain link, no nofollow. Verified on Clever Dec 17, 2026: Lansing list (5 Best Cash Home Buyers, we are #3) and Grand Rapids list (we are #5), so captions say top 5 only. Keep that wording unless the lists change."
   },
   "trust_badges": [
     "<a class=\"badge\" href=\"https://share.google/xhED38I3oGqYAQE21\" target=\"_blank\" rel=\"noopener noreferrer\"><img src=\"/google-ratings.webp\" alt=\"5-star rated on Google\" width=\"195\" height=\"91\"></a>",
@@ -549,10 +570,10 @@
         "id": "trust",
         "title": "Legitimacy and trust",
         "items": [
-        {
-          "q": "Is Fair and Simple Home Offer legit?",
-          "a": "Yes. We're a Grand Rapids, Michigan company owned by Andrew Collier. In December 2026, Clever ranked us #1 of 59 cash home buyers in Michigan. You can read our reviews on Google, Facebook and BBB, and you're never obligated to accept an offer."
-        },
+          {
+            "q": "Is Fair and Simple Home Offer legit?",
+            "a": "Yes. We're a Grand Rapids, Michigan company owned by Andrew Collier. In December 2026, Clever ranked us #1 of 59 cash home buyers in Michigan. You can read our reviews on Google, Facebook and BBB, and you're never obligated to accept an offer."
+          },
           {
             "q": "How can I tell a legitimate cash buyer from a scam?",
             "a": "<p>See who you are dealing with before you sign anything.</p><p>Fair &amp; Simple Home Offer is operated by Andrew Collier LLC. The footer says we buy as principals and are not a licensed brokerage unless stated. Use <a href=\"tel:+19106366669\">(910) 636-6669</a> and <a href=\"mailto:offer@fsho.co\">offer@fsho.co</a>. Read the contract, compare it with another option, and open the BBB profile linked from the site. This page does not claim star ratings.</p>"
