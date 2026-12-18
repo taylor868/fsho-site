@@ -287,6 +287,13 @@ def check_clever(site, E):
             E.append(f'content/site.json: clever.{k} must be a non-empty string')
     if not isinstance(c.get('show'), bool):
         E.append('content/site.json: clever.show must be true or false')
+    for i, b in enumerate(c.get('badges') or []):
+        if not isinstance(b, dict) or not all(isinstance(b.get(k), str) and b.get(k).strip() for k in ('market', 'file', 'url', 'caption')):
+            E.append(f'content/site.json: clever.badges[{i}] needs market, file, url, caption'); continue
+        if not b['url'].startswith(CLEVER_URL):
+            E.append(f'content/site.json: clever.badges[{i}].url must be a Clever Michigan market URL starting with ' + CLEVER_URL)
+        if not os.path.isfile(os.path.join(C, 'media', b['file'])):
+            E.append(f'content/site.json: clever.badges[{i}].file {b["file"]} is not in content/media/')
 
 def check_faq_content(site, E):
     answers = site.get('faq_answers')
@@ -1478,6 +1485,13 @@ def build(site, pages, markets, redirects, live):
                   '.crec{margin:0;font-size:17px;line-height:1.5}.crec a{color:#1F3C56;font-weight:600;text-underline-offset:2px}'
                   '.creviews{max-width:860px;margin:0 auto;padding:18px 20px;border:1px solid #d5dde5;border-radius:12px;background:#f6f8fa}'
                   '.creviews h2{margin:0 0 6px;font-size:20px}.creviews p{margin:0;font-size:16px;line-height:1.5}.creviews a{color:#1F3C56;font-weight:600;text-underline-offset:2px}'
+                  '.cbadges{display:flex;flex-wrap:wrap;justify-content:center;gap:18px 22px;margin:18px 0 0;padding:0;list-style:none}'
+                  '.cbadges li{flex:0 0 254px;max-width:254px;margin:0;text-align:center}'
+                  '.cbadges a.cbl{display:block;border-radius:12px;line-height:0}'
+                  '.cbadges a.cbl:focus-visible{outline:3px solid #1F3C56;outline-offset:3px}'
+                  '.cbadges img{display:block;width:100%;height:auto;aspect-ratio:254/157}'
+                  '.cbadges .cbc{display:block;margin-top:6px;font-size:14px;font-weight:600;line-height:1.3;color:#33475b}'
+                  '@media(max-width:640px){.cbadges{gap:14px 14px}.cbadges li{flex:0 0 calc(50% - 7px);max-width:170px}.cbadges li:first-child{flex-basis:100%;max-width:240px}}'
                   '</style>')
     # Pill in a plain trust row (Michigan page): same look and mobile sizing as the .hlite/.hproof Google pill.
     CLEVER_PILL_CSS = ('<style data-head>'
@@ -1497,23 +1511,32 @@ def build(site, pages, markets, redirects, live):
         # Same .gpill class as the Google pill, so font, padding, line-height and mobile nowrap match and the heights are equal.
         return (f'<a class="gpill cpill" data-clever="pill" href="{CL_URL}" {CL_NEW}><span class="stars" aria-hidden="true">&#9733;</span> '
                 f'#{CL["rank"]} in Michigan &middot; Clever, {esc(CL["short_date"])}{CL_SR}</a>')
+    def clever_badges():
+        # Clever's official 2026 Top Cash Home Buyer badges. Same markup Clever's embed gives (a link around the image), image self-hosted.
+        # Plain link to Clever's exact market URL (no nofollow, so the backlink counts). width/height reserved: no layout shift.
+        items = []
+        for b in (CL.get('badges') or []):
+            alt = f'Clever 2026 Top Cash Home Buyer badge, {b["market"]}'
+            items.append(f'<li><a class="cbl" href="{esc(b["url"])}" {CL_NEW}><img src="/{esc(b["file"])}" width="254" height="157" alt="{esc(alt)}" loading="lazy" decoding="async">{CL_SR}</a>'
+                         f'<span class="cbc">{esc(b["caption"])}</span></li>')
+        return ('<ul class="cbadges" data-clever="badges" aria-label="Clever 2026 Top Cash Home Buyer badges">' + ''.join(items) + '</ul>') if items else ''
     def clever_form_line():
         return (f'<p class="cform" data-clever="form"><a href="{CL_URL}" {CL_NEW}>Ranked #{CL["rank"]} cash home buyer in Michigan by Clever ({esc(CL["short_date"])}).{CL_SR}</a></p>')
     def clever_note():
         # Michigan page, under the hero. Only the last sentence is the link.
         return (CLEVER_CSS + f'<p class="cnote" data-clever="note">In {esc(CL["month"])}, Clever ranked Fair and Simple Home Offer {CL_RANK} cash home buyers in Michigan, '
                 f'with an overall score of {esc(CL["score"])} based on customer reviews, recent activity and credibility. '
-                f'<a href="{CL_URL}" {CL_NEW}>See Clever&rsquo;s Michigan rankings.{CL_SR}</a></p>')
+                f'<a href="{CL_URL}" {CL_NEW}>See Clever&rsquo;s Michigan rankings.{CL_SR}</a></p>' + '<div class="cnote" style="padding-top:0">' + clever_badges() + '</div>')
     def clever_recognition():
         if not CL_ON: return ''
         return (CLEVER_CSS + '<section class="wrap pad" data-clever="recognition"><div style="max-width:860px;margin:0 auto"><p class="crec"><strong>Recognition:</strong> '
-                f'<a href="{CL_URL}" {CL_NEW}>Ranked {CL_RANK} cash home buyers in Michigan by Clever ({esc(CL["month"])}).{CL_SR}</a></p></div></section>')
+                f'<a href="{CL_URL}" {CL_NEW}>Ranked {CL_RANK} cash home buyers in Michigan by Clever ({esc(CL["month"])}).{CL_SR}</a></p>' + clever_badges() + '</div></section>')
     def clever_reviews():
         # Its own labelled region, apart from the Google/Facebook/BBB links. Clever's own review count, not ours.
         if not CL_ON: return ''
         return (CLEVER_CSS + '<section class="wrap pad" data-clever="reviews" aria-labelledby="clever-rank-h"><div class="creviews"><h2 id="clever-rank-h">Clever&rsquo;s Michigan ranking</h2>'
                 f'<p><a href="{CL_URL}" {CL_NEW}>Clever ranked us {CL_RANK} Michigan cash home buyers in {esc(CL["month"])}{CL_SR}</a>, '
-                f'based on {CL["reviews"]} reviews across platforms (Clever&rsquo;s count).</p></div></section>')
+                f'based on {CL["reviews"]} reviews across platforms (Clever&rsquo;s count).</p>' + clever_badges() + '</div></section>')
     def trust_list(items):
         # Official logo links share one centered row. Each text chip is its own
         # centered row, so a wide hero column cannot sit a chip beside the logos.
