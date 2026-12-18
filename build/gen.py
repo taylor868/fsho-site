@@ -2366,7 +2366,12 @@ def build(site, pages, markets, redirects, live):
     # redirects: Netlify _redirects + Apache/nginx copies + meta-refresh stubs
     R = [(r['from'], r['to'], r.get('code', 301)) for r in redirects]
     not_found = '/* /404.html 404\n' if os.path.isfile(os.path.join(OUT, '404.html')) else ''
-    open(os.path.join(OUT, '_redirects'), 'w').write('# Netlify / Cloudflare Pages: permanent 301s\n' + ''.join(f'{a} {b} {c}!\n{a.rstrip("/")} {b} {c}!\n' for a, b, c in R) + ('# Unknown paths\n' + not_found if not_found else ''))
+    # Old domain (Dec 18, 2026): every request on fairandsimplehomeoffer.com / www goes permanently to the fsho.co homepage.
+    # Host-specific rules must come first; the trailing ! forces them even when the same path exists on fsho.co.
+    # Query strings (gclid, utm_*) are carried over by Netlify automatically.
+    old_domain = ''.join(f'{scheme}://{host}.fairandsimplehomeoffer.com/* https://fsho.co/ 301!\n'
+                        for host in ('', 'www') for scheme in ('http', 'https')).replace('://.', '://')
+    open(os.path.join(OUT, '_redirects'), 'w').write('# Old domain: permanent 301 to fsho.co\n' + old_domain + '# Netlify / Cloudflare Pages: permanent 301s\n' + ''.join(f'{a} {b} {c}!\n{a.rstrip("/")} {b} {c}!\n' for a, b, c in R) + ('# Unknown paths\n' + not_found if not_found else ''))
     open(os.path.join(OUT, '.htaccess'), 'w').write('# Apache\n' + ''.join(f'Redirect {c} {a} {b}\n' for a, b, c in R) + ('ErrorDocument 404 /404.html\n' if not_found else ''))
     open(os.path.join(OUT, 'redirects.conf'), 'w').write('# nginx (include in server block)\n' + ''.join(f'location = {a} {{ return {c} {b}; }}\n' for a, b, c in R) + ('error_page 404 /404.html;\n' if not_found else ''))
     for a, b, c in R:
