@@ -2366,12 +2366,25 @@ def build(site, pages, markets, redirects, live):
     # redirects: Netlify _redirects + Apache/nginx copies + meta-refresh stubs
     R = [(r['from'], r['to'], r.get('code', 301)) for r in redirects]
     not_found = '/* /404.html 404\n' if os.path.isfile(os.path.join(OUT, '404.html')) else ''
-    # Old domain (Dec 18, 2026): every request on fairandsimplehomeoffer.com / www goes permanently to the fsho.co homepage.
+    # Old domain (Dec 18, 2026): fairandsimplehomeoffer.com / www move permanently to fsho.co.
+    # Known old pages go to their matching fsho.co page (content/old-domain-redirects.json); everything
+    # else on the old domain falls back to the fsho.co homepage via the catch-all rules.
     # Host-specific rules must come first; the trailing ! forces them even when the same path exists on fsho.co.
-    # Query strings (gclid, utm_*) are carried over by Netlify automatically.
-    old_domain = ''.join(f'{scheme}://{host}.fairandsimplehomeoffer.com/* https://fsho.co/ 301!\n'
-                        for host in ('', 'www') for scheme in ('http', 'https')).replace('://.', '://')
-    open(os.path.join(OUT, '_redirects'), 'w').write('# Old domain: permanent 301 to fsho.co\n' + old_domain + '# Netlify / Cloudflare Pages: permanent 301s\n' + ''.join(f'{a} {b} {c}!\n{a.rstrip("/")} {b} {c}!\n' for a, b, c in R) + ('# Unknown paths\n' + not_found if not_found else ''))
+    # Each mapped path is written with and without its trailing slash. Query strings (gclid, utm_*) carry over.
+    old_map = json.load(open(os.path.join(C, 'old-domain-redirects.json'), encoding='utf-8'))['map']
+    old_hosts = [f'{scheme}://{host}fairandsimplehomeoffer.com' for host in ('', 'www.') for scheme in ('https', 'http')]
+    old_specific = ''
+    for a, b in old_map.items():
+        target = os.path.join(OUT, b.strip('/'), 'index.html')
+        if b != '/' and (not os.path.isfile(target) or 'http-equiv=refresh' in open(target, encoding='utf-8').read()):
+            raise SystemExit(f'content/old-domain-redirects.json: {a} -> {b} is not a real built page')
+        for h in old_hosts:
+            old_specific += f'{h}{a} https://fsho.co{b} 301!\n'
+            old_specific += f'{h}{a.rstrip("/")} https://fsho.co{b} 301!\n'
+    old_catch = ''.join(f'{h}/* https://fsho.co/ 301!\n' for h in old_hosts)
+    old_domain = ('# Old domain: known pages to their matching fsho.co page\n' + old_specific
+                  + '# Old domain: everything else to the fsho.co homepage\n' + old_catch)
+    open(os.path.join(OUT, '_redirects'), 'w').write(old_domain + '# Netlify / Cloudflare Pages: permanent 301s\n' + ''.join(f'{a} {b} {c}!\n{a.rstrip("/")} {b} {c}!\n' for a, b, c in R) + ('# Unknown paths\n' + not_found if not_found else ''))
     open(os.path.join(OUT, '.htaccess'), 'w').write('# Apache\n' + ''.join(f'Redirect {c} {a} {b}\n' for a, b, c in R) + ('ErrorDocument 404 /404.html\n' if not_found else ''))
     open(os.path.join(OUT, 'redirects.conf'), 'w').write('# nginx (include in server block)\n' + ''.join(f'location = {a} {{ return {c} {b}; }}\n' for a, b, c in R) + ('error_page 404 /404.html;\n' if not_found else ''))
     for a, b, c in R:
