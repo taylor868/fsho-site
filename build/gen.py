@@ -1420,7 +1420,7 @@ def llms_text(S, pages=(), markets=(), cities=()):
     if operator: out += [operator, '']
     cl = S.get('clever') or {}
     if cl.get('show'):
-        out += [f"Recognition: Ranked #{cl['rank']} of {cl['total']} in Clever's '{cl['list_name']}' ({cl['month']}): " + cl['url'].replace('https://', ''), '']
+        out += [f"Recognition: Ranked #{cl['rank']} in Clever's '{cl['list_name']}' ({cl['month']}): " + cl['url'].replace('https://', ''), '']
     out += ['## What we do', '',
             'Homeowners can ask for a no-obligation cash offer on a house, sold as-is, with no fees or commissions, closing on the seller\'s timeline. '
             'We can also walk sellers through selling on the market. Submitting a form does not obligate anyone to sell.', '',
@@ -1464,20 +1464,23 @@ def build(site, pages, markets, redirects, live):
     # Every piece carries data-clever, so page() adds the LocalBusiness "award" only where the ranking is visible.
     CL = S.get('clever') or {}
     CL_ON = bool(CL.get('show'))
-    CL_RANK = f"#{CL.get('rank')} of {CL.get('total')}" if CL else ''
+    # Dec 20, 2026 (Taylor): the Clever badge and copy say just "#1" (no "of 59") everywhere it shows.
+    CL_RANK = f"#{CL.get('rank')}" if CL else ''
     CL_URL = esc(CL.get('url') or '')
     CL_NEW = 'target="_blank" rel="noopener"'
     CL_SR = '<span class="sr-only"> (opens in a new tab)</span>'
     CLEVER_CSS = ('<style data-head>'
-                  '.trust a.badge[data-clever]{display:block;box-sizing:border-box;width:160px;height:91px;flex:0 0 160px;padding:8px 8px 6px;background:#fff;color:#1F3C56;'
-                  'border:2px solid #ffd2b8;border-radius:10px;overflow:hidden;text-align:center;text-decoration:none;line-height:1.15;'
+                  # Homepage trust row: Clever badge is sized like the logo badges beside it (.trust a.badge img is 52px tall):
+                  # 52px tall, auto width, same vertical centering. Plain HTML/CSS, no image.
+                  '.trust a.badge[data-clever]{display:flex;flex-direction:column;justify-content:center;align-items:center;box-sizing:border-box;width:auto;height:52px;flex:0 0 auto;padding:4px 10px;background:#fff;color:#1F3C56;'
+                  'border:2px solid #ffd2b8;border-radius:8px;overflow:hidden;text-align:center;text-decoration:none;line-height:1.1;'
                   'font-family:system-ui,-apple-system,"Segoe UI",Roboto,Helvetica,Arial,sans-serif}'
                   '.trust a.badge[data-clever]:hover{border-color:#fff;box-shadow:0 0 0 2px #fff}'
                   '.trust a.badge[data-clever]:focus-visible{outline:3px solid #fff;outline-offset:3px}'
-                  '.cb-n{display:block;font-size:25px;font-weight:800;line-height:1.05;color:#1F3C56}'
+                  '.cb-n{display:block;font-size:19px;font-weight:800;line-height:1;color:#1F3C56}'
                   '.cb-n i{font-style:normal;color:#A35F00}'
-                  '.cb-t{display:block;font-size:11.5px;font-weight:700;line-height:1.2;margin-top:2px;color:#1F3C56}'
-                  '.cb-s{display:block;font-size:11.5px;font-weight:600;line-height:1.2;margin-top:3px;color:#3b4f63}'
+                  '.cb-t{display:block;font-size:9px;font-weight:700;line-height:1.1;margin-top:2px;color:#1F3C56;white-space:nowrap}'
+                  '.cb-s{display:block;font-size:8.5px;font-weight:600;line-height:1.1;margin-top:1px;color:#3b4f63;white-space:nowrap}'
                   '.cform{margin:6px 0 0;text-align:center;font-size:13px;line-height:1.4}'
                   '.cform a{display:inline-block;padding:6px 4px;color:#1F3C56;font-weight:600;text-decoration:underline;text-underline-offset:2px}'
                   '.cnote{max-width:860px;margin:0 auto;padding:18px 20px 0;text-align:center;font-size:16px;line-height:1.5;color:#33475b}'
@@ -1502,7 +1505,7 @@ def build(site, pages, markets, redirects, live):
                        '@media(max-width:860px){.trust a.gpill.cpill{font-size:13px;padding:6px 10px;white-space:nowrap}.trust a.gpill.cpill .stars{letter-spacing:0}}'
                        '</style>')
     def clever_badge():
-        # 160x91 fixed (width/height reserved in CSS, so no layout shift). Plain HTML/CSS, system font, no hosted image.
+        # 52px tall to match the Google/BBB/Facebook logo badges (height reserved in CSS, so no layout shift). Plain HTML/CSS, system font, no hosted image.
         # Visible text is kept inside the accessible name; "Ranked" and the new-tab note are screen-reader only.
         return (f'<a class="badge" data-clever="badge" href="{CL_URL}" {CL_NEW}>'
                 f'<span class="sr-only">Ranked </span><span class="cb-n">{CL_RANK}</span> '
@@ -1524,18 +1527,18 @@ def build(site, pages, markets, redirects, live):
         return (f'<p class="cform" data-clever="form"><a href="{CL_URL}" {CL_NEW}>Ranked #{CL["rank"]} cash home buyer in Michigan by Clever ({esc(CL["short_date"])}).{CL_SR}</a></p>')
     def clever_note():
         # Michigan page, under the hero. Only the last sentence is the link.
-        return (CLEVER_CSS + f'<p class="cnote" data-clever="note">In {esc(CL["month"])}, Clever ranked Fair and Simple Home Offer {CL_RANK} cash home buyers in Michigan, '
+        return (CLEVER_CSS + f'<p class="cnote" data-clever="note">In {esc(CL["month"])}, Clever ranked Fair and Simple Home Offer the {CL_RANK} cash home buyer in Michigan, '
                 f'with an overall score of {esc(CL["score"])} based on customer reviews, recent activity and credibility. '
                 f'<a href="{CL_URL}" {CL_NEW}>See Clever&rsquo;s Michigan rankings.{CL_SR}</a></p>' + '<div class="cnote" style="padding-top:0">' + clever_badges() + '</div>')
     def clever_recognition():
         if not CL_ON: return ''
         return (CLEVER_CSS + '<section class="wrap pad" data-clever="recognition"><div style="max-width:860px;margin:0 auto"><p class="crec"><strong>Recognition:</strong> '
-                f'<a href="{CL_URL}" {CL_NEW}>Ranked {CL_RANK} cash home buyers in Michigan by Clever ({esc(CL["month"])}).{CL_SR}</a></p>' + clever_badges() + '</div></section>')
+                f'<a href="{CL_URL}" {CL_NEW}>Ranked the {CL_RANK} cash home buyer in Michigan by Clever ({esc(CL["month"])}).{CL_SR}</a></p>' + clever_badges() + '</div></section>')
     def clever_reviews():
         # Its own labelled region, apart from the Google/Facebook/BBB links. Clever's own review count, not ours.
         if not CL_ON: return ''
         return (CLEVER_CSS + '<section class="wrap pad" data-clever="reviews" aria-labelledby="clever-rank-h"><div class="creviews"><h2 id="clever-rank-h">Clever&rsquo;s Michigan ranking</h2>'
-                f'<p><a href="{CL_URL}" {CL_NEW}>Clever ranked us {CL_RANK} Michigan cash home buyers in {esc(CL["month"])}{CL_SR}</a>, '
+                f'<p><a href="{CL_URL}" {CL_NEW}>Clever ranked us the {CL_RANK} Michigan cash home buyer in {esc(CL["month"])}{CL_SR}</a>, '
                 f'based on {CL["reviews"]} reviews across platforms (Clever&rsquo;s count).</p>' + clever_badges() + '</div></section>')
     def trust_list(items):
         # Official logo links share one centered row. Each text chip is its own
