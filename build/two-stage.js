@@ -9,14 +9,14 @@
   var OWNERS = { sole_owner: 1, all_agree: 1, decision_maker: 1 };
   var LEGACY = { situation: 1, equity: 1, ability: 1 };
   /* Ownership-length gate (Taylor, Dec 22, 2026): asked right after the owner question, required,
-     no Skip. 5+ years keeps the Primary conversion (seller_form_completed). Under 5 years stays a
+     no Skip. 8+ years keeps the Primary conversion (seller_form_completed). Under 8 years stays a
      normal Hot CRM lead but pushes seller_form_low_intent instead, so Google Ads does not train on it.
      No answer (drop-off) means no conversion event at all.
      The live intake only stores answer question ids type/ownership/timeline/situation/equity/ability,
      so the browser sends question "ownership_length" and the producer stores it under the unused
      legacy id "equity" with an "owned_" prefix. */
-  var OWNED_LONG = { owned_5_10y: 1, owned_10y_plus: 1 };
-  var OWNED_SHORT = { owned_under_2y: 1, owned_2_4y: 1 };
+  var OWNED_LONG = { owned_8_15y: 1, owned_15y_plus: 1 };
+  var OWNED_SHORT = { owned_under_2y: 1, owned_2_7y: 1 };
   var OWNED_WIRE_QUESTION = "ownership_length";
   var ENRICH_STEPS = ["occupancy", "condition", "listed", "timeline"];
   var PAYLOAD_FIELDS = ["lead_id", "stage", "gclid", "gbraid", "wbraid", "fbclid", "utm_source", "utm_medium", "utm_campaign", "utm_term", "utm_content"];
@@ -77,7 +77,7 @@
     occupancy: ["Who is living there?", [["owner_occupied", "I live there"], ["tenant_occupied", "A tenant lives there"], ["vacant", "It's vacant"], ["unknown", "Not sure"]]],
     condition: ["What condition is the property in?", [["excellent", "Excellent"], ["good", "Good"], ["fair", "Fair"], ["needs_work", "Needs work"], ["major_repairs", "Major repairs"]]],
     listed: ["Is it listed with an agent?", [["not_listed", "Not listed"], ["listed_under_90", "Listed under 90 days"], ["listed_over_90", "Listed 90 days or more"], ["expired", "Listing expired"]]],
-    ownership_length: ["How long have you owned the home?", [["owned_under_2y", "Less than 2 years"], ["owned_2_4y", "2\u20134 years"], ["owned_5_10y", "5\u201310 years"], ["owned_10y_plus", "10+ years"]]],
+    ownership_length: ["How long have you owned the home?", [["owned_under_2y", "Less than 2 years"], ["owned_2_7y", "2\u20137 years"], ["owned_8_15y", "8\u201315 years"], ["owned_15y_plus", "15+ years"]]],
     timeline: ["When do you need to sell?", [["asap", "As soon as possible"], ["30d", "Within 30 days"], ["30_90d", "In 30 to 90 days"], ["over_90d", "More than 90 days"], ["no_rush", "No rush"]]],
     situation: ["What's the main reason you're selling?", [["behind", "Behind on payments"], ["repairs", "Needs repairs"], ["curious", "Just curious"]]],
     equity: ["Roughly how much is still owed?", [["free_clear", "Paid off"], ["under_half", "Less than half"], ["underwater", "About what it's worth, or more"]]],
@@ -500,8 +500,8 @@
       if (state.lowIntentFired || firedBefore(firedStores, state.leadId, "seller_form_low_intent")) { state.lowIntentFired = true; return; }
       state.lowIntentFired = true;
       markFired(firedStores, state.leadId, "seller_form_low_intent");
-      pushPublic(dataLayer, { event: "seller_form_low_intent", transaction_id: state.leadId, reason: "owned_under_5y" }, state.adClicks);
-      note(state, "low_intent", "seller_form_low_intent once. Owned under 5 years. Not a Google Ads conversion.");
+      pushPublic(dataLayer, { event: "seller_form_low_intent", transaction_id: state.leadId, reason: "owned_under_8y" }, state.adClicks);
+      note(state, "low_intent", "seller_form_low_intent once. Owned under 8 years. Not a Google Ads conversion.");
     }
     function trackingFields() {
       var row = { lead_id: state.leadId };

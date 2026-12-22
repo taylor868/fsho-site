@@ -151,7 +151,7 @@ test("the conversion fires once, only after contact AND the qualifying questions
   assert.equal(tag.loaded, false);
   assert.equal(wcCalls.length, 0);
   await s.answer("ownership", "sole_owner");
-  await s.answer("ownership_length", "owned_10y_plus");
+  await s.answer("ownership_length", "owned_15y_plus");
   assert.deepEqual(events(dataLayer), ["seller_form_partial", CONVERSION]);
   const conv = dataLayer.find((e) => e.event === CONVERSION);
   assert.equal(conv.transaction_id, s.state.leadId);
@@ -446,7 +446,7 @@ test("public page: Step 1 shows only the address, Step 2 contact + consent, Step
     choice(ui, "sole_owner").onclick();
     await settle();
     assert.equal(dl.filter((e) => e.event === CONVERSION).length, 0, "no conversion before ownership length");
-    choice(ui, "owned_10y_plus").onclick();
+    choice(ui, "owned_15y_plus").onclick();
     await settle();
     assert.equal(dl.filter((e) => e.event === CONVERSION).length, 1, "conversion after the qualifying questions");
     assert.match(text(ui["ts-ask"]), /Optional 1 of 4/);

@@ -2,7 +2,7 @@
    only while the next-steps page is part of the build. It does not change two-stage.js, the form,
    its payload, or any tag: it only watches. It never pushes a dataLayer event.
    It acts only when this page's dataLayer already has seller_form_completed (the Hot conversion)
-   or seller_form_low_intent (Hot lead, owned under 5 years, not a conversion)
+   or seller_form_low_intent (Hot lead, owned under 8 years, not a conversion)
    and the form's own thanks box (#ts-thanks) has been painted, which two-stage.js does after the
    optional questions and their enrich call finish. Before leaving the page it waits for the tags
    that the conversion already set off: at least 2 s after the conversion was seen, the GTM
@@ -34,7 +34,7 @@
   }
   function wcDone() {
     if (!/^[0-9]+$/.test(String(window.FSHO_WC_FORM_SET || ""))) return true;
-    // Low intent (owned under 5 years) sends no WhatConverts form lead, so there is nothing to wait for.
+    // Low intent (owned under 8 years) sends no WhatConverts form lead, so there is nothing to wait for.
     if (!completed && lowIntentOnly()) return true;
     try {
       var all = JSON.parse(sessionStorage.getItem("fsho_ts_fired") || "{}");
