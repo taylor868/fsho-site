@@ -42,6 +42,7 @@ const UTM_RE = /^[^\u0000-\u001f\u007f<>]{1,200}$/;
 const LEAD_RE = /^[A-Za-z0-9_-]{1,64}$/;
 const ANSWER_RE = /^[a-z0-9_]{1,64}$/;
 const QUESTIONS = { type: 1, ownership: 1, timeline: 1, situation: 1, equity: 1, ability: 1 };
+const OWNED_LENGTH = { owned_under_2y: 1, owned_2_4y: 1, owned_5_10y: 1, owned_10y_plus: 1 };
 const ENRICH = {
   occupancy: { owner_occupied: 1, tenant_occupied: 1, vacant: 1, unknown: 1 },
   condition: { excellent: 1, good: 1, fair: 1, needs_work: 1, major_repairs: 1 },
@@ -767,10 +768,16 @@ async function handle(event, deps) {
     state.contact = { full_name: contact.full, phone: contact.phone, email: contact.email, address_line: contact.line, consent: payload.consent };
   } else if (op === "answer") {
     const fields = [];
-    if (!QUESTIONS[input.question]) fields.push("question");
+    // Ownership length (Dec 22, 2026) arrives as question "ownership_length". The live intake-park
+    // edge only accepts question ids type/ownership/timeline/situation/equity/ability, so it is stored
+    // under the unused legacy id "equity" (values owned_*). The answer lands after the claim, so the
+    // edge keeps it in staging late_answers. Grading only reads type and ownership.
+    const ownedLength = input.question === "ownership_length";
+    if (!QUESTIONS[input.question] && !ownedLength) fields.push("question");
     if (typeof input.answer !== "string" || !ANSWER_RE.test(input.answer)) fields.push("answer");
+    else if (ownedLength && !OWNED_LENGTH[input.answer]) fields.push("answer");
     if (fields.length) return respond(env, state, 400, { ok: false, status: "bad_input", fields });
-    payload.question = input.question;
+    payload.question = ownedLength ? "equity" : input.question;
     payload.answer = input.answer;
   } else if (op === "claim") {
     if (input.by !== "promote" && input.by !== "non_owner") return respond(env, state, 400, { ok: false, status: "bad_input", fields: ["by"] });

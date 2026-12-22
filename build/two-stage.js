@@ -8,6 +8,16 @@
   var CONTINUE = { sfh: 1, multi_2_4: 1 };
   var OWNERS = { sole_owner: 1, all_agree: 1, decision_maker: 1 };
   var LEGACY = { situation: 1, equity: 1, ability: 1 };
+  /* Ownership-length gate (Taylor, Dec 22, 2026): asked right after the owner question, required,
+     no Skip. 5+ years keeps the Primary conversion (seller_form_completed). Under 5 years stays a
+     normal Hot CRM lead but pushes seller_form_low_intent instead, so Google Ads does not train on it.
+     No answer (drop-off) means no conversion event at all.
+     The live intake only stores answer question ids type/ownership/timeline/situation/equity/ability,
+     so the browser sends question "ownership_length" and the producer stores it under the unused
+     legacy id "equity" with an "owned_" prefix. */
+  var OWNED_LONG = { owned_5_10y: 1, owned_10y_plus: 1 };
+  var OWNED_SHORT = { owned_under_2y: 1, owned_2_4y: 1 };
+  var OWNED_WIRE_QUESTION = "ownership_length";
   var ENRICH_STEPS = ["occupancy", "condition", "listed", "timeline"];
   var PAYLOAD_FIELDS = ["lead_id", "stage", "gclid", "gbraid", "wbraid", "fbclid", "utm_source", "utm_medium", "utm_campaign", "utm_term", "utm_content"];
   var PUBLIC_EVENT_KEYS = { event: 1, transaction_id: 1, reason: 1, property_type: 1 };
@@ -67,6 +77,7 @@
     occupancy: ["Who is living there?", [["owner_occupied", "I live there"], ["tenant_occupied", "A tenant lives there"], ["vacant", "It's vacant"], ["unknown", "Not sure"]]],
     condition: ["What condition is the property in?", [["excellent", "Excellent"], ["good", "Good"], ["fair", "Fair"], ["needs_work", "Needs work"], ["major_repairs", "Major repairs"]]],
     listed: ["Is it listed with an agent?", [["not_listed", "Not listed"], ["listed_under_90", "Listed under 90 days"], ["listed_over_90", "Listed 90 days or more"], ["expired", "Listing expired"]]],
+    ownership_length: ["How long have you owned the home?", [["owned_under_2y", "Less than 2 years"], ["owned_2_4y", "2\u20134 years"], ["owned_5_10y", "5\u201310 years"], ["owned_10y_plus", "10+ years"]]],
     timeline: ["When do you need to sell?", [["asap", "As soon as possible"], ["30d", "Within 30 days"], ["30_90d", "In 30 to 90 days"], ["over_90d", "More than 90 days"], ["no_rush", "No rush"]]],
     situation: ["What's the main reason you're selling?", [["behind", "Behind on payments"], ["repairs", "Needs repairs"], ["curious", "Just curious"]]],
     equity: ["Roughly how much is still owed?", [["free_clear", "Paid off"], ["under_half", "Less than half"], ["underwater", "About what it's worth, or more"]]],
@@ -283,7 +294,10 @@
 
   function conversionName(answers) {
     var a = answers || {};
-    return CONTINUE[a.type] && OWNERS[a.ownership] ? "seller_form_completed" : "";
+    if (!(CONTINUE[a.type] && OWNERS[a.ownership])) return "";
+    if (OWNED_LONG[a.ownership_length]) return "seller_form_completed";
+    if (OWNED_SHORT[a.ownership_length]) return "seller_form_low_intent";
+    return "";
   }
 
   function exitEvent(branch, answers) {
@@ -366,7 +380,7 @@
       googleTagFired: state.googleTagFired,
       downstream: state.downstream,
       stage: state.stage,
-      screen: state.stage === "enrich" ? ENRICH_STEPS[state.enrichIndex] : state.stage,
+      screen: state.stage === "enrich" ? ENRICH_STEPS[state.enrichIndex] : (state.stage === "q_owned_years" ? "ownership_length" : state.stage),
       answers: Object.assign({}, state.answers),
       leadId: state.leadId,
       priority: state.priority,
@@ -481,6 +495,13 @@
       event.transaction_id = state.leadId;
       pushPublic(dataLayer, event);
       note(state, "exit", "seller_form_disqualified (" + event.reason + "). No conversion.");
+    }
+    function fireLowIntent() {
+      if (state.lowIntentFired || firedBefore(firedStores, state.leadId, "seller_form_low_intent")) { state.lowIntentFired = true; return; }
+      state.lowIntentFired = true;
+      markFired(firedStores, state.leadId, "seller_form_low_intent");
+      pushPublic(dataLayer, { event: "seller_form_low_intent", transaction_id: state.leadId, reason: "owned_under_5y" }, state.adClicks);
+      note(state, "low_intent", "seller_form_low_intent once. Owned under 5 years. Not a Google Ads conversion.");
     }
     function trackingFields() {
       var row = { lead_id: state.leadId };
@@ -632,17 +653,16 @@
     function finish(branch, path, googleText) {
       state.branch = branch;
       state.downstream = path;
-      state.stage = branch === "hot" ? "enrich" : "done";
+      state.stage = branch === "hot" ? "q_owned_years" : "done";
       state.enrichIndex = 0;
       state.sorry = branch === "quiet_property" ? NOT_FIT : null;
       state.followup = branch === "quiet_non_owner" ? FOLLOW_UP : null;
       state.thanks = null;
-      if (branch === "hot" && conversionName(state.answers)) fireConversion();
-      else fireExit(branch);
+      if (branch !== "hot") fireExit(branch);
       adapter.branch(branch);
       adapter.google(state.googleTagFired);
       adapter.downstream(path);
-      note(state, "branch", branch === "hot" ? "Hot. This is the form fill." : (branch === "quiet_property" ? "Quiet property branch. The sweep moves this to self-serve after 3 minutes, tagged q1_decline." : "Quiet non-owner branch. Logged, no conversion."));
+      note(state, "branch", branch === "hot" ? "Hot. This is the form fill. Waiting for the ownership-length answer before any conversion." : (branch === "quiet_property" ? "Quiet property branch. The sweep moves this to self-serve after 3 minutes, tagged q1_decline." : "Quiet non-owner branch. Logged, no conversion."));
       note(state, "google", googleText);
       note(state, "downstream", "Expected path: " + PATHS[path]);
     }
@@ -807,6 +827,23 @@
               if (decided === "stopped") return showClaimedThanks(true);
               return retryOwnership();
             }, retryOwnership);
+          });
+        }
+        if (state.stage === "q_owned_years" && id === "ownership_length") {
+          var longOwned = !!OWNED_LONG[value], shortOwned = !!OWNED_SHORT[value];
+          if (!longOwned && !shortOwned) return { ok: false, error: "unknown_option" };
+          state.answers.ownership_length = value;
+          note(state, "owned", "Ownership length: " + value + ".");
+          return chain(recordAnswer(OWNED_WIRE_QUESTION, value), function (saved) {
+            if (rejected(saved)) {
+              note(state, "fields", "Ownership length not stored: " + (saved.fields || []).join(", ") + ".");
+            }
+            state.stage = "enrich";
+            state.enrichIndex = 0;
+            if (longOwned) fireConversion();
+            else fireLowIntent();
+            emit("ownership_length", { ownership_length: value, signal: longOwned ? "seller_form_completed" : "seller_form_low_intent" });
+            return { ok: true, view: snapshot(state) };
           });
         }
         if (state.stage === "enrich" && (ENRICH_STEPS.indexOf(id) >= 0 || LEGACY[id])) {
@@ -1163,6 +1200,8 @@
     sha256Hex: sha256Hex,
     REAL_ADAPTER: REAL_ADAPTER,
     conversionName: conversionName,
+    OWNED_LONG: OWNED_LONG,
+    OWNED_SHORT: OWNED_SHORT,
     exitEvent: exitEvent,
     memoryStorage: memoryStorage,
     CONFIG: CONFIG,
@@ -1250,7 +1289,7 @@ function boot(api) {
     box(thanks, flow.state.stage === "thanks" ? flow.state.thanks : null);
     ask.replaceChildren();
     ask.dataset.step = flow.state.stage === "enrich" ? api.ENRICH_STEPS[flow.state.enrichIndex] : "";
-    var qid = flow.state.stage === "q_type" ? "type" : (flow.state.stage === "q_ownership" ? "ownership" : "");
+    var qid = flow.state.stage === "q_type" ? "type" : (flow.state.stage === "q_ownership" ? "ownership" : (flow.state.stage === "q_owned_years" ? "ownership_length" : ""));
     if (flow.state.stage === "q_type" && !publicForm) {
       var leave = document.createElement("button");
       leave.type = "button";

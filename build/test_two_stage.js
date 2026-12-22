@@ -106,6 +106,7 @@ test("townhouse stays listed and is quiet unless townhouse_route is hot", () => 
   flipped.session.answer("type", "townhouse");
   assert.equal(flipped.tag.loaded, false);
   const hot = flipped.session.answer("ownership", "sole_owner");
+  flipped.session.answer("ownership_length", "owned_10y_plus");
   assert.equal(hot.view.branch, "hot");
   assert.equal(hot.view.downstream, "zap_hot");
   assert.equal(flipped.tag.loaded, true);
@@ -121,6 +122,7 @@ test("the dry-run source does not call fetch and waits to load the container", (
   session.submitContact(contact);
   session.answer("type", "sfh");
   session.answer("ownership", "sole_owner");
+  session.answer("ownership_length", "owned_10y_plus");
   session.answer("situation", "repairs");
 });
 
@@ -173,6 +175,7 @@ test("click ids and UTMs stick on first touch and ride every stage payload", () 
     session.submitContact(contact);
     session.answer("type", "sfh");
     session.answer("ownership", "sole_owner");
+    session.answer("ownership_length", "owned_10y_plus");
     const same = flow.createFlow(flow.createMockAdapter(), tag, { search: "", localStorage: local, sessionStorage: sessionStore, dataLayer: [] });
     assert.equal(ids.length, 1);
     assert.match(session.state.leadId, /^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/);
@@ -207,6 +210,7 @@ test("the hot path records one seller_form_completed and dedupes on lead id", ()
   assert.deepEqual(dataLayer.map((e) => e.event), ["seller_form_partial"]);
   assert.equal(tag.loaded, false);
   hot.answer("ownership", "sole_owner");
+  hot.answer("ownership_length", "owned_10y_plus");
   assert.equal(tag.loaded, true);
   assert.deepEqual(dataLayer.map((e) => e.event), ["seller_form_partial", "seller_form_completed"]);
   assert.equal(dataLayer[0].transaction_id, hot.state.leadId);
@@ -232,14 +236,15 @@ test("the hot path records one seller_form_completed and dedupes on lead id", ()
   second.submitContact(contact);
   second.answer("type", "multi_2_4");
   second.answer("ownership", "all_agree");
+  second.answer("ownership_length", "owned_10y_plus");
   assert.equal(dataLayer.filter((e) => e.event === "seller_form_completed").length, 1);
   assert.equal(dataLayer.filter((e) => e.event === "seller_form_partial").length, 1);
   assert.equal(second.state.leadId, hot.state.leadId);
 });
 
 test("non-hot paths never convert and exits carry a reason code", () => {
-  assert.equal(flow.conversionName({ type: "sfh", ownership: "sole_owner" }), "seller_form_completed");
-  assert.equal(flow.conversionName({ type: "multi_2_4", ownership: "decision_maker" }), "seller_form_completed");
+  assert.equal(flow.conversionName({ type: "sfh", ownership: "sole_owner", ownership_length: "owned_10y_plus" }), "seller_form_completed");
+  assert.equal(flow.conversionName({ type: "multi_2_4", ownership: "decision_maker", ownership_length: "owned_5_10y" }), "seller_form_completed");
   for (const property of ["townhouse", "condo", "mobile", "land"]) {
     assert.equal(flow.conversionName({ type: property, ownership: "sole_owner" }), "");
   }
@@ -290,6 +295,7 @@ test("enrichment is skippable, stays on the hot lead, and does not move the conv
   hot.submitContact(contact);
   hot.answer("type", "multi_2_4");
   hot.answer("ownership", "all_agree");
+  hot.answer("ownership_length", "owned_10y_plus");
   assert.deepEqual(dataLayer.map((e) => e.event), ["seller_form_partial", "seller_form_completed"]);
   assert.equal(hot.state.stage, "enrich");
   assert.equal(hot.skip().view.screen, "condition");
@@ -312,6 +318,7 @@ test("enrichment is skippable, stays on the hot lead, and does not move the conv
   answered.submitContact(contact);
   answered.answer("type", "sfh");
   answered.answer("ownership", "sole_owner");
+  answered.answer("ownership_length", "owned_10y_plus");
   const before = answered.state.dataLayer.length;
   answered.answer("occupancy", "tenant");
   answered.answer("condition", "repairs");
@@ -347,6 +354,7 @@ test("the mock tier comes only from the claim and complete responses", () => {
   session.submitContact(contact);
   session.answer("type", "sfh");
   session.answer("ownership", "decision_maker");
+  session.answer("ownership_length", "owned_10y_plus");
   assert.equal(session.state.serverTier, "");
   assert.equal(session.state.tierPending, true);
   assert.equal(session.state.priority, "");
@@ -361,6 +369,7 @@ test("the mock tier comes only from the claim and complete responses", () => {
   priced.submitContact(contact);
   priced.answer("type", "multi_2_4");
   priced.answer("ownership", "sole_owner");
+  priced.answer("ownership_length", "owned_10y_plus");
   priced.skip();
   priced.skip();
   priced.answer("listed", "not_listed");
@@ -451,6 +460,7 @@ test("a disagreeing claim response decides the screen and blocks reserve", () =>
   session.submitContact(contact);
   session.answer("type", "sfh");
   const done = session.answer("ownership", "sole_owner");
+  session.answer("ownership_length", "owned_10y_plus");
   assert.equal(done.view.branch, "quiet_non_owner");
   assert.equal(done.view.googleTagFired, false);
   assert.equal(tag.loaded, false);
@@ -462,6 +472,7 @@ test("a disagreeing claim response decides the screen and blocks reserve", () =>
   stopped.submitContact(contact);
   stopped.answer("type", "multi_2_4");
   const held = stopped.answer("ownership", "all_agree");
+  stopped.answer("ownership_length", "owned_10y_plus");
   assert.equal(held.ok, true);
   assert.equal(held.view.branch, "stopped");
   assert.equal(held.view.stage, "thanks");
@@ -477,6 +488,7 @@ test("server priority_tier is shown from the response and is not sent by the cli
   session.submitContact(contact);
   session.answer("type", "sfh");
   session.answer("ownership", "sole_owner");
+  session.answer("ownership_length", "owned_10y_plus");
   session.answer("occupancy", "vacant");
   session.answer("condition", "needs_work");
   session.answer("listed", "not_listed");
@@ -691,6 +703,7 @@ test("the real adapter matches the draft call shapes and never uses the network"
   await session.submitContact(contact);
   await session.answer("type", "sfh");
   const overruled = await session.answer("ownership", "sole_owner");
+  await session.answer("ownership_length", "owned_10y_plus");
   assert.equal(overruled.view.branch, "quiet_non_owner");
   assert.equal(overruled.view.googleTagFired, false);
   assert.equal(flowCalls.some((url) => url.endsWith("/intake-reserve/mint")), true);
@@ -747,6 +760,7 @@ test("async and Response-shaped transports set mint ids before every later stage
   await session.submitContact(contact);
   await session.answer("type", "sfh");
   await session.answer("ownership", "sole_owner");
+  await session.answer("ownership_length", "owned_10y_plus");
   assert.equal(tag.loaded, true);
   await session.answer("occupancy", "vacant");
   await session.answer("condition", "needs_work");
@@ -826,6 +840,7 @@ test("enrich returns the saved tier, sends {} when skipped, and retries one unav
   await quiet.submitContact(contact);
   await quiet.answer("type", "sfh");
   await quiet.answer("ownership", "sole_owner");
+  await quiet.answer("ownership_length", "owned_10y_plus");
   await quiet.skip();
   await quiet.skip();
   await quiet.skip();
@@ -1000,6 +1015,7 @@ test("late_hot is a normal hot claim", () => {
   session.submitContact(contact);
   session.answer("type", "sfh");
   const hot = session.answer("ownership", "sole_owner");
+  session.answer("ownership_length", "owned_10y_plus");
   assert.equal(hot.view.branch, "hot");
   assert.equal(hot.view.googleTagFired, true);
   assert.equal(tag.loaded, true);
@@ -1028,12 +1044,14 @@ test("a declining claim stays on ownership and already_claimed shows thanks", as
     session.submitContact(contact);
     session.answer("type", "sfh");
     const res = session.answer("ownership", "sole_owner");
+    session.answer("ownership_length", "owned_10y_plus");
     assert.equal(res.ok, false, JSON.stringify(claim));
     assert.equal(res.error, "try_again");
     assert.equal(session.state.stage, "q_ownership");
     assert.equal(res.view.stage, "q_ownership");
     assert.equal(blankDone(session, res), false);
     const again = session.answer("ownership", "sole_owner");
+    session.answer("ownership_length", "owned_10y_plus");
     assert.equal(again.ok, false);
     assert.equal(session.state.stage, "q_ownership");
   }
@@ -1042,6 +1060,7 @@ test("a declining claim stays on ownership and already_claimed shows thanks", as
   thrown.session.submitContact(contact);
   thrown.session.answer("type", "sfh");
   const blew = thrown.session.answer("ownership", "sole_owner");
+  thrown.session.answer("ownership_length", "owned_10y_plus");
   assert.equal(blew.ok, false);
   assert.equal(blew.error, "try_again");
   assert.equal(thrown.session.state.stage, "q_ownership");
@@ -1052,6 +1071,7 @@ test("a declining claim stays on ownership and already_claimed shows thanks", as
   rejected.session.submitContact(contact);
   rejected.session.answer("type", "sfh");
   const offline = await rejected.session.answer("ownership", "sole_owner");
+  await rejected.session.answer("ownership_length", "owned_10y_plus");
   assert.equal(offline.ok, false);
   assert.equal(offline.error, "try_again");
   assert.equal(rejected.session.state.stage, "q_ownership");
@@ -1067,7 +1087,9 @@ test("a declining claim stays on ownership and already_claimed shows thanks", as
   recovered.session.submitContact(contact);
   recovered.session.answer("type", "sfh");
   assert.equal(recovered.session.answer("ownership", "sole_owner").error, "try_again");
+  recovered.session.answer("ownership_length", "owned_10y_plus");
   const hot = recovered.session.answer("ownership", "sole_owner");
+  recovered.session.answer("ownership_length", "owned_10y_plus");
   assert.equal(hot.ok, true);
   assert.equal(hot.view.branch, "hot");
   assert.equal(recovered.session.state.stage, "enrich");
@@ -1090,6 +1112,7 @@ test("a declining claim stays on ownership and already_claimed shows thanks", as
   stopped.session.submitContact(contact);
   stopped.session.answer("type", "sfh");
   const held = await stopped.session.answer("ownership", "sole_owner");
+  await stopped.session.answer("ownership_length", "owned_10y_plus");
   assert.equal(held.ok, true);
   assert.equal(held.view.branch, "stopped");
   assert.notEqual(held.view.stage, "done");
@@ -1105,7 +1128,8 @@ test("a hot claim waits for reserve before enrich, and already_claimed does not 
   session.answer("type", "sfh");
   const hot = session.answer("ownership", "sole_owner");
   assert.equal(hot.ok, true);
-  assert.equal(hot.view.stage, "enrich");
+  assert.equal(hot.view.stage, "q_owned_years");
+  session.answer("ownership_length", "owned_10y_plus");
   assert.equal(hot.view.branch, "hot");
   assert.equal(adapter.log.filter((row) => row.op === "reserve").length, 1);
   assert.equal(adapter.log.find((row) => row.op === "reserve").res.status, "dispatch_intended_committed");
@@ -1117,7 +1141,9 @@ test("a hot claim waits for reserve before enrich, and already_claimed does not 
   replay.session.answer("type", "multi_2_4");
   const again = replay.session.answer("ownership", "all_agree");
   assert.equal(again.ok, true);
-  assert.equal(again.view.stage, "enrich");
+  assert.equal(again.view.stage, "q_owned_years");
+  replay.session.answer("ownership_length", "owned_10y_plus");
+  assert.equal(replay.session.state.stage, "enrich");
   assert.equal(replay.tag.loaded, true);
 
   const failures = [
@@ -1133,6 +1159,7 @@ test("a hot claim waits for reserve before enrich, and already_claimed does not 
     failed.session.submitContact(contact);
     failed.session.answer("type", "sfh");
     const res = failed.session.answer("ownership", "sole_owner");
+    failed.session.answer("ownership_length", "owned_10y_plus");
     assert.equal(res.ok, false, String(reserve));
     assert.equal(res.error, "try_again");
     assert.equal(failed.session.state.stage, "q_ownership");
@@ -1149,6 +1176,7 @@ test("a hot claim waits for reserve before enrich, and already_claimed does not 
   rejected.session.submitContact(contact);
   rejected.session.answer("type", "sfh");
   const offline = await rejected.session.answer("ownership", "sole_owner");
+  await rejected.session.answer("ownership_length", "owned_10y_plus");
   assert.equal(offline.ok, false);
   assert.equal(offline.error, "try_again");
   assert.equal(rejected.session.state.stage, "q_ownership");
@@ -1160,6 +1188,7 @@ test("a hot claim waits for reserve before enrich, and already_claimed does not 
   missing.session.submitContact(contact);
   missing.session.answer("type", "sfh");
   const skipped = missing.session.answer("ownership", "decision_maker");
+  missing.session.answer("ownership_length", "owned_10y_plus");
   assert.equal(skipped.ok, false);
   assert.equal(skipped.error, "try_again");
   assert.equal(missing.session.state.stage, "q_ownership");
@@ -1177,7 +1206,9 @@ test("a hot claim waits for reserve before enrich, and already_claimed does not 
   assert.equal(recovered.session.answer("ownership", "sole_owner").ok, false);
   const next = recovered.session.answer("ownership", "sole_owner");
   assert.equal(next.ok, true);
-  assert.equal(next.view.stage, "enrich");
+  assert.equal(next.view.stage, "q_owned_years");
+  recovered.session.answer("ownership_length", "owned_10y_plus");
+  assert.equal(recovered.session.state.stage, "enrich");
   assert.equal(reserves, 2);
   assert.equal(recovered.tag.loaded, true);
 
@@ -1191,6 +1222,7 @@ test("a hot claim waits for reserve before enrich, and already_claimed does not 
   held.session.submitContact(contact);
   held.session.answer("type", "sfh");
   const undelivered = held.session.answer("ownership", "sole_owner");
+  held.session.answer("ownership_length", "owned_10y_plus");
   assert.equal(undelivered.ok, false);
   assert.equal(undelivered.error, "try_again");
   assert.equal(held.session.state.stage, "q_ownership");
@@ -1202,6 +1234,7 @@ test("a hot claim waits for reserve before enrich, and already_claimed does not 
     return { ok: true, status: "reserved" };
   };
   const delivered = held.session.answer("ownership", "sole_owner");
+  held.session.answer("ownership_length", "owned_10y_plus");
   assert.equal(delivered.ok, true);
   assert.equal(delivered.view.stage, "thanks");
   assert.equal(held.session.state.thanks.headline, flow.THANKS.headline);
@@ -1215,6 +1248,7 @@ test("a hot claim waits for reserve before enrich, and already_claimed does not 
   prior.session.submitContact(contact);
   prior.session.answer("type", "multi_2_4");
   const done = prior.session.answer("ownership", "all_agree");
+  prior.session.answer("ownership_length", "owned_10y_plus");
   assert.equal(done.ok, true);
   assert.equal(done.view.stage, "thanks");
   assert.equal(done.view.branch, "stopped");
@@ -1415,6 +1449,8 @@ async function clickThrough(ui, property, ownership) {
   findButton(ui.ask, ownership).onclick();
   await settleUi();
   assert.notEqual(cardText(ui), "");
+  const years = findButton(ui.ask, "owned_10y_plus");
+  if (years) { years.onclick(); await settleUi(); }
 }
 
 test("the owner step shows a note and keeps the same choices", async () => {
@@ -1430,6 +1466,9 @@ test("the owner step shows a note and keeps the same choices", async () => {
     findButton(ui.ask, "sole_owner").onclick();
     await settleUi();
     assert.doesNotMatch(nodeText(ui.ask), /We do not work with agents or wholesalers/);
+    assert.match(nodeText(ui.ask), /How long have you owned the home\?/);
+    findButton(ui.ask, "owned_10y_plus").onclick();
+    await settleUi();
     assert.match(nodeText(ui.ask), /Who is living there\?/);
   });
 });
@@ -1721,6 +1760,7 @@ test("a reserved public completion notifies pixels once, and a failed reserve do
     quiet.session.submitContact(contact);
     quiet.session.answer("type", "sfh");
     quiet.session.answer("ownership", "sole_owner");
+    quiet.session.answer("ownership_length", "owned_10y_plus");
     assert.deepEqual(calls, []);
 
     const dataLayer = [];
@@ -1740,6 +1780,7 @@ test("a reserved public completion notifies pixels once, and a failed reserve do
     again.answer("type", "sfh");
     again.adapter.reserve = () => ({ ok: false, status: "held" });
     const held = again.answer("ownership", "sole_owner");
+    again.answer("ownership_length", "owned_10y_plus");
     assert.equal(held.ok, false);
     assert.deepEqual(calls, []);
     const adapter = flow.createMockAdapter();
@@ -1749,6 +1790,7 @@ test("a reserved public completion notifies pixels once, and a failed reserve do
     pub.submitContact(contact);
     pub.answer("type", "sfh");
     const hot = pub.answer("ownership", "sole_owner");
+    pub.answer("ownership_length", "owned_10y_plus");
     assert.equal(hot.ok, true);
     assert.deepEqual(calls, [pub.state.leadId]);
     pub.answer("occupancy", "owner");
@@ -1759,6 +1801,7 @@ test("a reserved public completion notifies pixels once, and a failed reserve do
     second.submitContact(contact);
     second.answer("type", "multi_2_4");
     second.answer("ownership", "all_agree");
+    second.answer("ownership_length", "owned_10y_plus");
     assert.deepEqual(calls, [pub.state.leadId]);
     globalThis.FSHOPixels = { onReserved() { throw new Error("pixel down"); } };
     const noisy = flow.createFlow(flow.createMockAdapter(), tag, {
@@ -1767,6 +1810,7 @@ test("a reserved public completion notifies pixels once, and a failed reserve do
     noisy.submitContact(contact);
     noisy.answer("type", "sfh");
     const still = noisy.answer("ownership", "decision_maker");
+    noisy.answer("ownership_length", "owned_10y_plus");
     assert.equal(still.ok, true);
     assert.equal(still.view.branch, "hot");
   } finally {
@@ -1990,6 +2034,7 @@ test("first and last touch, cookies, and device stay off the dataLayer", async (
   hot.submitContact(contact);
   hot.answer("type", "sfh");
   hot.answer("ownership", "sole_owner");
+  hot.answer("ownership_length", "owned_10y_plus");
   // First-touch click ids stay off the dataLayer. Only the 90-day latest-click record
   // (fsho_ad_clicks) feeds gclid, gbraid, and wbraid, and none was captured here.
   const blank = { gclid: "", gbraid: "", wbraid: "" };
@@ -2310,6 +2355,7 @@ test("partial and completed events fire once per lead id and survive a reload", 
   page.submitContact(contact);
   page.answer("type", "sfh");
   page.answer("ownership", "sole_owner");
+  page.answer("ownership_length", "owned_10y_plus");
   assert.deepEqual(first.map((e) => e.event), ["seller_form_partial", "seller_form_completed"]);
   assert.deepEqual(first.map((e) => [e.gclid, e.gbraid, e.wbraid]), [["TEST123", "G1", "W1"], ["TEST123", "G1", "W1"]]);
   // Reload: a fresh dataLayer and a fresh flow, same browser storage.
@@ -2320,6 +2366,7 @@ test("partial and completed events fire once per lead id and survive a reload", 
   again.submitContact(contact);
   again.answer("type", "sfh");
   again.answer("ownership", "sole_owner");
+  again.answer("ownership_length", "owned_10y_plus");
   assert.deepEqual(reloaded, []);
   // localStorage blocked (memory fallback is empty), sessionStorage still holds the marker.
   const blocked = [];
@@ -2327,6 +2374,7 @@ test("partial and completed events fire once per lead id and survive a reload", 
   noLocal.submitContact(contact);
   noLocal.answer("type", "sfh");
   noLocal.answer("ownership", "sole_owner");
+  noLocal.answer("ownership_length", "owned_10y_plus");
   assert.deepEqual(blocked, []);
   // A new lead id (new tab or session) is a new lead and fires again.
   const other = [];
@@ -2335,13 +2383,14 @@ test("partial and completed events fire once per lead id and survive a reload", 
   fresh.submitContact(contact);
   fresh.answer("type", "sfh");
   fresh.answer("ownership", "sole_owner");
+  fresh.answer("ownership_length", "owned_10y_plus");
   assert.deepEqual(other.map((e) => e.event), ["seller_form_partial", "seller_form_completed"]);
   assert.equal(other[1].gclid, "TEST123");
 });
 
 test("only seller_form_completed is a conversion event name", () => {
   const src = fs.readFileSync(path.join(__dirname, "two-stage.js"), "utf8");
-  assert.equal(flow.conversionName({ type: "sfh", ownership: "sole_owner" }), "seller_form_completed");
+  assert.equal(flow.conversionName({ type: "sfh", ownership: "sole_owner", ownership_length: "owned_10y_plus" }), "seller_form_completed");
   assert.equal(/seller_form_completed/.test("seller_form_partial"), false);
   assert.equal(src.includes("GTM-WWPBQGDZ"), false);
 });
@@ -2361,6 +2410,7 @@ test("a Hot completion sends one WhatConverts form lead with contact and attribu
   assert.equal(sent.length, 0, "stage 1 does not reach WhatConverts");
   hot.answer("type", "sfh");
   hot.answer("ownership", "sole_owner");
+  hot.answer("ownership_length", "owned_10y_plus");
   assert.equal(sent.length, 1);
   assert.equal(sent[0].id, "209270");
   const d = sent[0].data;
@@ -2386,6 +2436,7 @@ test("a Hot completion sends one WhatConverts form lead with contact and attribu
   again.submitContact(contact);
   again.answer("type", "sfh");
   again.answer("ownership", "sole_owner");
+  again.answer("ownership_length", "owned_10y_plus");
   assert.equal(sent.length, 1);
 });
 
@@ -2402,14 +2453,17 @@ test("WhatConverts is skipped for exits, test pages, and an empty form set, and 
   left.submitContact(contact); left.abandon();
   const harness = flow.createFlow(flow.createMockAdapter(), tag(), Object.assign(base(), { publicForm: false }));
   harness.submitContact(contact); harness.answer("type", "sfh"); harness.answer("ownership", "sole_owner");
+  harness.answer("ownership_length", "owned_10y_plus");
   const off = flow.createFlow(flow.createMockAdapter(), tag(), Object.assign(base(), { wcFormSetId: "" }));
   off.submitContact(contact); off.answer("type", "sfh"); off.answer("ownership", "sole_owner");
+  off.answer("ownership_length", "owned_10y_plus");
   assert.equal(sent.length, 0);
   // Script not loaded yet: retry until it appears, then send once.
   const late = {};
   const queue = [];
   const waiting = flow.createFlow(flow.createMockAdapter(), tag(), Object.assign(base(), { wcHost: late, wcWait: (fn) => queue.push(fn) }));
   waiting.submitContact(contact); waiting.answer("type", "multi_2_4"); waiting.answer("ownership", "all_agree");
+  waiting.answer("ownership_length", "owned_10y_plus");
   assert.equal(queue.length, 1);
   queue.shift()();
   assert.equal(queue.length, 1);
@@ -2421,6 +2475,7 @@ test("WhatConverts is skipped for exits, test pages, and an empty form set, and 
   const never = [];
   const blocked = flow.createFlow(flow.createMockAdapter(), tag(), Object.assign(base(), { wcHost: {}, wcWait: (fn) => never.push(fn) }));
   blocked.submitContact(contact); blocked.answer("type", "sfh"); blocked.answer("ownership", "sole_owner");
+  blocked.answer("ownership_length", "owned_10y_plus");
   let n = 0;
   while (never.length) { never.shift()(); n += 1; }
   assert.equal(n, 30);
