@@ -36,10 +36,10 @@ async function finishOptional(s) {
   for (const [q, v] of [["occupancy", "owner_occupied"], ["condition", "good"], ["listed", "not_listed"], ["timeline", "30d"]]) await s.answer(q, v);
 }
 
-test("options: four buttons, unambiguous at 5 years", () => {
+test("options: four buttons, unambiguous at 8 years", () => {
   const [label, opts] = flow.QUESTIONS.ownership_length;
   assert.equal(label, "How long have you owned the home?");
-  assert.deepEqual(opts, [["owned_under_2y", "Less than 2 years"], ["owned_2_4y", "2\u20134 years"], ["owned_5_10y", "5\u201310 years"], ["owned_10y_plus", "10+ years"]]);
+  assert.deepEqual(opts, [["owned_under_2y", "Less than 2 years"], ["owned_2_7y", "2\u20137 years"], ["owned_8_15y", "8\u201315 years"], ["owned_15y_plus", "15+ years"]]);
 });
 
 test("owner = yes no longer converts: waits on the required ownership-length question", async () => {
@@ -51,8 +51,8 @@ test("owner = yes no longer converts: waits on the required ownership-length que
   assert.equal((await s.skip()).error, "skip_only_during_enrich", "no Skip on the gate");
 });
 
-test("5+ years: seller_form_partial -> seller_form_completed once, answer recorded, optional screens add nothing", async () => {
-  for (const v of ["owned_5_10y", "owned_10y_plus"]) {
+test("8+ years: seller_form_partial -> seller_form_completed once, answer recorded, optional screens add nothing", async () => {
+  for (const v of ["owned_8_15y", "owned_15y_plus"]) {
     const { s, adapter, dataLayer, wcCalls, pixelCalls } = session();
     await toOwner(s, "multi_2_4", "decision_maker");
     await s.answer("ownership_length", v);
@@ -71,13 +71,13 @@ test("5+ years: seller_form_partial -> seller_form_completed once, answer record
   }
 });
 
-test("under 5 years: seller_form_low_intent, zero seller_form_completed, still Hot in the CRM", async () => {
-  for (const v of ["owned_under_2y", "owned_2_4y"]) {
+test("under 8 years: seller_form_low_intent, zero seller_form_completed, still Hot in the CRM", async () => {
+  for (const v of ["owned_under_2y", "owned_2_7y"]) {
     const { s, adapter, dataLayer, wcCalls, pixelCalls } = session();
     await toOwner(s);
     await s.answer("ownership_length", v);
     assert.deepEqual(events(dataLayer), ["seller_form_partial", "seller_form_low_intent"]);
-    assert.equal(dataLayer[1].reason, "owned_under_5y");
+    assert.equal(dataLayer[1].reason, "owned_under_8y");
     assert.equal(dataLayer[1].transaction_id, s.state.leadId);
     assert.equal(dataLayer[1].gclid, "TESTGATE");
     assert.equal(s.state.branch, "hot");
@@ -88,7 +88,7 @@ test("under 5 years: seller_form_low_intent, zero seller_form_completed, still H
     assert.deepEqual(events(dataLayer), ["seller_form_partial", "seller_form_low_intent"]);
     assert.equal(wcCalls.length, 0, "no WhatConverts form lead for low intent");
     assert.equal(pixelCalls.length, 0, "no Meta/OpenAI/ClickCease lead pixels for low intent");
-    await s.answer("ownership_length", "owned_10y_plus");
+    await s.answer("ownership_length", "owned_15y_plus");
     assert.equal(dataLayer.filter((e) => e.event === "seller_form_completed").length, 0, "cannot flip to a conversion afterwards");
   }
 });
@@ -119,10 +119,10 @@ test("disqualified paths unchanged: quiet property and non-owner fire seller_for
 });
 
 test("conversionName needs all three passes", () => {
-  assert.equal(flow.conversionName({ type: "sfh", ownership: "sole_owner", ownership_length: "owned_5_10y" }), "seller_form_completed");
-  assert.equal(flow.conversionName({ type: "sfh", ownership: "sole_owner", ownership_length: "owned_2_4y" }), "seller_form_low_intent");
+  assert.equal(flow.conversionName({ type: "sfh", ownership: "sole_owner", ownership_length: "owned_8_15y" }), "seller_form_completed");
+  assert.equal(flow.conversionName({ type: "sfh", ownership: "sole_owner", ownership_length: "owned_2_7y" }), "seller_form_low_intent");
   assert.equal(flow.conversionName({ type: "sfh", ownership: "sole_owner" }), "");
-  assert.equal(flow.conversionName({ type: "condo", ownership: "sole_owner", ownership_length: "owned_10y_plus" }), "");
+  assert.equal(flow.conversionName({ type: "condo", ownership: "sole_owner", ownership_length: "owned_15y_plus" }), "");
 });
 
 test("/next-steps/ redirect accepts seller_form_low_intent and does not wait for WhatConverts then", () => {
@@ -145,11 +145,26 @@ test("producer stores ownership_length under equity and rejects bad values", asy
   const ev = (op, fields, jar) => ({ httpMethod: "POST", headers: { cookie: jar || "", "x-nf-client-connection-ip": "203.0.113.7" }, body: JSON.stringify(Object.assign({ op }, fields)) });
   const parked = await producer.handle(ev("park", { full_name: "ZZTEST Gate", address_line: "1 Main St", phone: "5550100199", email: "zz@example.com" }), deps);
   const jar = String(parked.headers["set-cookie"] || "").split(";")[0];
-  const saved = await producer.handle(ev("answer", { question: "ownership_length", answer: "owned_2_4y" }, jar), deps);
+  const saved = await producer.handle(ev("answer", { question: "ownership_length", answer: "owned_2_7y" }, jar), deps);
   assert.equal(saved.statusCode, 200);
   const sent = calls.filter((c) => c.url.endsWith("/answer")).pop();
   assert.equal(sent.body.payload.question, "equity");
-  assert.equal(sent.body.payload.answer, "owned_2_4y");
+  assert.equal(sent.body.payload.answer, "owned_2_7y");
+  // Old PR #76 values from a cached tab are still stored.
+  for (const v of ["owned_under_2y", "owned_8_15y", "owned_15y_plus", "owned_2_4y", "owned_5_10y", "owned_10y_plus"]) {
+    const ok = await producer.handle(ev("answer", { question: "ownership_length", answer: v }, jar), deps);
+    assert.equal(ok.statusCode, 200, v);
+    const row = calls.filter((c) => c.url.endsWith("/answer")).pop();
+    assert.deepEqual([row.body.payload.question, row.body.payload.answer], ["equity", v]);
+  }
+  // Old 5-year values are no longer offered by the form, and are not treated as 8+ answers.
+  for (const v of ["owned_2_4y", "owned_5_10y", "owned_10y_plus"]) {
+    const { s, dataLayer } = session();
+    await toOwner(s);
+    const res = await s.answer("ownership_length", v);
+    assert.equal(res.ok, false, v);
+    assert.deepEqual(events(dataLayer), ["seller_form_partial"], v);
+  }
   const before = calls.length;
   const bad = await producer.handle(ev("answer", { question: "ownership_length", answer: "free_clear" }, jar), deps);
   assert.equal(bad.statusCode, 400);

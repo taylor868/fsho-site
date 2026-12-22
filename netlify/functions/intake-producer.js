@@ -42,7 +42,9 @@ const UTM_RE = /^[^\u0000-\u001f\u007f<>]{1,200}$/;
 const LEAD_RE = /^[A-Za-z0-9_-]{1,64}$/;
 const ANSWER_RE = /^[a-z0-9_]{1,64}$/;
 const QUESTIONS = { type: 1, ownership: 1, timeline: 1, situation: 1, equity: 1, ability: 1 };
-const OWNED_LENGTH = { owned_under_2y: 1, owned_2_4y: 1, owned_5_10y: 1, owned_10y_plus: 1 };
+// 8+ year rule (Dec 22, 2026): owned_under_2y, owned_2_7y, owned_8_15y, owned_15y_plus. The three
+// PR #76 values stay accepted so a browser tab cached during cutover can still save its answer.
+const OWNED_LENGTH = { owned_under_2y: 1, owned_2_7y: 1, owned_8_15y: 1, owned_15y_plus: 1, owned_2_4y: 1, owned_5_10y: 1, owned_10y_plus: 1 };
 const ENRICH = {
   occupancy: { owner_occupied: 1, tenant_occupied: 1, vacant: 1, unknown: 1 },
   condition: { excellent: 1, good: 1, fair: 1, needs_work: 1, major_repairs: 1 },
