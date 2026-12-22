@@ -2,6 +2,7 @@
    only while the next-steps page is part of the build. It does not change two-stage.js, the form,
    its payload, or any tag: it only watches. It never pushes a dataLayer event.
    It acts only when this page's dataLayer already has seller_form_completed (the Hot conversion)
+   or seller_form_low_intent (Hot lead, owned under 5 years, not a conversion)
    and the form's own thanks box (#ts-thanks) has been painted, which two-stage.js does after the
    optional questions and their enrich call finish. Before leaving the page it waits for the tags
    that the conversion already set off: at least 2 s after the conversion was seen, the GTM
@@ -15,13 +16,26 @@
   var app = document.getElementById("ts-app"), thanks = document.getElementById("ts-thanks");
   if (!app || !thanks || app.getAttribute("data-public") !== "1" || !window.MutationObserver) return;
   var lead = "", convAt = 0, gtmAt = 0, wcAt = 0, timer = 0;
+  var completed = false;
+  function lowIntentOnly() {
+    var dl = window.dataLayer || [];
+    for (var i = 0; i < dl.length; i++) if (dl[i] && dl[i].event === "seller_form_low_intent") return true;
+    return false;
+  }
+  function hasCompleted() {
+    var dl = window.dataLayer || [];
+    for (var i = 0; i < dl.length; i++) if (dl[i] && dl[i].event === "seller_form_completed") return true;
+    return false;
+  }
   function conversion() {
     var dl = window.dataLayer || [];
-    for (var i = 0; i < dl.length; i++) if (dl[i] && dl[i].event === "seller_form_completed") return String(dl[i].transaction_id || "x");
+    for (var i = 0; i < dl.length; i++) if (dl[i] && (dl[i].event === "seller_form_completed" || dl[i].event === "seller_form_low_intent")) return String(dl[i].transaction_id || "x");
     return "";
   }
   function wcDone() {
     if (!/^[0-9]+$/.test(String(window.FSHO_WC_FORM_SET || ""))) return true;
+    // Low intent (owned under 5 years) sends no WhatConverts form lead, so there is nothing to wait for.
+    if (!completed && lowIntentOnly()) return true;
     try {
       var all = JSON.parse(sessionStorage.getItem("fsho_ts_fired") || "{}");
       return !!(all && all[lead] && all[lead].whatconverts);
@@ -38,7 +52,7 @@
   }
   function check() {
     if (timer) return;
-    if (!convAt) { lead = conversion(); if (!lead) return; convAt = Date.now(); }
+    if (!convAt) { lead = conversion(); if (!lead) return; completed = hasCompleted(); convAt = Date.now(); }
     if (!thanks.childNodes.length) return;
     try {
       var f = document.getElementById("ts-form"), d = f ? new FormData(f) : null;
