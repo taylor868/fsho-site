@@ -1,12 +1,14 @@
 # fsho-site
 
-Lean static rebuild of fairandsimplehomeoffer.com (65 pages + 16 301 redirects). Content lives in `content/`; `build/gen.py` turns it into plain HTML in `dist/`. No framework, no client bundle: CSS is inlined, one small inline script. WhatConverts profile 176490 is on for public pages: the official inline snapshot runs in the head, and `176490.js` is deferred. ClickCease visitor monitoring (`stat.js`) and the Meta Pixel file (`fbevents.js`) wait 4 seconds after window load; the Meta stub and PageView stay in the head and queue. The GTM-TM6JSDLB noscript iframe and OpenAI Pixel init are on those same pages. `tracking` stays false, so the footer demo does not load a second `gtm.js` or `stat.js`. GTM's container script still waits for idle after load, or the first pointer or key. ClickCease, Meta, and OpenAI conversions fire after a reserved public form completion, not on a view of `/step-2` or `/thank-you`.
+Lean static rebuild of fairandsimplehomeoffer.com (66 pages + 16 301 redirects). Content lives in `content/`; `build/gen.py` turns it into plain HTML in `dist/`. No framework, no client bundle: CSS is inlined, one small inline script. WhatConverts profile 176490 is on for public pages: the official inline snapshot runs in the head, and `176490.js` is deferred. ClickCease visitor monitoring (`stat.js`) and the Meta Pixel file (`fbevents.js`) wait 4 seconds after window load; the Meta stub and PageView stay in the head and queue. The GTM-TM6JSDLB noscript iframe and OpenAI Pixel init are on those same pages. `tracking` stays false, so the footer demo does not load a second `gtm.js` or `stat.js`. GTM's container script still waits for idle after load, or the first pointer or key. ClickCease, Meta, and OpenAI conversions fire after a reserved public form completion, not on a view of `/step-2` or `/thank-you`.
 
 ```bash
 python3 build/gen.py --check   # validate content, exits 1 on errors
 python3 build/gen.py           # build dist/ (public while site.json "preview" is false; Netlify runs this with no --live flag)
 python3 build/test_parity.py   # regression tests for drafts, SEO, media, FAQ, 404, form 1, offer links, WhatConverts, pixels
 node --test build/test_ads_remarketing.js   # Google Ads remarketing loader: once per page, config only, shared dataLayer, no window.gtag
+python3 build/test_wholesalers.py           # /wholesalers/ noindex, no tracking, seller-landing footer link
+node --test build/test_wholesaler_visit.js  # IP logger: Netlify headers, timestamps, gclid/UTM, Forms payload
 ```
 
 - Content schema for editors (Sentinel console Website tab): [docs/CONTENT_SCHEMA.md](docs/CONTENT_SCHEMA.md)
@@ -26,6 +28,15 @@ node --test build/test_ads_remarketing.js   # Google Ads remarketing loader: onc
 - "Before your call" pop-up (`build/before-call.js`, `content/site.json` `before_call_video`): on that same `calendly.event_scheduled`, an accessible dialog opens and plays Andrew's video (`content/video/before-your-call-v1-720.mp4`) muted with Tap for sound. Nothing loads before the booking. Pushes only `before_call_video_open` / `_play` / `_complete`. `enabled: false` removes it. Captions: drop Andrew's `.vtt` in `content/video/` and set `vtt` (a CC button appears). Test: `node --test build/test_before_call.js`.
 - noindex meta, `X-Robots-Tag` in `netlify.toml`, out of the sitemap, not in robots.txt Disallow (so crawlers can see the noindex).
 - Tests: `python3 build/test_next_steps.py`.
+- Call Now: `/next-steps/` also shows a prominent `Call Now (910) 994-5565` button (`tel:+19109945565`) under the video and again above the calendar. Tap-to-call conversion tracking stays off on this page (`callConversion: false`).
+
+## Wholesaler disqualification page
+
+`/wholesalers/` (`content/pages/wholesalers.md`) tells wholesalers that Fair and Simple Home Offer buys directly from homeowners and does not buy contract assignments. The page is `noindex, nofollow`, excluded from `sitemap.xml`, and loads none of the seller conversion or tracking tags.
+
+Seller landing pages (homepage, situation pages, and state/city landers) carry a quiet footer link, `Wholesalers — Click Here to Assign a Contract`, that forwards `gclid` and UTM values from the URL or the site's first-party attribution stores.
+
+On each visit, `build/wholesaler-log.js` posts the landing query to `/.netlify/functions/wholesaler-visit`. The function reads the real IP from `x-nf-client-connection-ip` (then `x-forwarded-for`), stamps UTC time, and writes one Netlify Forms row named `wholesaler-visits`. No extra env var or secret is required. Export: Netlify dashboard → Forms → `wholesaler-visits` → Export CSV.
 
 ## Forms and consent (required on every form)
 

@@ -56,7 +56,10 @@ IMG_SRC = re.compile(r'<img\b[^>]*?\bsrc\s*=\s*(["\'])([^"\']+)\1', re.I)
 FORM1_NAMES = {'address': 1, 'first': 2, 'phone': 2, 'email': 2}  # names the hero form and step-2 handoff require
 # Stay out of sitemap.xml even if noindex or sitemap frontmatter changes.
 # Absolute URLs use site.json "domain" (the canonical origin). Never a deploy or preview hostname.
-SITEMAP_SKIP = {'test-intake', 'step-2', 'thank-you', 'next-steps'}
+SITEMAP_SKIP = {'test-intake', 'step-2', 'thank-you', 'next-steps', 'wholesalers'}
+# Pages that must never load seller conversion or tracking scripts.
+NO_TRACK = {'test-intake', 'wholesalers'}
+WHOLESALER_LINK = 'Wholesalers — Click Here to Assign a Contract'
 # Paid ad landing pages. Not in the header nav. Slim header (logo, phone, jump to the
 # form) and a short footer (address, phone, privacy links, and one How It Works link).
 PAID_LANDINGS = {
@@ -1071,10 +1074,14 @@ def form_consent_problems(raw):
     """Every <form> must hold a required, unchecked consent checkbox whose label has the Google line."""
     out = []
     for i, m in enumerate(re.finditer(r'<form\b[^>]*>(.*?)</form>', raw, re.S | re.I)):
+        tag_full = re.search(r'<form\b[^>]*>', m.group(0)).group(0)
+        # Hidden Netlify Forms log on /wholesalers/: not a seller lead form.
+        if re.search(r'\bname\s*=\s*["\']wholesaler-visits["\']', tag_full, re.I):
+            continue
         body = m.group(1)
         lab = re.search(r'<label class="consent"[^>]*>(.*?)</label>', body, re.S)
         box = re.search(r'<input\b[^>]*\bname="consent"[^>]*>', body)
-        tag = re.search(r'<form\b[^>]*>', m.group(0)).group(0)[:60]
+        tag = tag_full[:60]
         if not lab or not box: out.append(f'{tag}: no consent checkbox'); continue
         b = box.group(0)
         if 'type="checkbox"' not in b or not re.search(r'\srequired(\s|>|=)', b): out.append(f'{tag}: consent checkbox is not required')
@@ -1337,6 +1344,10 @@ def check(site, pages, markets, redirects, errs):
         check_draft(p['_src'], p, E)
         if p.get('draft') is True and p['slug'] == '':
             E.append(f'{p["_src"]}: home page cannot be draft; the site would have no index')
+        if p['slug'] == 'wholesalers':
+            if not p.get('noindex'): E.append(f'{p["_src"]}: wholesalers page must be noindex: true')
+            if p.get('sitemap', True): E.append(f'{p["_src"]}: wholesalers page must set sitemap: false')
+            if p.get('template') != 'basic': E.append(f'{p["_src"]}: wholesalers page must use template basic')
         bad_can = check_seo(p['_src'], p, titles, W)
         if bad_can: E.append(bad_can)
         for f in p.get('faq') or []:
@@ -1879,6 +1890,9 @@ def build(site, pages, markets, redirects, live):
                '.ns-call{margin:18px 0 6px;padding:18px;border-radius:14px;background:#fff4ee;border:2px solid #f3c9b1;text-align:center}'
                '.ns-call p{margin:0 0 8px;font-weight:700;font-size:18px;color:#1F3C56}.ns-tel{display:inline-block;background:#1F3C56;color:#fff;font-size:22px;font-weight:800;padding:14px 22px;border-radius:12px;text-decoration:none;min-height:48px}'
                '.ns-tel:focus-visible{outline:3px solid #B8501C;outline-offset:3px}.ns-call .fine{font-weight:400;font-size:15px;color:#3c4650;margin:10px 0 0}'
+               '.ns-callnow{display:inline-flex;align-items:center;justify-content:center;gap:8px;margin:14px 0 0;min-height:52px;padding:14px 26px;border-radius:12px;background:#B8501C;color:#fff;font-size:20px;font-weight:800;text-decoration:none}'
+               '.ns-callnow:hover{filter:brightness(.93)}.ns-callnow:focus-visible{outline:3px solid #1F3C56;outline-offset:3px}'
+               '.ns-callnow-wrap{text-align:center;margin:18px 0 0}'
                '.ns-tx{margin:12px 0 0;font-size:16px}.ns-tx summary{cursor:pointer;font-weight:700;color:#1F3C56;padding:8px 0}.ns-tx p{margin:.4em 0}'
                '.ns-book{padding:34px 16px 44px}.ns-book h2{margin-top:0}.ns-cal{max-width:1000px;margin:16px auto 0;height:720px;border-radius:14px;background:#fff;border:1px solid #dde3e9;display:grid;place-items:center;overflow:hidden}'
                '.ns-cal.on{display:block}.ns-cal.on .ns-fb{display:none}.ns-frame{display:block;width:100%;height:100%;border:0}'
@@ -1903,12 +1917,14 @@ def build(site, pages, markets, redirects, live):
             + '<noscript><p class="ns-nojs">Press play on the video to watch with sound.</p></noscript></div>'
             + '<p id="ns-live" class="sr-only" aria-live="polite"></p>'
             + f'<div class="ns-call"><p>Watch for our call or text from</p><a class="ns-tel" href="tel:{tel}">{ph}</a>'
+            + f'<div><a class="ns-callnow" href="tel:{tel}">Call Now {ph}</a></div>'
             + '<p class="fine">Save it in your phone so you know it&rsquo;s us.</p></div>'
             + tx_html + '</section>'
             + '<section class="alt ns-book" id="book" aria-labelledby="ns-bt"><div class="wrap"><h2 class="c" id="ns-bt"><span class="ns-bk-off">Don&rsquo;t want to wait? Pick a time.</span><span class="ns-bk-on">You&rsquo;re on the calendar</span></h2>'
             + f'<p class="c ns-bk-off">Choose a {mins}-minute phone call that works for you.</p>'
             + f'<div class="ns-cal" id="ns-cal"><a class="btn btn-o ns-fb" href="{esc(link)}" target="_blank" rel="noopener">Open the calendar<span class="sr-only"> (opens in a new tab)</span></a></div>'
             + '<p id="ns-booked" hidden>Your call is booked.</p>'
+            + f'<p class="ns-callnow-wrap ns-bk-off"><a class="ns-callnow" href="tel:{tel}">Call Now {ph}</a></p>'
             + f'<p class="ns-alt">Calendar not loading? <a href="{esc(link)}" target="_blank" rel="noopener">Open it in a new tab<span class="sr-only"> (opens in a new tab)</span></a> or call <a href="tel:{tel}">{ph}</a>.</p>'
             + '</div></section>'
             # md() splits the page body on blank lines, so the inlined script must not contain any.
@@ -2182,9 +2198,26 @@ def build(site, pages, markets, redirects, live):
         if src.startswith('http://') or src.startswith('https://'): return src
         if not src.startswith('/'): src = '/' + src
         return S['domain'] + src
-    def page(path, title, desc, body, noindex, canonical=None, og_title=None, og_image=None, faq_ld=None, file_rel=None, offer_href='#offer', crumbs=None, service=None, late=False, slim=False):
+    def wholesaler_visit_markup():
+        names = ['ip', 'timestamp_utc', 'timestamp_readable', 'gclid', 'gbraid', 'wbraid',
+                 'utm_source', 'utm_medium', 'utm_campaign', 'utm_term', 'utm_content', 'utm_id',
+                 'landing_path', 'landing_query', 'referrer', 'user_agent']
+        inputs = ''.join(f'<input type="hidden" name="{n}">' for n in names)
+        form = ('<form name="wholesaler-visits" method="POST" data-netlify="true" netlify-honeypot="bot-field" hidden>'
+                '<input type="hidden" name="form-name" value="wholesaler-visits">'
+                '<input type="hidden" name="bot-field">' + inputs + '</form>')
+        js = open(os.path.join(B, 'wholesaler-log.js'), encoding='utf-8').read().strip().replace('</script', '<\\/script')
+        return form + '<script>' + js + '</script>'
+    def seller_assign_link():
+        js = open(os.path.join(B, 'wholesaler-link.js'), encoding='utf-8').read().strip().replace('</script', '<\\/script')
+        return (f'<p class="ws-link"><a id="ws-assign" href="/wholesalers/">{WHOLESALER_LINK}</a></p>'
+                '<script>' + js + '</script>')
+    def page(path, title, desc, body, noindex, canonical=None, og_title=None, og_image=None, faq_ld=None, file_rel=None, offer_href='#offer', crumbs=None, service=None, late=False, slim=False, seller=False):
         canon = canonical or (S['domain'] + path)
+        slug = path.strip('/')
         robots = '<meta name="robots" content="noindex,nofollow">' if (preview or noindex) else ''
+        if slug == 'wholesalers':
+            robots = '<meta name="robots" content="noindex, nofollow">'
         banner = '<div style="background:#c00;color:#fff;text-align:center;font:700 13px system-ui;padding:4px">PREVIEW: not the live site. Form data is only logged, never sent.</div>' if preview else ''
         title, desc, ot = link_preview(title), link_preview(desc), link_preview(og_title or title)
         site_name = link_preview(S['company'])
@@ -2221,7 +2254,9 @@ def build(site, pages, markets, redirects, live):
             scripts += ld_script({"@context": "https://schema.org", "@type": "FAQPage", "mainEntity": [
                 {"@type": "Question", "name": html.unescape(f["q"]), "acceptedAnswer": {"@type": "Answer", "text": html.unescape(f["a"])}} for f in faq_ld]})
         # /test-intake/ is the noindex harness, not a public page. Redirect stubs are written later and stay excluded.
+        # /wholesalers/ is a disqualification page: keep the site chrome, load zero tracking or conversion tags.
         public = path.rstrip('/') != '/test-intake'
+        tracked = public and slug not in NO_TRACK
         if public and not file_rel:
             trail = crumbs or ([('Home', '/')] + ([(short_title(title), path)] if path != '/' else []))
             scripts += ld_script({"@context": "https://schema.org", "@type": "BreadcrumbList", "itemListElement": [
@@ -2232,7 +2267,7 @@ def build(site, pages, markets, redirects, live):
                 where = service or [{"@type": "Place", "name": a} for a in area_served]
                 if where: svc["areaServed"] = where
                 scripts += ld_script(svc)
-        wc = whatconverts_snippet(S) if public else ''
+        wc = whatconverts_snippet(S) if tracked else ''
         # Form set for $wc_leads.track.form, only on public pages that carry the public form.
         if wc and wc_form_set(S) and 'data-public="1"' in body:
             wc += f'<script>window.FSHO_WC_FORM_SET="{wc_form_set(S)}";</script>'
@@ -2240,12 +2275,14 @@ def build(site, pages, markets, redirects, live):
         # End of <main>, after the form markup, because the watcher looks up #ts-app when it runs.
         if NS_ON and 'data-public="1"' in body:
             body += '<script>' + open(os.path.join(B, 'next-redirect.js'), encoding='utf-8').read().strip().replace('__NEXT_PATH__', NS['path']).replace('__GTM_ID__', S.get('gtm_id') or 'GTM-TM6JSDLB').replace('</script', '<\\/script') + '</script>'
+        if slug == 'wholesalers':
+            body += wholesaler_visit_markup()
         # Next-steps page only: the booked-state / PII-strip script runs first in <head>, before WhatConverts and GTM.
         ns_head = inline_head_js('booked-head.js') if (NS_ON and BCV.get('enabled') is True and ns_slug and path.strip('/') == ns_slug) else ''
-        extra = approved_head(S, late) if public else ''
-        gtml = (gtm_loader(S) + ads_remarketing_loader(S)) if public else ''
-        gtm_ns = gtm_noscript(S) if public else ''
-        px = pixels_script(S, call_conversion=not (ns_slug and path.strip('/') == ns_slug)) if public else ''
+        extra = approved_head(S, late) if tracked else ''
+        gtml = (gtm_loader(S) + ads_remarketing_loader(S)) if tracked else ''
+        gtm_ns = gtm_noscript(S) if tracked else ''
+        px = pixels_script(S, call_conversion=not (ns_slug and path.strip('/') == ns_slug)) if tracked else ''
         foot_addr = f'<div class="contact"><address style="font-style:normal">{address_line(S)}</address></div>' if address_line(S) and public else ''
         legal_links = ''.join(f'<a href="{n["href"]}">{n["label"]}</a>' for n in S["footer"]["legal"])
         company_extra = ''.join(f'<a href="{n["href"]}">{n["label"]}</a>' for n in S["footer"]["company_extra"])
@@ -2267,13 +2304,17 @@ def build(site, pages, markets, redirects, live):
         hoisted = ''.join(dict.fromkeys(re.findall(r'<style data-head>.*?</style>', body, re.S)))
         body = re.sub(r'<style data-head>.*?</style>', '', body, flags=re.S)
         hoisted = hoisted.replace('<style data-head>', '<style>')
+        if slug == 'wholesalers':
+            hoisted += '<style>.mbar{display:none!important}body{padding-bottom:0}</style>'
+        assign = seller_assign_link() if seller and slug != 'wholesalers' else ''
         doc = f'''<!doctype html><html lang="en"><head>{robots}<meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">{ns_head}{wc}{extra}{gtml}<title>{esc(title)}</title><meta name="description" content="{esc(desc)}"><link rel="icon" href="/favicon.png"><link rel="canonical" href="{esc(canon)}">{''.join(og)}<style>{CSS}</style>{hoisted}
 {scripts}</head><body>{gtm_ns}{px}{banner}
 {header}
 <main>{body}</main>
+{assign}
 {footer}
-<div class="mbar" id="mbar"><div class="mbar-b"><a class="sticky" href="tel:{TEL}"><span aria-hidden="true">📞 </span>Call or text<span class="sr-only"> {PH}</span></a><a class="sticky s2b" href="{offer_href}">Get Offer</a></div></div>{MBAR if public else ""}
-<script>{JS}</script></body></html>'''
+<div class="mbar" id="mbar"><div class="mbar-b"><a class="sticky" href="tel:{TEL}"><span aria-hidden="true">📞 </span>Call or text<span class="sr-only"> {PH}</span></a><a class="sticky s2b" href="{offer_href}">Get Offer</a></div></div>{MBAR if tracked else ""}
+{'' if slug == 'wholesalers' else '<script>' + JS + '</script>'}</body></html>'''
         rel = file_rel or ('index.html' if path == '/' else path.strip('/') + '/index.html')
         dest = os.path.join(OUT, rel)
         os.makedirs(os.path.dirname(dest), exist_ok=True)
@@ -2303,7 +2344,8 @@ def build(site, pages, markets, redirects, live):
         page(path, p['title'], (p.get('meta_description') or '').replace('{{phone}}', PH), body, bool(p.get('noindex', False) or p.get('draft')),
              canonical=p.get('canonical') or None, og_title=p.get('og_title') or None, og_image=p.get('og_image') or None,
              faq_ld=faq_ld_items(body, p.get('faq'), p.get('body'), p['slug']), file_rel=file_rel, offer_href=offer, late=bool(p.get('late_third_party')), slim=p['slug'] in PAID_LANDINGS,
-             service=[] if (p['template'] in ('home', 'situation') and p['slug'] not in ('contact-us', '404')) else None)
+             service=[] if (p['template'] in ('home', 'situation') and p['slug'] not in ('contact-us', '404')) else None,
+             seller=p['template'] in ('home', 'situation'))
         built += 1
         if p.get('sitemap', True) and not p.get('noindex') and not p.get('draft') and p['slug'] not in SITEMAP_SKIP and p['slug'] != '404':
             urls.append('/' if not p['slug'] else f'/{p["slug"]}/'); lastmods[urls[-1]] = [p['_src']]
@@ -2342,7 +2384,7 @@ def build(site, pages, markets, redirects, live):
         page(path, m['title'], m['meta_description'], body, bool(m.get('noindex', False) or m.get('draft')),
              canonical=m.get('canonical') or None, og_title=m.get('og_title') or None, og_image=m.get('og_image') or None,
              faq_ld=loc_faq or None, offer_href='#offer', crumbs=[('Home', '/'), ('Where We Buy Houses', '/service-areas/'), (s, path)],
-             service=[{"@type": "State", "name": s}])
+             service=[{"@type": "State", "name": s}], seller=True)
         built += 1
         if not m.get('noindex') and not m.get('draft'): urls.append(path); lastmods[path] = [m['_src']]
     for c in cities:
@@ -2362,7 +2404,7 @@ def build(site, pages, markets, redirects, live):
              canonical=c.get('canonical') or None, og_title=c.get('og_title') or None, og_image=c.get('og_image') or None,
              faq_ld=faq_items or None, offer_href='#offer',
              crumbs=[('Home', '/'), ('Where We Buy Houses', '/service-areas/'), (sname, spath), (cname, path)],
-             service=[{"@type": "City", "name": cname}])
+             service=[{"@type": "City", "name": cname}], seller=True)
         built += 1
         if not c.get('noindex') and not c.get('draft'): urls.append(path); lastmods[path] = [c['_src']]
 
