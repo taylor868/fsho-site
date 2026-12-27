@@ -237,7 +237,7 @@ class ParityTests(unittest.TestCase):
         env.pop('FSHO_USE_REAL_ADAPTER', None)
         proc = subprocess.run([sys.executable, 'build/gen.py', '--check'], cwd=ROOT, env=env, capture_output=True, text=True)
         self.assertEqual(proc.returncode, 0, proc.stdout + proc.stderr)
-        self.assertIn('OK: 26 pages, 39 markets, 16 redirects', proc.stdout)
+        self.assertIn('OK: 27 pages, 39 markets, 16 redirects', proc.stdout)
         for name in ('california', 'connecticut', 'massachusetts', 'mississippi', 'north-carolina', 'pennsylvania', 'rhode-island', 'washington'):
             self.assertIn(f'content/markets/{name}.json: title is ', proc.stdout)
         self.assertNotIn('ERROR', proc.stdout)
@@ -1338,10 +1338,10 @@ cta_label: "Page specific heading"
                 pages.append((rel, text))
             else:
                 redirects.append((rel, text))
-        self.assertEqual(len(pages), 65)  # + /sell-your-house-without-a-realtor/ (Andrew, Dec 10)
+        self.assertEqual(len(pages), 66)  # + /wholesalers/ (noindex DQ page, still has the sticky bar markup)
         self.assertEqual(len(redirects), 16)
         for rel, text in pages:
-            if rel == 'test-intake/index.html':
+            if rel in ('test-intake/index.html', 'wholesalers/index.html'):
                 self.assertNotIn('$wc_load', text, rel)
                 self.assertNotIn('176490', text, rel)
                 self.assertNotIn('ksrndkehqnwntyxlhgto', text, rel)
@@ -1572,7 +1572,7 @@ cta_label: "Page specific heading"
                     'sell-your-house-fast-in-ohio/index.html', 'faq/index.html', 'step-2/index.html',
                     'thank-you/index.html', 'our-company/index.html', '404.html'):
             self.assertIn(rel, pages, rel)
-        public = {r: d for r, d in pages.items() if r != 'test-intake/index.html'}
+        public = {r: d for r, d in pages.items() if r not in ('test-intake/index.html', 'wholesalers/index.html')}
         self.assertGreater(len(public), 50)
         for rel, doc in public.items():
             head = doc.split('</head>', 1)[0]
@@ -1606,6 +1606,8 @@ cta_label: "Page specific heading"
             self.assertNotIn('__fshoDelay', loader, rel)
         self.assertNotIn('__fshoAds', pages['test-intake/index.html'])
         self.assertNotIn('googletagmanager.com/gtag/js', pages['test-intake/index.html'])
+        self.assertNotIn('__fshoAds', pages['wholesalers/index.html'])
+        self.assertNotIn('googletagmanager.com/gtag/js', pages['wholesalers/index.html'])
 
     def test_ads_remarketing_is_locked_and_can_be_switched_off(self):
         data, path = self.site()
@@ -1626,7 +1628,7 @@ cta_label: "Page specific heading"
         for rel, doc in pages.items():
             self.assertNotIn('__fshoAds', doc, rel)
             self.assertNotIn('googletagmanager.com/gtag/js', doc, rel)
-            if rel != 'test-intake/index.html':
+            if rel not in ('test-intake/index.html', 'wholesalers/index.html'):
                 self.assertIn('GTM-TM6JSDLB', doc, rel)
                 self.assertEqual(doc.split('</head>', 1)[0].count('176490.js'), 1, rel)
         data = json.loads(json.dumps(original))

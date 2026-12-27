@@ -112,7 +112,7 @@ When `whatconverts.enabled` is true, every generated public page gets this in `<
 <script>var $wc_load=function(a){return JSON.parse(JSON.stringify(a))},$wc_leads=$wc_leads||{doc:{url:$wc_load(document.URL),ref:$wc_load(document.referrer),search:$wc_load(location.search),hash:$wc_load(location.hash)}};</script><script src="//s.ksrndkehqnwntyxlhgto.com/176490.js" defer></script>
 ```
 
-The inline script is the official snapshot and runs as the parser reaches it, before `176490.js`. `defer` is the only addition to the official profile tag, so that file does not block first paint. Omitted: `/test-intake/` (noindex test harness) and the meta-refresh redirect stubs.
+The inline script is the official snapshot and runs as the parser reaches it, before `176490.js`. `defer` is the only addition to the official profile tag, so that file does not block first paint. Omitted: `/test-intake/` (noindex test harness), `/wholesalers/` (noindex wholesaler disqualification page), and the meta-refresh redirect stubs.
 
 When `pixels.enabled` is true, those same public pages also get, after the WhatConverts pair and still in `<head>`:
 

@@ -26,6 +26,12 @@
     X-Robots-Tag = "noindex, nofollow"
     Referrer-Policy = "strict-origin"
 
+# Wholesaler disqualification page: never indexed, even if the noindex meta is removed.
+[[headers]]
+  for = "/wholesalers/*"
+  [headers.values]
+    X-Robots-Tag = "noindex, nofollow"
+
 [[headers]]
   for = "/video/*"
   [headers.values]

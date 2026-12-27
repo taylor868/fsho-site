@@ -56,6 +56,8 @@ class NextStepsTests(unittest.TestCase):
         self.assertIn('poster="/sarah-next-steps-poster-v2.webp"', html)
         self.assertIn('<track kind="captions" srclang="en" label="English" src="/video/sarah-next-steps-v2.vtt"', html)
         self.assertIn('Watch for our call or text from</p><a class="ns-tel" href="tel:+19109945565">(910) 994-5565</a>', html)
+        self.assertIn('href="tel:+19109945565">Call Now (910) 994-5565</a>', html)
+        self.assertGreaterEqual(html.count('Call Now (910) 994-5565'), 2)
         self.assertIn('href="' + site['booking_url'] + '?utm_source=fsho.co&amp;utm_medium=website&amp;utm_campaign=next-steps"', html)
         self.assertNotIn('utm_content', html.split('<main>', 1)[1])
         self.assertIn('"booking_url":"' + site['booking_url'] + '"', html)
